@@ -60,7 +60,7 @@ function draw(q,it,box,api,LAND,STAD){
     api.redraw();
     const extra=q.u?`<div class="why">${q.u}</div>`:'';
     api.finish(ok,ok?`<div class="fb ok"><div class="head">Goed!</div>${extra}</div>`
-      :`<div class="fb bad"><div class="head">Niet goed</div><div class="mistake">${q.k.startsWith('tik')?`Je tikte op ${esc(gekozen)} (rood). ${esc(cap(q.doel))} is groen.`:`Het is ${esc(q.doel)} (groen). ${esc(cap(gekozen))} ligt op de rode plek.`}</div>${extra}</div>`)};
+      :`<div class="fb bad"><div class="head">Niet goed</div><div class="mistake">${q.k.startsWith('tik')?`Je tikte op ${esc(gekozen)} (rood). ${esc(cap(q.doel))} is groen.`:`Het is ${esc(q.doel)} (groen). ${esc(cap(gekozen))} ligt op de rode plek.`}</div>${extra}</div>`,(q.k.startsWith('tik')?'Tikte op de kaart: ':'Koos: ')+gekozen)};
   if(st.done)return;
   if(q.k==='tikland')box.querySelectorAll('[data-land]').forEach(p=>p.onclick=e=>{e.stopPropagation();klaar(p.dataset.land)});
   if(q.k==='tikwater')box.querySelectorAll('[data-water]').forEach(p=>p.onclick=e=>{e.stopPropagation();klaar(p.dataset.water)});
