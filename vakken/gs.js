@@ -428,7 +428,7 @@ const Q=[
 const KO={};
 Q.forEach(q=>{if(q.ko){KO[q.id]=q.ko;delete q.ko}if(q.open&&q.open.ko){KO[q.id]=q.open.ko;delete q.open.ko}});
 
-return {id:'gs',naam:'Geschiedenis',afk:'GS',kop:'H2 De Gouden Eeuw · §2.1 t/m §2.4',SECS,SNAP:{},BEG,Q,KO,snapHtml:()=>'',
+return {id:'gs',bronTip:'Pak je werkboek (deel A) erbij en kijk goed naar de bron voordat je antwoordt.',naam:'Geschiedenis',afk:'GS',kop:'H2 De Gouden Eeuw · §2.1 t/m §2.4',SECS,SNAP:{},BEG,Q,KO,snapHtml:()=>'',
   leer:['2.1','2.2','2.3','2.4','hd'],reken:false,toetsvorm:true,
   PN:{'2.1':'§2.1 Handel en nijverheid in de Republiek','2.2':'§2.2 Cultuur en samenleving in de Republiek','2.3':'§2.3 Burgers aan de macht (les: week 47)','2.4':'§2.4 Vorsten met absolute macht (les: week 48)','hd':'Jaartallen en historisch denken','mix':'Door elkaar'}};
 })();

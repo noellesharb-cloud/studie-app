@@ -385,12 +385,23 @@ window.Oefen=(()=>{
     R={rid:exam?Date.now().toString(36):null,nk:0,mode,exam,title,sec,par,ids,was,queue:ids.map(id=>({id,retry:false,alt:!exam&&was.has(id)&&!!QM[id].v,old:!exam&&was.has(id)})),i:0,first:{},cleared:new Set(),total:ids.length,helped:{},stepErr:{},hw,tStart:Date.now()};
     ask();
   }
+  /* bronnen uit het boek (29 nov 2026): plaatjes van de uitgever staan niet in de (openbare) repo. Verwijst een vraag naar een bron
+     die niet in de vraag zelf staat, dan zegt de app waar ze hem vindt: V.bronTip (bijv. online bij de methode) of haar boek. */
+  function bronTip(q){
+    const h=String(q.q||'');if(/<(svg|img|figure|table)|bronbox/i.test(h))return '';
+    const t=h.replace(/<[^>]+>/g,' '),re=/\b(bron|kaart|figuur|afbeelding)\s+(W?\d+(?:\.\d+)?[a-z]?)(?:\s*(?:\/|en|of)\s*(W?\d+(?:\.\d+)?))?/gi,nm=[];let m;
+    while((m=re.exec(t))){const w=m[1].toLowerCase(),a=w+' '+m[2];if(!nm.includes(a))nm.push(a);if(m[3]&&!nm.includes(w+' '+m[3]))nm.push(w+' '+m[3])}
+    if(!nm.length)return '';
+    /* V.bronBoek: waar de bronnen staan (ak: W = werkboek, 6.18 = Basisboek, anders leerboek) */
+    const naam=x=>x[0].toUpperCase()+x.slice(1),plek=x=>!V.bronBoek?'':/ W\d/.test(x)?' (werkboek)':/\d\.\d/.test(x)?' (Basisboek)':' (leerboek)';
+    const lijst=nm.map((x,i)=>(i?x:naam(x))+plek(x)).join(', ').replace(/, ([^,]*)$/,' en $1');
+    return `<div class="bron-tip">📖 <b>${lijst}</b> ${nm.length>1?'staan':'staat'} niet in de app. ${V.bronTip||'Pak je boek erbij en kijk goed naar de bron voordat je antwoordt.'}</div>`}
   function kop(it,q,s,guided){
     return `<div class="top"><button class="link" id="stop">← Stoppen</button><span class="tag">${R.cleared.size} / ${R.total} klaar</span></div>
     <div class="bar"><i style="width:${Math.round(R.cleared.size/R.total*100)}%"></i></div>
     ${it.retry?`<div class="again">${q.gen?'Deze had je net fout. Nu dezelfde soort som met andere getallen: reken hem zelf uit.':it.alt?'Deze had je net fout. Nog een keer, nu anders gevraagd!':'Deze had je net fout. Nog een keer!'}</div>`:it.old?`<div class="again">${q.gen?'Deze soort som had je eerder fout. Nu met andere getallen: reken hem zelf uit.':it.alt?'Deze vraag had je eerder fout. Hij is nu anders gevraagd.':'Deze vraag had je eerder fout. Nog een keer!'}</div>`:''}
     <div class="row">${chip(s)}<span class="tag">${q.gen&&/^\d/.test(q.nr)?'Zoals opgave '+q.nr:nrTag(q)}</span></div>
-    <div class="card q">${fmt(q.q)}</div>
+    <div class="card q">${fmt(q.q)}</div>${bronTip(q)}
     ${!R.exam?`${q.denk?`<details class="denk"${guided?' open':''}><summary>Hoe pak ik dit aan?</summary>${fmt(q.denk)}</details>`:''}
     ${V.SNAP[q.o]&&V.snapInVraag!==false?`<details class="denk"><summary>Snap het: waarom werkt dit?</summary>${V.snapHtml(q.o)}</details>`:''}`:''}`}
   function stopRonde(){if(R&&R.van){done();return Oefen.ctx.home()}if(R&&R.hw&&Oefen._hw)return hwHome(Oefen._hw);R&&R.sec?section(R.sec):home()}

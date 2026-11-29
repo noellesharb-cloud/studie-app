@@ -5,6 +5,7 @@
    Wordt na ak.js, ak-ko.js en ak-toets.js geladen. Sleutelwoorden: kleine letters, zonder accenten. */
 (()=>{
 const V=VAKDATA.ak;
+V.bronBoek=1;V.bronTip='Log in bij aardrijkskunde online en zoek de bron daar op (of pak je boek erbij). Kijk goed naar de bron voordat je antwoordt.';
 const T=x=>String(x).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/\$/g,'&#36;');
 function shuf(a){a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
 const pick=(arr,n,not)=>shuf(arr.filter(x=>x!==not)).slice(0,n);
