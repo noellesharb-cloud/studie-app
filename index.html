@@ -756,7 +756,8 @@ function maakSchedule(van,credit,zonderSeed){
      toetsvoorbereiding voor hooguit 3 vakken op vrijdag, zaterdag of een dag zonder huiswerk, en hooguit 2 op een dag met huiswerk
      (de vakken van het huiswerk komen daar al bij). Op vrijdag en zaterdag begint een nieuw blok met 40 minuten in plaats van 30. */
   const IV={},inhV=d=>IV[d]??(IV[d]=new Set(inhaalVoor(d).map(x=>x.vak))),maxV=d=>vrijZa(d)||huiswerkMin(d)===0?MAX_VAK_VRIJ:MAX_VAK_HW;
-  const magVak=(d,vid)=>{const S=new Set([...inhV(d),...(A[d]||[]).map(x=>x.v.id)]);return S.has(vid)||S.size<maxV(d)};
+  /* 29 nov: een blok dat de ouder zelf toevoegde, telt niet mee voor dit maximum (anders viel er een ander vak weg) */
+  const magVak=(d,vid)=>{const S=new Set([...inhV(d),...(A[d]||[]).filter(x=>!x.eigen).map(x=>x.v.id)]);return S.has(vid)||S.size<maxV(d)};
   const FOLD={};if(van>=DYN_VAN)(inhaalPlan()._fold||[]).forEach(f=>{if(f.d<van)FOLD[f.id]=(FOLD[f.id]||0)+f.min});
   const L=[];VAK.forEach(v=>(v.toetsen||[]).forEach(t=>{if(t.datum&&num(t.cijfer)==null&&!t.stofOnbekend&&!dubbelVan(v,t))L.push({v,t})}));
   L.sort((a,b)=>a.t.datum<b.t.datum?-1:a.t.datum>b.t.datum?1:0);
@@ -779,12 +780,20 @@ function maakSchedule(van,credit,zonderSeed){
       const x=L.find(o=>o.v.id===vid&&o.t.datum>van&&inPeriode(o.t,van));if(!x||gedaan-ander<2)return;
       const id=vid+'|'+x.t.id,m=Math.max(15,Math.floor((gedaan-ander)/5)*5),bm=((B&&B[van])||[]).find(b=>b.t===x.t)?.min||0;seed[id]=Math.max(m,bm);
       (A[van]=A[van]||[]).push({v:x.v,t:x.t,min:bm||m,uMin:bm,vast:1,zwaar:zwaarT(x.v,x.t),n:diffDays(van,x.t.datum)})})}
+  /* 29 nov (afspraak met de ouder): zelf een blok toevoegen. Ziet de ouder een dag met weinig op het plan, dan kiest ze een vak met een komende
+     toets en een aantal minuten (SET.dagen[d].extra = [{vid,min}]). Het blok is toetsvoorbereiding: de minuten gaan af van wat er voor die toets
+     nog moet, dus latere dagen worden korter. Het is een minimum: het plan mag er nog tijd bij zetten. Het telt binnen de leertijd van die dag. */
+  const EIG={};Object.entries(SET.dagen||{}).forEach(([d,x])=>{if(d<van||!x||!Array.isArray(x.extra)||vrijDag(d))return;
+    x.extra.forEach(b=>{const o=L.find(o=>o.v.id===b.vid&&o.t.datum>d&&inPeriode(o.t,d)),m=num(b.min)||0;if(!o||m<5)return;
+      const id=b.vid+'|'+o.t.id,e=(A[d]||[]).find(y=>y.t===o.t);
+      if(e){EIG[id]=(EIG[id]||0)+Math.max(0,m-(seed[id]||0));e.min=Math.max(e.min,m);e.uMin=Math.max(e.uMin||0,m);e.eigen=1}
+      else{(A[d]=A[d]||[]).push({v:o.v,t:o.t,min:m,eigen:1,zwaar:zwaarT(o.v,o.t),n:diffDays(d,o.t.datum)});EIG[id]=(EIG[id]||0)+m}})});
   const Q=[];
   L.forEach(({v,t})=>{const z=zwaarT(v,t),vol=leertijd(v,t);
     /* de oefenapp hoort bij de eerstvolgende toets van dat vak; alleen daar telt beheersing mee */
     const app=APPS().includes(v.id)&&appDekt(v.id,t)&&!eerste.has(v.id)&&t.datum>=today();if(app)eerste.add(v.id);
     const bh=app&&VAKDATA[v.id].volledig!==false&&eigenLT(t)==null?beheersing(v.id,t):null; /* eigen leertijd = vast, niet korter door paragraaftoetsen */let tot=bh?Math.round(vol*bh.f/5)*5:vol,d=addDays(t.datum,-1),k=0;
-    tot=Math.max(0,tot)+(FOLD[v.id+'|'+t.id]||0);(A._tot=A._tot||{})[v.id+'|'+t.id]={vol,tot,bh,nog:Math.max(0,tot-(credit[v.id+'|'+t.id]||0))};tot=Math.max(0,tot-(credit[v.id+'|'+t.id]||0)-(seed[v.id+'|'+t.id]||0)-hwPrepMin(v.id,t));
+    tot=Math.max(0,tot)+(FOLD[v.id+'|'+t.id]||0);(A._tot=A._tot||{})[v.id+'|'+t.id]={vol,tot,bh,nog:Math.max(0,tot-(credit[v.id+'|'+t.id]||0))};tot=Math.max(0,tot-(credit[v.id+'|'+t.id]||0)-(seed[v.id+'|'+t.id]||0)-(EIG[v.id+'|'+t.id]||0)-hwPrepMin(v.id,t));
     Q.push({v,t,z,tot,d,k});});
   /* 20 nov: eerlijk verdelen. Eerst kreeg elke toets na elkaar (op datum) alle dagen vlak voor de toets; de laatste toets van een
      toetsweek (geschiedenis op vrijdag 12 feb) kwam daardoor helemaal vooraan, in december. Nu krijgt elke toets om de beurt een blok
@@ -834,6 +843,26 @@ function maakSchedule(van,credit,zonderSeed){
       for(const d of D2){if(o.tot<=0)break;const e=(A[d]||[]).find(x=>x.t===t);if(e&&e.vast||geenPrep(v.id,d)||!e&&!magVak(d,v.id))continue;const room=Math.min((z?120:90)-(e?e.min:0),capDag(d)+(vrijZa(d)?0:rek)-used(d),o.tot);
         if(room<10||!e&&room<15)continue;if(e)e.min+=room;else (A[d]=A[d]||[]).push({v,t,min:room,zwaar:z,n:diffDays(d,t.datum)});o.tot-=room}}
     if(o.tot>0&&t.datum>today())(A._rest=A._rest||[]).push({v,t,tot:o.tot});});
+  /* 29 nov (afspraak met de ouder): naar voren halen. Het plan vult van achteren naar voren (zo dicht mogelijk vóór de toets), dus de
+     eerste dagen kregen alleen wat overbleef: zondag 29 nov 1,5 uur terwijl 1–10 dec vol zaten. Heeft een dag nog NV_MIN minuten of meer
+     ruimte binnen de leertijd, dan komt er één blok (hooguit NV_MIN) bij: eerst wat nergens paste (_rest), anders gehaald van latere blokken
+     van dezelfde toets (die houden minstens 30 min). Er komt dus geen tijd bij; de drukke dagen worden lichter. Het vak met de meeste open
+     voorbereiding gaat voor. Voor dit blok mag er één vak meer op de dag dan MAX_VAK_HW/MAX_VAK_VRIJ. */
+  const NV_MIN=30;
+  for(let d=van,k=0;k<70;d=addDays(d,1),k++){if(vrijDag(d))continue;const room=Math.floor((capDag(d)-used(d))/5)*5;if(room<NV_MIN)continue;
+    const S=new Set([...inhV(d),...(A[d]||[]).filter(x=>!x.eigen).map(x=>x.v.id)]),K=[];
+    L.forEach(({v,t})=>{if(t.datum<=d||!inPeriode(t,d)||geenPrep(v.id,d))return;const e=(A[d]||[]).find(x=>x.t===t);if(e&&e.vast)return;
+      if(!e&&!S.has(v.id)&&S.size>maxV(d))return;const lim=(zwaarT(v,t)?60:45)-(e?e.min:0);if(lim<20)return;
+      const r=(A._rest||[]).find(x=>x.t===t),rest=r?r.tot:0;
+      const don=Object.keys(A).filter(x=>x[0]!=='_'&&x>d&&x<t.datum).map(x=>(A[x]||[]).find(y=>y.t===t&&!y.vast&&!y.spreid&&!y.eigen)).filter(Boolean);
+      const kan=don.reduce((a,y)=>a+Math.max(0,y.min-30),0);if(rest+kan>=20)K.push({v,t,e,lim,r,rest,don,kan})});
+    if(!K.length)continue;K.sort((a,b)=>(b.rest>0)-(a.rest>0)||(b.rest+b.kan)-(a.rest+a.kan));
+    const c=K[0];let m=Math.floor(Math.min(NV_MIN,room,c.lim,c.rest+c.kan)/5)*5;if(m<20)continue;
+    let need=m;const uit=Math.min(need,c.rest);if(c.r)c.r.tot-=uit;need-=uit;
+    c.don.sort((a,b)=>b.min-a.min);for(const y of c.don){if(need<=0)break;const g=Math.min(need,y.min-30);if(g>0){y.min-=g;need-=g}}
+    m-=need;if(m<=0)continue;
+    if(c.e){c.e.min+=m;c.e.voor=1}else (A[d]=A[d]||[]).push({v:c.v,t:c.t,min:m,zwaar:zwaarT(c.v,c.t),n:diffDays(d,c.t.datum),voor:1})}
+  if(A._rest){A._rest=A._rest.filter(x=>x.tot>0);if(!A._rest.length)delete A._rest}
   return A;
 }
 /* ---------- doorschuiven door de ouder (afspraak 12 nov) ----------
@@ -980,7 +1009,7 @@ function blokken(s){
     const pto=window.ptoVan?ptoVan(p.v.id,p.t):null;
     ps.forEach((m,i)=>B.push({key:`${p.v.id}-${p.t.id}-${i}`,tijd:tijdRegel(info),prep:{vid:p.v.id,tid:p.t.id,zwaar:p.zwaar},pto,vak:p.v.id,soort:app?'oefenen':'leren',auto:app?p.v.id:null,mode:app?'toets':null,min:m,par:null,
       titel:`${p.v.naam}: ${app?'toetsvoorbereiding in de app':'leren'} voor ${tNaam(p.v,p.t)}${ps.length>1?` · blok ${i+1} van ${ps.length}`:''}`,
-      uit:`Toets over ${p.n} ${p.n===1?'dag':'dagen'} (${nice(p.t.datum)})${p.zwaar?' · extra tijd: '+((num(p.t.weging)??1)>=3?'telt '+p.t.weging+'× mee':'je moet hier omhoog'):''}. `+
+      uit:(p.eigen?'Extra blok, door je ouder toegevoegd. ':p.voor?'Naar voren gehaald: vandaag was er nog tijd over, zo wordt het vlak voor de toetsen rustiger. ':'')+`Toets over ${p.n} ${p.n===1?'dag':'dagen'} (${nice(p.t.datum)})${p.zwaar?' · extra tijd: '+((num(p.t.weging)??1)>=3?'telt '+p.t.weging+'× mee':'je moet hier omhoog'):''}. `+
         (app?'De tijd telt vanzelf mee.':/lees/i.test(p.t.naam||'')?'Maak een oefentekst leesvaardigheid (van de docent, uit de methode of van Teams) en kijk hem na. Let op de soorten vragen en waar je het antwoord in de tekst vindt. Tik het blok daarna af.':'Overhoor jezelf en tik het blok daarna af.')}))});
   B.push(...IH);
   /* elke schooldag ook leren met de app, zolang het binnen het maximum past; alleen voor een vak met een komende toets */
@@ -1239,6 +1268,7 @@ function rVandaag(){
     :`<div class="note"><b>${esc(vrijNaam(dag))}</b><span>Vandaag staat er niets op het plan. Je reeks gaat gewoon door: elke vakantiedag telt mee. Oefenen in de app mag altijd.</span></div>`):''}
   ${isOuder()&&canWrite&&!vrijDag(dag)&&dag>=today()&&!stempel(dag)?`<details class="note" id="vrij-f"><summary style="cursor:pointer"><b>Kan ze ${dag===today()?'vandaag':'deze dag'} niets doen?</b></summary><span>Ziek, een optreden, iets anders dat voorgaat: maak er een vrije dag van. Dan staat er niets op het plan en blijft haar reeks staan. Toetsvoorbereiding verdeelt de app opnieuw over de dagen die er nog zijn; inhaalblokken gaan naar de eerstvolgende vrijdag of zaterdag met ruimte. Meer tijd geven op een vrijdag, zaterdag of zondag kan bij Week → Leertijd per dag.</span>
     <span class="row" style="margin-top:6px"><input class="nm" id="vrij-r" placeholder="Reden (bijv. optreden)" style="flex:1;min-width:0"><button class="btn" id="vrij-ok">Vrije dag maken</button></span></details>`:''}
+  ${extraForm(B)}
   <div class="stack">${B.map((b,i)=>(b.later&&!(B[i-1]||{}).later?`<div class="note"><b>Bijgekomen nadat je dag al af was</b><span>Je had alles van ${dag===today()?'vandaag':'deze dag'} al gedaan toen dit erbij kwam. Het hoeft ${dag===today()?'vandaag':'die dag'} niet meer en je reeks blijft staan. Doe je het toch, dan telt het als extra.</span></div>`:'')+(b=>{if(b.schuif)return schuifRij(b);const v=vakOf(b.vak),gk=goedkeur(b)+schuifKnop(b);
     if(b.auto==='opwarm')return `<div class="blk${b.done?' done':''}"><span class="ck">${b.done?'✓':''}</span><span class="tx">${esc(b.titel)}<small>${esc(b.uit)}</small>
       <span class="row" style="margin-top:8px"><button class="btn${b.rs?' ghost':''}" data-sprint="reken">${b.rs?'✓ ':''}Rekensprint</button>${RR()?`<button class="btn${b.rr?' ghost':''}" data-rr="1">${b.rr?'✓ ':''}Rekenregels van vandaag</button>`:''}</span>${gk}</span><span class="mn">${b.min} min</span></div>`;
@@ -1290,6 +1320,8 @@ function rVandaag(){
     SCHED=null;addLog(e)});
   const hwa=$('#hwaf');if(hwa)hwa.onclick=()=>zetDag(volgendeSchooldag(dag),{hwAf:1});
   const hwt=$('#hwaf-terug');if(hwt)hwt.onclick=()=>zetDag(volgendeSchooldag(dag),{hwAf:0});
+  const eok=$('#ext-ok');if(eok)eok.onclick=()=>{const vid=$('#ext-vak').value,m=+$('#ext-min').value,ex=((dagSet(dag)||{}).extra||[]).filter(x=>x.vid!==vid);EXT_OPEN=true;zetDag(dag,{extra:[...ex,{vid,min:m}]})};
+  document.querySelectorAll('[data-extdel]').forEach(b=>b.onclick=()=>{const ex=((dagSet(dag)||{}).extra||[]).slice();ex.splice(+b.dataset.extdel,1);EXT_OPEN=true;zetDag(dag,{extra:ex})});
   const vok=$('#vrij-ok');if(vok)vok.onclick=()=>zetDag(dag,{vrij:1,reden:($('#vrij-r').value||'').trim()||'Vrije dag'});
   const vwg=$('#vrijweg');if(vwg)vwg.onclick=()=>zetDag(dag,{vrij:0});
   document.querySelectorAll('[data-ontschuif]').forEach(x=>x.onclick=ev=>{ev.stopPropagation();SCHED=null;delLog(dag,'schuif-'+x.dataset.ontschuif)});
@@ -1485,11 +1517,21 @@ function vakHtml(v,c,i){
     </details></div>`;
 }
 
+/* zelf een blok toevoegen (afspraak 29 nov): alleen de ouder, alleen vakken met een komende toets in deze periode */
+function extraVakken(d){return VAK.slice().sort((a,b)=>(a.volgorde??0)-(b.volgorde??0)).map(v=>({v,t:toetsVan(v.id,d)})).filter(x=>x.t&&!x.t.stofOnbekend&&!dubbelVan(x.v,x.t))}
+function extraForm(B){if(!isOuder()||!canWrite||vrijDag(dag)||dag<today()||stempel(dag))return '';const V=extraVakken(dag);if(!V.length)return '';
+  const ex=(dagSet(dag)||{}).extra||[],tot=B.filter(b=>!b.schuif&&!b.later).reduce((a,b)=>a+b.min,0);
+  return `<details class="note" id="ext-f"${ex.length||EXT_OPEN?' open':''}><summary style="cursor:pointer"><b>Blok toevoegen</b> <span class="sub">(nu ${mins(tot)} op het plan, leertijd ${mins(capDag(dag))})</span></summary>
+    <span>Staat er weinig op het plan? Kies een vak met een komende toets. Het blok is toetsvoorbereiding: wat ze nu doet, gaat af van wat er later voor die toets staat. De minuten zijn een minimum; het blok telt binnen de leertijd van deze dag, dus past het niet, dan schuift ander werk naar een andere dag.</span>
+    ${ex.map((x,i)=>{const v=vakOf(x.vid);return `<span class="row" style="justify-content:space-between;margin-top:4px"><span><b>${esc(v?v.naam:x.vid)}</b> · ${x.min} min</span><button class="x" data-extdel="${i}" aria-label="Weghalen">×</button></span>`}).join('')}
+    <span class="row" style="margin-top:6px;gap:8px"><select class="sel" id="ext-vak" aria-label="Vak">${V.map(x=>`<option value="${x.v.id}">${esc(x.v.naam)} (toets ${esc(nice(x.t.datum))})</option>`).join('')}</select>
+    <select class="sel" id="ext-min" aria-label="Minuten">${[20,30,45,60].map(m=>`<option value="${m}"${m===30?' selected':''}>${m} min</option>`).join('')}</select><button class="btn" id="ext-ok">Toevoegen</button></span></details>`}
+let EXT_OPEN=false;
 /* ---------- tab: week ---------- */
 /* leertijd per dag (afspraak 20 nov): vrijdag, zaterdag en zondag van de komende weken */
 let DG_OPEN=false;
 function zetDag(d,x){const D=SET.dagen=JSON.parse(JSON.stringify(SET.dagen||{})),o=Object.assign({},D[d]||{},x);
-  if(o.min==null)delete o.min;if(!o.vrij){delete o.vrij;delete o.reden}if(!o.hwAf)delete o.hwAf;
+  if(o.min==null)delete o.min;if(!o.vrij){delete o.vrij;delete o.reden}if(!o.hwAf)delete o.hwAf;if(!Array.isArray(o.extra)||!o.extra.length)delete o.extra;
   Object.keys(D).forEach(k=>{if(k<addDays(today(),-60))delete D[k]});
   if(Object.keys(o).length)D[d]=o;else delete D[d];SCHED=null;INH=null;saveSet(['dagen']);render()}
 function dagenKaart(dis){const R=[];for(let d=today(),k=0;k<42;d=addDays(d,1),k++){const g=pd(d).getDay();if((g===5||g===6||g===0)&&!(vakantieVan(d)&&!eigenVrij(d)&&vrijDag(d)))R.push(d)}
