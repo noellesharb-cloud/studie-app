@@ -428,6 +428,11 @@ const Q=[
 const KO={};
 Q.forEach(q=>{if(q.ko){KO[q.id]=q.ko;delete q.ko}if(q.open&&q.open.ko){KO[q.id]=q.open.ko;delete q.open.ko}});
 
+/* bronnen in eigen woorden (29 nov 2026): geschiedenis staat niet online, dus de inhoud van de bron staat bij de vraag */
+const BRONKADER={
+ b5:'<figure class="bron tekst"><figcaption><b>Bron 5</b> (in eigen woorden)</figcaption><div class="bronbox"><p>Een schilderij van een vrolijk feest. In de tekst erbij staat: Jonas Witsen was een rijke Amsterdamse regent. Hij had in Suriname drie suikerplantages met meer dan 200 slaven, maar is er zelf nooit geweest. In 1707 kwamen zijn slaven in opstand vanwege de slechte werkomstandigheden.</p></div></figure>',
+ b6:'<figure class="bron tekst"><figcaption><b>Bron 6</b> Een contract uit 1617 (in eigen woorden)</figcaption><div class="bronbox"><p>Gerrit Bruynsen leent 600 gulden aan schipper Beek. Komt het schip na drie maanden heel terug, dan betaalt Beek de 600 gulden terug, plus 3 gulden, plus 3 gulden rente per maand.</p><p>Vergaat het schip door schipbreuk, dan mag Beek het geld houden en is Bruynsen zijn geld kwijt.</p></div></figure>'};
+[['s12','b5'],['r14','b6'],['r15','b6']].forEach(([id,b])=>{const q=Q.find(x=>x.id===id);if(!q)return;q.q=BRONKADER[b]+q.q;if(q.v&&q.v.q)q.v.q=BRONKADER[b]+q.v.q});
 return {id:'gs',bronTip:'Pak je werkboek (deel A) erbij en kijk goed naar de bron voordat je antwoordt.',naam:'Geschiedenis',afk:'GS',kop:'H2 De Gouden Eeuw · §2.1 t/m §2.4',SECS,SNAP:{},BEG,Q,KO,snapHtml:()=>'',
   leer:['2.1','2.2','2.3','2.4','hd'],reken:false,toetsvorm:true,
   PN:{'2.1':'§2.1 Handel en nijverheid in de Republiek','2.2':'§2.2 Cultuur en samenleving in de Republiek','2.3':'§2.3 Burgers aan de macht (les: week 47)','2.4':'§2.4 Vorsten met absolute macht (les: week 48)','hd':'Jaartallen en historisch denken','mix':'Door elkaar'}};
