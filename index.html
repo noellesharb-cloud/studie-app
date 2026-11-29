@@ -498,7 +498,7 @@ body.pv-aan{overflow:hidden}
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.117.3/dist/umd/supabase.js"></script>
 <script src="config.js?v=202611061200"></script>
-<script src="huiswerk.js?v=202611291335"></script>
+<script src="huiswerk.js?v=202611291345"></script>
 <script src="pto.js?v=202611241640"></script>
 <script src="oefen/gate.js?v=202611151500"></script>
 <script src="oefen/engine.js?v=202611291250"></script>
@@ -622,7 +622,8 @@ const hwVoor=d=>HW().filter(h=>h.d===d);
 /* 22 nov: huiswerk met toetsLeren (bijv. 'leer heel H3') ÍS toetsvoorbereiding. Die dag geen extra toetsvoorbereiding voor dat vak
    (anders werd het 90+ min wiskunde op één avond), en de minuten tellen mee als gedaan voor de toets. */
 const geenPrep=(vid,d)=>!vrijZa(d)&&hwVoor(volgendeSchooldag(d)).some(h=>h.toetsLeren&&hwVak(h.vak)?.id===vid);
-const hwPrepMin=(vid,t)=>HW().filter(h=>h.toetsLeren&&hwVak(h.vak)?.id===vid&&h.d<=t.datum&&inPeriode(t,h.d)).reduce((a,h)=>a+(h.min||0),0);
+/* 29 nov: huiswerk met boek:true is de eerste keer echt maken, nog geen leren. Telt NIET als toetsvoorbereiding; geenPrep blijft wel gelden (die dag geen extra blok van dat vak). */
+const hwPrepMin=(vid,t)=>HW().filter(h=>h.toetsLeren&&!h.boek&&hwVak(h.vak)?.id===vid&&h.d<=t.datum&&inPeriode(t,h.d)).reduce((a,h)=>a+(h.min||0),0);
 function hwVak(n){const k=String(n||'').toLowerCase();return VAK.find(v=>v.id===k)||VAK.find(v=>String(v.naam||'').toLowerCase().includes(k))}
 function hwLog(id){for(const w of Object.values(LOG))for(const e of (w.entries||[]))if(e.key==='hwt-'+id)return e;return null}
 const hwDone=h=>!!(h.klaar||hwLog(h.id));
