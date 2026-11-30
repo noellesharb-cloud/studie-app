@@ -407,7 +407,9 @@ Q.push({id:'z3t9',o:'z3t',nr:'Theorie §3',q:`Wat is het wg?${S('Gedroeg jij je 
  ['c2','… maar de monteur fixde / fixede / fixete / fixte hem toch nog.','fixte',['fixde','fixede','fixete'],'fix: x in ’t ex-kofschip: fixte. Er is geen e nodig voor de uitspraak.'],
  ['d','Als je buiten de piste freeride / freeridet / freeridt, moet je oppassen voor lawines.','freeridet',['freeride','freeridt'],'je staat vóór de pv (geen inversie): ik freeride + t = freeridet.']
 ].forEach(([l,zin,a,f,u])=>Q.push({id:'e5'+l,o:'e5',nr:'Opdracht 5'+l[0],q:`Kies de juist gespelde werkwoordsvorm.${S(zin)}`,a,mc:1,f:f.map(x=>[x,u]),u:`<b>${a}</b>. ${u}`,v:{q:`Welke vorm is goed gespeld?${S(zin)}`}}));
-/* opdracht 6 */
+/* opdracht 6. Fix 30 nov: bij twee puntjes (d1/d2) noemde de vraag altijd het eerste werkwoord (fitnessen bij d2 = streetdancen).
+   ww6 kiest het werkwoord tussen haakjes dat bij het cijfer in de letter hoort. */
+const ww6=(zin,l)=>{const m=[...zin.matchAll(/\(([^)]+)\)/g)].map(x=>x[1]);return m[Math.min((+l[1]||1)-1,m.length-1)]};
 [
  ['a1','Vroeger … (msn’en) en … (sms’en) men, …','pvvt: msn’de',['pvvt: msn’te','pvtt: msn’t','pvvt: msnde'],'Vroeger: verleden tijd. msn: laatste klank n: msn’de (met apostrof).'],
  ['a2','Vroeger … (msn’en) en … (sms’en) men, …','pvvt: sms’te',['pvvt: sms’de','pvtt: sms’t','pvvt: smste'],'Vroeger: verleden tijd. sms: laatste klank s, in ’t kofschip: sms’te.'],
@@ -418,9 +420,9 @@ Q.push({id:'z3t9',o:'z3t',nr:'Theorie §3',q:`Wat is het wg?${S('Gedroeg jij je 
  ['c2','… heeft vroeger … en … (basketballen).','vd: gebasketbald',['vd: gebasketballd','vd: gebasketbalt','vd: gebasketballed'],'Voltooid deelwoord. Je zegt basketbal (bal, Nederlandse uitspraak): één l, gebasketbald.'],
  ['d1','Yakirah … (fitnessen) en … (streetdancen) nog elke week om in vorm te blijven.','pvtt: fitnest',['pvtt: fitnesst','pvtt: fitness','pvvt: fitneste'],'Yakirah = zij, tegenwoordige tijd: ik fitnes + t = fitnest (één s).'],
  ['d2','Yakirah … (fitnessen) en … (streetdancen) nog elke week om in vorm te blijven.','pvtt: streetdancet',['pvtt: streetdancedt','pvtt: streetdance','pvvt: streetdancete'],'Yakirah = zij, tegenwoordige tijd: ik streetdance + t = streetdancet.']
-].forEach(([l,zin,a,f,u])=>Q.push({id:'e6'+l,o:'e6',nr:'Opdracht 6'+l[0],q:`Welke werkwoordsvorm (pvtt, pvvt, vd of od) en welke spelling horen op de puntjes van <b>${zin.match(/\(([^)]+)\)/)[1]}</b>?${S(zin)}`,a,f:f.map(x=>[x,u]),
-  tv:`Noteer de werkwoordsvorm (pvtt, pvvt, vd of od) van <b>${zin.match(/\(([^)]+)\)/)[1]}</b> en zet de juiste spelling erachter.${S(zin)}`,tvAlt:[a.split(': ')[1]+' ('+a.split(':')[0]+')'],
-  u:`<b>${a}</b>. ${u}`,v:{q:`Bepaal de vorm en spel hem goed: <b>${zin.match(/\(([^)]+)\)/)[1]}</b>.${S(zin)}`}}));
+].forEach(([l,zin,a,f,u])=>Q.push({id:'e6'+l,o:'e6',nr:'Opdracht 6'+l[0],q:`Welke werkwoordsvorm (pvtt, pvvt, vd of od) en welke spelling horen op de puntjes van <b>${ww6(zin,l)}</b>?${S(zin)}`,a,f:f.map(x=>[x,u]),
+  tv:`Noteer de werkwoordsvorm (pvtt, pvvt, vd of od) van <b>${ww6(zin,l)}</b> en zet de juiste spelling erachter.${S(zin)}`,tvAlt:[a.split(': ')[1]+' ('+a.split(':')[0]+')'],
+  u:`<b>${a}</b>. ${u}`,v:{q:`Bepaal de vorm en spel hem goed: <b>${ww6(zin,l)}</b>.${S(zin)}`}}));
 /* opdracht 7 */
 const T7='Wat houdt je bezig? Sociale media draaien allemaal om deze vraag. Als je facebooked, twittert of linkedinned, word je er regelmatig mee om de oren geslagen. Of je nu een video van een hond op een skateboard likete, een vriend mentionde of connecte met een nieuwe collega, je komt er niet onderuit. Want als jij die vraag bovenaan het scherm niet beantwoordt, dan doen de mensen met wie je geconnected hebt, dat wel. Het is een vraag die je als gebruiker van sociale media misschien eens wat vaker kunt stellen, zonder dat je hem messaged of post.';
 [
