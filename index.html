@@ -477,6 +477,8 @@ body.pv-aan{overflow:hidden}
 .pv-blad svg{max-width:100%;height:auto}
 @media print{body.pv-aan>*:not(#pv){display:none!important}#pv{position:static;overflow:visible}.pv-bar{display:none}.pv-ant{break-before:page;border-top:0;margin-top:0}.pv-blad{padding:0}}
 .bron-tip{background:var(--tip);border-left:4px solid #E0A400;border-radius:10px;padding:8px 12px;margin:8px 0;font-size:.95rem}
+/* uitleg voor de ouder (30 nov 2026): de dochter ziet alleen wat ze moet doen, niet waarom het plan zo is */
+.ou{display:none}body.ouder .ou{display:revert}
 /* awards (30 nov 2026) */
 .aw{display:flex;gap:12px;align-items:flex-start;border-left:4px solid var(--flame);padding:6px 0 6px 12px}
 .aw+.aw{margin-top:8px}
@@ -514,7 +516,7 @@ body.pv-aan{overflow:hidden}
 <script src="huiswerk.js?v=202611291345"></script>
 <script src="pto.js?v=202611241640"></script>
 <script src="oefen/gate.js?v=202611151500"></script>
-<script src="oefen/engine.js?v=202611301025"></script>
+<script src="oefen/engine.js?v=202611301830"></script>
 <script src="oefen/award-art.js?v=202611301812"></script>
 <script src="oefen/reken.js?v=202611241530"></script>
 <script src="oefen/woord.js?v=202611042008"></script>
@@ -728,7 +730,7 @@ function beheersing(vid,t){const al=Oefen.allePars?Oefen.allePars(vid):Oefen.par
   return {g,n:ps.length,proefOk,f:Math.max(0.3,1-0.5*frac-(frac===1&&proefOk?0.2:0))}}
 /* korte regel over de toetsvoorbereiding (afspraak 19 nov: de ouder wil in één oogopslag zien hoeveel tijd er nog is en wat behaalde paragrafen schelen) */
 const uurTxt=m=>{const u=Math.round(m/60*10)/10;return String(u).replace('.',',')+' uur'};
-function tijdRegel(info){if(!info)return '';const bh=info.bh,kort=bh&&info.tot<info.vol;
+function tijdRegel(info){if(!info)return '';const bh=info.bh,kort=bh&&info.tot<info.vol;if(!isOuder())return `Nog ${uurTxt(info.nog)} leren voor deze toets`;
   return `Toetsvoorbereiding: nog ${uurTxt(info.nog)} van ${uurTxt(info.tot)}`+(kort?` · ${uurTxt(info.vol-info.tot)} minder door ${bh.g} van ${bh.n} paragrafen behaald${bh.proefOk?' en voldoende proeftoets':''}`:bh?` · haal een paragraaftoets met een 7 of hoger, dan wordt het korter`:'')}
 let SCHED=null,SCHED_OUD=null;
 /* eerste dag waarop nog leertijd ingepland mag worden: vandaag, of morgen als vandaag al af is.
@@ -989,7 +991,7 @@ function aftelKaart(){const L=aftelLijst(today());if(!L.length)return '';const f
       <small class="sub">${esc(nice(t.datum))} · ${esc(tNaam(v,t))}</small>${dots?`<span class="af-dr">${dots}</span>`:''}<small class="af-nx">${tekst}</small>
       ${app?`<span class="row" style="margin-top:6px;gap:8px"><button class="btn sm" data-go="${v.id}" data-mode="toets" data-tid="${esc(t.id)}">Oefenen</button>${ouder?`<button class="btn ghost sm" data-print="${v.id}" data-tid="${esc(t.id)}">Oefentoets printen</button>`:''}</span>`:''}</span></div>`};
   return `<div class="card stack aftel"><span class="tag">${twN!=null&&twN<=AFTEL?`Nog ${twN} ${twN===1?'dag':'dagen'} tot de toetsweek`:'Aftellen naar '+jouw+' toetsen'}</span>
-    <span class="sub af-in">${ouder?'Zo werkt ze':'Zo werk je'}: eerst leren met de uitleg, de begrippen en de kaartjes. Dan de paragraaftoets maken, ook als ${je} denkt dat ${je} het nog niet goed kent. Een laag cijfer is geen ramp: ${jouw} plan wordt er niet langer door, en ${je} weet precies wat ${je} nog moet leren. In de laatste 3 dagen voor een toets doe${ouder?'t':''} ${je} alleen nog wat niet lukt.${hk?` <b>${ouder?'Ze kan het':'Jij kunt dat'}:</b> bij ${esc(hk.vak)} (${esc(hk.par)}) ging ${je} van een ${f1(hk.van)} naar een ${f1(hk.naar)}.`:''}</span>
+    <span class="sub af-in">${ouder?'':hk?`<b>Jij kunt dat:</b> bij ${esc(hk.vak)} (${esc(hk.par)}) ging je van een ${f1(hk.van)} naar een ${f1(hk.naar)}.`:''}<span class="ou">${ouder?'Zo werkt ze':'Zo werk je'}: eerst leren met de uitleg, de begrippen en de kaartjes. Dan de paragraaftoets maken, ook als ${je} denkt dat ${je} het nog niet goed kent. Een laag cijfer is geen ramp: ${jouw} plan wordt er niet langer door, en ${je} weet precies wat ${je} nog moet leren. In de laatste 3 dagen voor een toets doe${ouder?'t':''} ${je} alleen nog wat niet lukt.${hk?` <b>${ouder?'Ze kan het':'Jij kunt dat'}:</b> bij ${esc(hk.vak)} (${esc(hk.par)}) ging ${je} van een ${f1(hk.van)} naar een ${f1(hk.naar)}.`:''}</span></span>
     <span class="af-leg"><i class="af-ok"></i>gehaald <i class="af-laag"></i>onder de 7 <i class="af-niet"></i>nog niet gemeten</span>
     ${L.slice(0,3).map(rij).join('')}${L.length>3?`<details class="af-meer"${AF_OPEN?' open':''}><summary>Nog ${L.length-3} ${L.length-3===1?'toets':'toetsen'}: ${L.slice(3).map(x=>esc(x.v.afk)).join(', ')}</summary>${L.slice(3).map(rij).join('')}</details>`:''}</div>`}
 let AF_OPEN=false;
@@ -1016,7 +1018,7 @@ function blokken(s){
     B.push({key:'hwt-'+h.id,vak:v?v.id:'hw',soort:'huiswerk',hwt:h,min:h.min||0,titel:`${v?v.naam:h.vak}: ${h.t}`,uit:''});
     const b=BH.find(x=>x.h===h);
     if(b){const V=VAKDATA[b.vid];B.push({key:'bij-'+b.vid,vak:b.vid,soort:'bijhouden',auto:b.vid,mode:'bijhouden',min:b.min,par:b.par,
-      titel:`${V.naam}: ${V.PN[b.par]||b.par}${V.extra&&V.extra.par!==b.par?' + '+V.extra.titel.toLowerCase().replace(/ op de kaart$/,''):''} in de app`,uit:'Bijhouden, direct na je huiswerk: begin met de terugblik (een paar vragen oude stof, ongeveer 5 minuten), dan de herhaalronde. Zo blijft het hangen. De tijd telt vanzelf mee'+(b.h.opg&&b.h.opg.length||b.h.leer&&b.h.leer.length?`, zodra de tijd voor je huiswerk in de app erop zit (wat je vandaag echt aan je huiswerk deed, hooguit ${b.h.min} minuten). Was je langer met je huiswerk bezig, dan telt die extra tijd hier al mee.`:'.')})}});
+      titel:`${V.naam}: ${V.PN[b.par]||b.par}${V.extra&&V.extra.par!==b.par?' + '+V.extra.titel.toLowerCase().replace(/ op de kaart$/,''):''} in de app`,uit:!isOuder()?'Direct na je huiswerk: eerst de terugblik, dan de herhaalronde.':'Bijhouden, direct na je huiswerk: begin met de terugblik (een paar vragen oude stof, ongeveer 5 minuten), dan de herhaalronde. Zo blijft het hangen. De tijd telt vanzelf mee'+(b.h.opg&&b.h.opg.length||b.h.leer&&b.h.leer.length?`, zodra de tijd voor je huiswerk in de app erop zit (wat je vandaag echt aan je huiswerk deed, hooguit ${b.h.min} minuten). Was je langer met je huiswerk bezig, dan telt die extra tijd hier al mee.`:'.')})}});
   const rest=hwCompleet(nd)?0:huiswerkMin(s)-T.reduce((a,h)=>a+(h.min||0),0);
   const hs=rest>=10?split(rest):[];hs.forEach((m,i)=>B.push({key:`hw${i}`,vak:'hw',soort:'huiswerk',min:m,titel:`${T.length?'Rest van het huiswerk':'Huiswerk voor morgen'}${hs.length>1?` · blok ${i+1} van ${hs.length}`:''}`,uit:T.length?'Dit huiswerk staat nog niet in de app. Kijk in SOMtoday wat er nog meer af moet.':'Kijk in SOMtoday wat er morgen af moet. Begin met het vak dat je het minst leuk vindt.'}));
   if(!wk)lesBlokken(s).forEach(x=>{const V=VAKDATA[x.vid],pn=V.PN[x.par]||x.par,vr=pd(x.L).getDay()===5&&x.L!==s;
@@ -1029,7 +1031,7 @@ function blokken(s){
     const pto=window.ptoVan?ptoVan(p.v.id,p.t):null;
     ps.forEach((m,i)=>B.push({key:`${p.v.id}-${p.t.id}-${i}`,tijd:tijdRegel(info),prep:{vid:p.v.id,tid:p.t.id,zwaar:p.zwaar},pto,vak:p.v.id,soort:app?'oefenen':'leren',auto:app?p.v.id:null,mode:app?'toets':null,min:m,par:null,
       titel:`${p.v.naam}: ${app?'toetsvoorbereiding in de app':'leren'} voor ${tNaam(p.v,p.t)}${ps.length>1?` · blok ${i+1} van ${ps.length}`:''}`,
-      uit:(p.eigen?'Extra blok, door je ouder toegevoegd. ':p.voor?'Naar voren gehaald: vandaag was er nog tijd over, zo wordt het vlak voor de toetsen rustiger. ':'')+`Toets over ${p.n} ${p.n===1?'dag':'dagen'} (${nice(p.t.datum)})${p.zwaar?' · extra tijd: '+((num(p.t.weging)??1)>=3?'telt '+p.t.weging+'× mee':'je moet hier omhoog'):''}. `+
+      uit:(!isOuder()?'':p.eigen?'Extra blok, door je ouder toegevoegd. ':p.voor?'Naar voren gehaald: vandaag was er nog tijd over, zo wordt het vlak voor de toetsen rustiger. ':'')+`Toets over ${p.n} ${p.n===1?'dag':'dagen'} (${nice(p.t.datum)})${p.zwaar&&isOuder()?' · extra tijd: '+((num(p.t.weging)??1)>=3?'telt '+p.t.weging+'× mee':'je moet hier omhoog'):''}. `+
         (app?'De tijd telt vanzelf mee.':/lees/i.test(p.t.naam||'')?'Maak een oefentekst leesvaardigheid (van de docent, uit de methode of van Teams) en kijk hem na. Let op de soorten vragen en waar je het antwoord in de tekst vindt. Tik het blok daarna af.':'Overhoor jezelf en tik het blok daarna af.')}))});
   B.push(...IH);
   /* elke schooldag ook leren met de app, zolang het binnen het maximum past; alleen voor een vak met een komende toets */
@@ -1256,7 +1258,7 @@ function awKaart(a,groot){const v=vakOf(a.vak),cs=a.pars.map(x=>x.c),gem=cs.redu
   return `<div class="aw${groot?' groot':''}${AW_POP===a.id?' pop':''}"><div class="aw-art">${awSvg(a,groot?150:64)}</div><div class="stack" style="gap:4px;flex:1;min-width:0">
     <div><b>${A?esc(A.naam)+' · ':''}Award ${esc(v?.naam||a.vak)}</b> <span class="sub">${nice(a.d)}</span></div>
     ${groot&&A?`<div class="sub">${esc(A.uitleg)}</div>`:''}
-    <div>${groot?`Alle blokjes groen! ${ou?'Ze haalde':'Je haalde'} <b>alle ${a.pars.length} paragraaftoetsen</b> met een 7 of hoger, gemiddeld een <b>${f1(gem)}</b>. Allemaal zonder hulp, zoals op een echte toets.`
+    <div>${groot?`Alle blokjes groen! ${ou?'Ze haalde':'Je haalde'} <b>alle ${a.pars.length} paragraaftoetsen</b> met een 7 of hoger, gemiddeld een <b>${f1(gem)}</b>.`
       :`Alle ${a.pars.length} paragraaftoetsen gehaald, gemiddeld ${f1(gem)}.`}</div>
     ${groot&&hoog?`<div class="sub">Hoogste: ${f1(hoog.c)} bij ${esc(hoog.naam)}.</div>`:''}
     ${ou&&a.dicht?'<div class="sub"><i>Ze heeft hem nog niet geopend.</i></div>':''}
@@ -1349,7 +1351,7 @@ function rVandaag(){
       <label class="stack" style="gap:2px;font-size:.9rem">Vak<select class="sel" id="lg-vak">${VAK.slice().sort((a,b)=>(a.volgorde??0)-(b.volgorde??0)).map(v=>`<option value="${v.id}">${esc(v.naam)}</option>`).join('')}</select></label>
       <label class="stack" style="gap:2px;font-size:.9rem">Wat<select class="sel" id="lg-soort"><option value="huiswerk">huiswerk gemaakt</option><option value="leren">geleerd</option><option value="oefenapp">in een oefenapp</option></select></label>
       <label class="stack" style="gap:2px;font-size:.9rem">Minuten<input class="in" id="lg-min" inputmode="numeric" value="25"></label>
-      <button class="btn" id="lg-add">Toevoegen</button></div><p class="sub" style="font-size:.85rem;margin-top:6px">Zelf gelogde tijd telt mee in je minuten, maar niet voor de oefenblokken: die meet de app zelf.</p></details>`:''}
+      <button class="btn" id="lg-add">Toevoegen</button></div><p class="sub ou" style="font-size:.85rem;margin-top:6px">Zelf gelogde tijd telt mee in je minuten, maar niet voor de oefenblokken: die meet de app zelf.</p></details>`:''}
   ${(()=>{const nd=vrijZa(dag)?null:volgendeSchooldag(dag),L2=HW().filter(h=>h.d>dag&&h.d!==nd&&diffDays(dag,h.d)<=8).sort((a,b)=>a.d<b.d?-1:a.d>b.d?1:0);
     if(!L2.length)return '';let last='';
     return `<div class="card stack"><span class="tag">Huiswerk dat eraan komt</span><span class="sub" style="font-size:.9rem">Vooruitwerken mag: vink af wat al af is, dan staat het later niet meer open.</span>${L2.map(h=>{const kop=h.d!==last?`<div class="hwdag">${nice(h.d).replace(/^./,c=>c.toUpperCase())}</div>`:'';last=h.d;return kop+hwRow(h,null,true)}).join('')}</div>`})()}
@@ -1357,7 +1359,7 @@ function rVandaag(){
     ${komend.length?komend.slice(0,8).map(k=>`<div class="toets">${chip(k.v)}<span class="tx">${esc(tNaam(k.v,k.t))}<br><small class="sub">${nice(k.t.datum)} · telt ${esc(k.t.weging)}× mee${k.t.stofOnbekend?' · stof nog niet bekend, nog niet ingepland':''}</small>${(()=>{const r=tijdRegel((schedule()._tot||{})[k.v.id+'|'+k.t.id]);return r?`<small class="tijd">${esc(r)}</small>`:''})()}${ptoDet(k.v.id,k.t,'Wat je moet kennen (PTO)',tPto(k.v.id,k.t))}</span><span class="cd">${k.n===0?'vandaag':k.n===1?'morgen':'over '+k.n+' d'}</span></div>`).join('')
       :`<p class="sub" style="margin-top:6px">Nog geen toetsdata ingevuld.</p>`}
   </div>
-  <div class="note"><b>Zo werkt een blok</b><span>Telefoon in een andere kamer, één taak tegelijk. Huiswerk tik je zelf af. Je begint met opwarmen: een rekensprint en 5 sommen rekenregels. Heb je huiswerk voor een vak dat in de app zit, dan doe je eerst 3 snelle vragen uit eerdere stof, en daarna oefen je 20 minuten dezelfde paragraaf in de app: zo blijft het hangen. Blokken in de app vinken zichzelf af: alleen de tijd dat je echt oefent telt (na 2 minuten niets doen stopt de klok). Je reeks gaat door als alle blokken van de dag af zijn; ${SET.maxDagWeekend>0?`op vrijdag en zaterdag is het plan ${SET.maxDagWeekend} minuten`:'op vrijdag en zaterdag is één sprint genoeg'}. In de vakantie staat je reeks op pauze.</span></div>`;
+  <div class="note"><b>Zo werkt een blok</b><span>Telefoon in een andere kamer, één taak tegelijk.<span class="ou"> Huiswerk tik je zelf af. Je begint met opwarmen: een rekensprint en 5 sommen rekenregels. Heb je huiswerk voor een vak dat in de app zit, dan doe je eerst 3 snelle vragen uit eerdere stof, en daarna oefen je 20 minuten dezelfde paragraaf in de app: zo blijft het hangen. Blokken in de app vinken zichzelf af: alleen de tijd dat je echt oefent telt (na 2 minuten niets doen stopt de klok). Je reeks gaat door als alle blokken van de dag af zijn; ${SET.maxDagWeekend>0?`op vrijdag en zaterdag is het plan ${SET.maxDagWeekend} minuten`:'op vrijdag en zaterdag is één sprint genoeg'}. In de vakantie staat je reeks op pauze.</span></span></div>`;
   document.querySelectorAll('#v-vandaag details.stof').forEach(d=>d.ontoggle=()=>{d.open?STOF_OPEN.add(d.dataset.k):STOF_OPEN.delete(d.dataset.k)});
   $('#prev').onclick=()=>{dag=addDays(dag,-1);render()};$('#next').onclick=()=>{dag=addDays(dag,1);render()};
   sucBind($('#v-vandaag'));awBind($('#v-vandaag'));
@@ -1543,9 +1545,9 @@ function rCijfers(){
   ${order.map(i=>vakHtml(VAK[i],cs[i],i)).join('')}
   <div class="note">
     <b>Zo rekent deze pagina</b>
-    <span>Gemiddelde = (cijfer × weging + …) gedeeld door de totale weging. "Nodig" = wat je gemiddeld moet halen op alle toetsen die nog geen cijfer hebben.</span>
-    <span>Weet ze nog niet wat ze moet leren, vink dan bij die toets 'stof nog niet bekend' aan: dan plant de pagina er nog geen leertijd voor. Haal het vinkje weg zodra de stof bekend is.</span>
-    <span>Een weging met een stippelrand komt niet uit het PTO en staat voorlopig op 1. Vraag de docent hoe vaak de toets meetelt. Vul ook de datum van elke toets in: dan plant de pagina het leren.</span>
+    <span class="ou">Gemiddelde = (cijfer × weging + …) gedeeld door de totale weging. "Nodig" = wat je gemiddeld moet halen op alle toetsen die nog geen cijfer hebben.</span>
+    <span class="ou">Weet ze nog niet wat ze moet leren, vink dan bij die toets 'stof nog niet bekend' aan: dan plant de pagina er nog geen leertijd voor. Haal het vinkje weg zodra de stof bekend is.</span>
+    <span class="ou">Een weging met een stippelrand komt niet uit het PTO en staat voorlopig op 1. Vraag de docent hoe vaak de toets meetelt. Vul ook de datum van elke toets in: dan plant de pagina het leren.</span>
   </div>`;
   /* datum via de eigenschap zetten, niet als attribuut (18 nov): de knop 'Herstel' op de iPhone zet een datumveld terug op het attribuut.
      Stond de gekozen datum in het attribuut, dan bleef hij staan. Nu is het attribuut leeg en wist 'Herstel' de datum. */
@@ -1638,12 +1640,12 @@ function rWeek(){
       <label for="s-sm">Lengte van een sprint (min)</label><input class="in" id="s-sm" data-s="sprintMin" inputmode="numeric" value="${SET.sprintMin}" ${dis}>
     </div>
     <div style="margin-top:16px"><b>Vakanties en vrije dagen</b>
-      <p class="sub" style="font-size:.9rem;margin:4px 0 0">Ingevuld voor regio Midden (Rotterdam), schooljaar 2026-2027. Een studiedag of afwijkende vakantie van school kun je zelf toevoegen. In de vakantie staat er niets op het plan en telt elke dag mee voor de reeks. De laatste vakantiedag is een gewone dag, voor het huiswerk van de eerste schooldag.</p>
+      <p class="sub ou" style="font-size:.9rem;margin:4px 0 0">Ingevuld voor regio Midden (Rotterdam), schooljaar 2026-2027. Een studiedag of afwijkende vakantie van school kun je zelf toevoegen. In de vakantie staat er niets op het plan en telt elke dag mee voor de reeks. De laatste vakantiedag is een gewone dag, voor het huiswerk van de eerste schooldag.</p>
       ${(SET.vakanties||[]).map((v,i)=>`<div class="vkr"><input class="in nm" data-vk="${i}" data-vf="naam" value="${esc(v.naam||'')}" placeholder="Naam" aria-label="Naam" ${dis}><span></span>
         <input class="in" type="date" data-vk="${i}" data-vf="van" value="${esc(v.van||'')}" aria-label="Van" ${dis}><input class="in" type="date" data-vk="${i}" data-vf="tot" value="${esc(v.tot||'')}" aria-label="Tot en met" ${dis}>
         <button class="x" data-vkdel="${i}" aria-label="Verwijder ${esc(v.naam||'')}" ${dis}>×</button></div>`).join('')}
       <button class="btn ghost sm" id="vk-add" style="margin-top:8px" ${dis}>Vakantie of vrije dag toevoegen</button></div>
-    <p class="sub" style="font-size:.9rem;margin-top:10px">Een D-toets (een toets waarvan de naam begint met 'D-toets' of 'Dtoets') is een overhoring in de les en heeft een eigen leertijd; moet ze bij dat vak omhoog, dan komt er de helft bij. Een afsluitende toets is zwaar als hij 3 keer of vaker meetelt, of als ze bij dat vak hoger moet scoren dan haar doel. Oefentijd telt alleen als zij zelf in de app werkt, niet als een ouder ingelogd is. Het maximum per schooldag geldt voor alles samen: huiswerk, bijhouden en toetsvoorbereiding. Zondag tot en met donderdag begint het plan met opwarmen: 3 minuten rekensprint en 5 sommen rekenregels van vandaag. Voor het huiswerk van een vak in de app met een komende toets staan eerst 3 opwarmvragen uit eerdere paragrafen (ongeveer 2 minuten); is het huiswerk al af, dan vervalt dat. Na huiswerk voor een vak dat in de app zit en in deze periode een toets heeft, komt bijhouden: dezelfde paragraaf in de app, zolang het binnen het maximum per dag past; is het huiswerk alleen al te veel, dan vervalt het bijhouden die dag. Heeft een vak in deze periode (tot en met de eerstvolgende toetsweek) geen toets met een datum, dan staat er voor dat vak alleen het huiswerk; ook dagelijks oefenen in de app komt alleen bij vakken met een komende toets. De toetsvoorbereiding wordt verdeeld over de dagen vóór de toets, met de eerste toets eerst; komt een dag aan het maximum, dan schuift het naar eerder, maar nooit naar een dag die voorbij is of al af is. Wat niet meer past, staat als melding bovenaan Vandaag. Is een dag af, dan blijft hij af: wat er daarna bijkomt, telt die dag niet meer mee. Bij vakken in de app wordt de toetsvoorbereiding korter naarmate ze meer paragrafen met een 7 of hoger heeft afgesloten: alle paragrafen gehaald is de helft, met een voldoende proeftoets erbij 30%. Huiswerk staat in de app als het uit SOMtoday is overgenomen, anders lesuren × minuten per lesuur. Vrijdag en zaterdag: alleen een sprint, tenzij je hierboven leertijd voor vrijdag en zaterdag invult. Dan staat er zoveel minuten toetsvoorbereiding of oefenen in de app.</p>
+    <p class="sub ou" style="font-size:.9rem;margin-top:10px">Een D-toets (een toets waarvan de naam begint met 'D-toets' of 'Dtoets') is een overhoring in de les en heeft een eigen leertijd; moet ze bij dat vak omhoog, dan komt er de helft bij. Een afsluitende toets is zwaar als hij 3 keer of vaker meetelt, of als ze bij dat vak hoger moet scoren dan haar doel. Oefentijd telt alleen als zij zelf in de app werkt, niet als een ouder ingelogd is. Het maximum per schooldag geldt voor alles samen: huiswerk, bijhouden en toetsvoorbereiding. Zondag tot en met donderdag begint het plan met opwarmen: 3 minuten rekensprint en 5 sommen rekenregels van vandaag. Voor het huiswerk van een vak in de app met een komende toets staan eerst 3 opwarmvragen uit eerdere paragrafen (ongeveer 2 minuten); is het huiswerk al af, dan vervalt dat. Na huiswerk voor een vak dat in de app zit en in deze periode een toets heeft, komt bijhouden: dezelfde paragraaf in de app, zolang het binnen het maximum per dag past; is het huiswerk alleen al te veel, dan vervalt het bijhouden die dag. Heeft een vak in deze periode (tot en met de eerstvolgende toetsweek) geen toets met een datum, dan staat er voor dat vak alleen het huiswerk; ook dagelijks oefenen in de app komt alleen bij vakken met een komende toets. De toetsvoorbereiding wordt verdeeld over de dagen vóór de toets, met de eerste toets eerst; komt een dag aan het maximum, dan schuift het naar eerder, maar nooit naar een dag die voorbij is of al af is. Wat niet meer past, staat als melding bovenaan Vandaag. Is een dag af, dan blijft hij af: wat er daarna bijkomt, telt die dag niet meer mee. Bij vakken in de app wordt de toetsvoorbereiding korter naarmate ze meer paragrafen met een 7 of hoger heeft afgesloten: alle paragrafen gehaald is de helft, met een voldoende proeftoets erbij 30%. Huiswerk staat in de app als het uit SOMtoday is overgenomen, anders lesuren × minuten per lesuur. Vrijdag en zaterdag: alleen een sprint, tenzij je hierboven leertijd voor vrijdag en zaterdag invult. Dan staat er zoveel minuten toetsvoorbereiding of oefenen in de app.</p>
   </details>`;
   $('#logout').onclick=async()=>{flushAct();if(SB)await SB.auth.signOut();location.reload()};
   $('#wprev').onclick=()=>{dag=addDays(dag,-7);render()};$('#wnext').onclick=()=>{dag=addDays(dag,7);render()};
@@ -1666,12 +1668,12 @@ function rWeek(){
 var STOF_OPEN=new Set();
 /* wat er volgens het PTO getoetst wordt (afspraak 14 nov): in Cijfers, bij de toetsen op Vandaag en bij de toetsvoorbereiding */
 function ptoDet(vid,t,kop,P,key){P=P||(window.ptoVan&&t?ptoVan(vid,t):null);if(!P)return '';const k='pto|'+(key||vid+'|'+(t&&t.id));
-  return `<details class="stof" data-k="${esc(k)}" ${STOF_OPEN.has(k)?'open':''}><summary>${esc(kop)}</summary>${ptoLijst(P)}<span class="sub" style="font-size:.8rem;white-space:normal;display:block">De docent geeft de echte toetsstof in de les; staat daar iets anders, dan geldt dat.</span></details>`}
+  return `<details class="stof" data-k="${esc(k)}" ${STOF_OPEN.has(k)?'open':''}><summary>${esc(kop)}</summary>${ptoLijst(P)}<span class="sub ou" style="font-size:.8rem;white-space:normal;display:block">De docent geeft de echte toetsstof in de les; staat daar iets anders, dan geldt dat.</span></details>`}
 function stofHtml(v,t,dis){const D=VAKDATA[v.id],ps=Oefen.allePars?Oefen.allePars(v.id):Oefen.pars(v.id),open_=new Set(Oefen.pars(v.id)),st=(t.stof||[]).filter(p=>ps.includes(p));
   return `<details class="stof" data-k="${v.id}|${t.id}" ${STOF_OPEN.has(v.id+'|'+t.id)?'open':''}><summary>Stof in de app: ${st.length?st.length+' van '+ps.length+' onderdelen':'alles'}${t.norm?` · voldoende bij ${esc(t.norm)}%`:''}</summary>
     <div class="stack" style="gap:4px;margin-top:6px">${ps.map(p=>`<label class="so"><input type="checkbox" data-v="${v.id}" data-t="${t.id}" data-f="stof" data-p="${esc(p)}" ${st.includes(p)?'checked':''} ${dis}> ${esc(D.PN&&D.PN[p]||p)}${open_.has(p)?'':' <span class="sub">(nog niet opgegeven als huiswerk, gaat dan open)</span>'}</label>`).join('')}
     <label class="so">Voldoende bij <input class="in" style="width:4em" inputmode="numeric" placeholder="55" data-v="${v.id}" data-t="${t.id}" data-f="norm" value="${esc(t.norm??'')}" ${dis}>% goed</label>
-    <span class="sub" style="font-size:.8rem;white-space:normal">Niets aangevinkt = alle onderdelen. Leeg = gewoon cijfer (55% goed is een 6).</span></div></details>`}
+    <span class="sub ou" style="font-size:.8rem;white-space:normal">Niets aangevinkt = alle onderdelen. Leeg = gewoon cijfer (55% goed is een 6).</span></div></details>`}
 /* ---------- invoer cijfers ---------- */
 function cijferInvoer(e){
   const el=e.target;if(!el.dataset||!el.dataset.f||!el.dataset.v)return;
@@ -1706,6 +1708,7 @@ const GELADEN={};
 /* vernieuwen: op het beginscherm van de iPhone is er geen adresbalk en dus geen herlaadknop (13 nov, vader). Eerst opslaan, dan herladen. */
 $('#herlaad').onclick=()=>{try{flushAct()}catch(e){};$('#herlaad').textContent='Bezig…';setTimeout(()=>location.reload(),1500)};
 function render(){
+  document.body.classList.toggle('ouder',!!isOuder());
   SCHED=null;SCHED_OUD=null;INH=null;TWC=null;for(const k in LESC)delete LESC[k];
   /* fout gevonden 14 nov: stempelBij draaide ook als de instellingen nog niet binnen waren. Dan gold de standaard (vrijdag/zaterdag
      alleen een sprint), was de zaterdag 'niet af' en werd de stempel van vandaag gewist. Daarna werd de dag opnieuw gepland. */
