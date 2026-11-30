@@ -1233,13 +1233,16 @@ function sucForm(){if(isOuder()||!canWrite)return '';
       <label class="stack" style="gap:2px;font-size:.9rem">Wat lukte er?<textarea class="nm" id="sf-wat" rows="2" style="width:100%"></textarea></label>
       <label class="stack" style="gap:2px;font-size:.9rem">Wat had je daarvoor gedaan? (mag leeg)<input class="nm" id="sf-hoe" style="width:100%"></label>
       <button class="btn" id="sf-add" style="align-self:flex-start">Bewaar</button></div></details>`}
-/* ---------- awards (afspraak 30 nov 2026): een award per vak zodra ALLE paragraaftoetsen van dat vak een 7 of hoger zijn ('alle blokjes groen').
-   Telt alle onderdelen van het vak (Oefen.allePars, zonder de basis van wiskunde), ook die nog niet zijn opgegeven. Een award blijft, ook als er
+/* ---------- awards (afspraak 30 nov 2026): een award per vak zodra ALLE paragraaftoetsen van de toetsstof een 7 of hoger zijn ('alle blokjes groen').
+   Telt de onderdelen van de eerstvolgende toets (awPars). Een award blijft, ook als er
    later paragrafen bijkomen; komt er een hoofdstuk bij en is alles weer groen, dan volgt een nieuwe award (key = vak + onderdelen).
    Opslag: oefen/awards = {lijst:[{key,id,vak,kop,d,t,pars:[{p,naam,c}],gezien}]}. Alleen de dochter schrijft (awCheck op haar apparaat). */
 const AW_GRENS=7;
 const TROFEE='<svg viewBox="0 0 32 32" width="44" height="44" aria-hidden="true"><path d="M9 4h14v7a7 7 0 0 1-14 0z" fill="var(--flame2)"/><path d="M9 6H4c0 5 2 8 6 8M23 6h5c0 5-2 8-6 8" fill="none" stroke="var(--flame)" stroke-width="2"/><rect x="14" y="17" width="4" height="6" fill="var(--flame)"/><rect x="9" y="23" width="14" height="5" rx="1.5" fill="var(--flame)"/><path d="M16 6.5l1.2 2.4 2.6.4-1.9 1.8.5 2.6-2.4-1.3-2.4 1.3.5-2.6-1.9-1.8 2.6-.4z" fill="#fff"/></svg>';
-function awPars(id){const V=window.VAKDATA&&VAKDATA[id];if(!V||!Oefen.allePars)return [];const b=V.basis&&V.basis.par;return Oefen.allePars(id).filter(p=>p!==b&&p!=='mix')}
+/* 30 nov 2026 (ouder): alleen de toetsstof van de eerstvolgende toets telt, anders is het niet eerlijk (ak had H4, du 'Niet voor de toets').
+   Zelfde onderdelen als de aftelkaart en beheersing(): vinkjes in Cijfers, zonder vinkjes alles. Geen toets in deze periode = geen award. */
+function awPars(id){const V=window.VAKDATA&&VAKDATA[id];if(!V||!Oefen.allePars)return [];const t=toetsVan(id,today());if(!t||!appDekt(id,t))return [];
+  const b=V.basis&&V.basis.par,al=Oefen.allePars(id).filter(p=>p!==b&&p!=='mix');return t.stof&&t.stof.some(p=>al.includes(p))?al.filter(p=>t.stof.includes(p)):al}
 function awStand(id){const ps=awPars(id),pt=(OEF[id]||{}).ptoets||{},ok=ps.filter(p=>pt[p]&&pt[p].best>=AW_GRENS);return {ps,ok,nog:ps.filter(p=>!ok.includes(p))}}
 const awLijst=()=>((((OEF.awards||{}).lijst)||[]).slice()).sort((a,b)=>a.d<b.d?1:a.d>b.d?-1:(b.t||0)-(a.t||0));
 function awSave(){if(isOuder()||!db||!GELADEN.oefen)return;const body=JSON.parse(JSON.stringify(OEF.awards));write(()=>db.collection('oefen').doc('awards').set(body))}
