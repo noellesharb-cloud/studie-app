@@ -506,7 +506,7 @@ body.pv-aan{overflow:hidden}
 <script src="huiswerk.js?v=202611291345"></script>
 <script src="pto.js?v=202611241640"></script>
 <script src="oefen/gate.js?v=202611151500"></script>
-<script src="oefen/engine.js?v=202611291250"></script>
+<script src="oefen/engine.js?v=202611301025"></script>
 <script src="oefen/reken.js?v=202611241530"></script>
 <script src="oefen/woord.js?v=202611042008"></script>
 <script src="oefen/print.js?v=202611281100"></script>
@@ -973,7 +973,7 @@ function aftelKaart(){const L=aftelLijst(today());if(!L.length)return '';const f
       tekst=niet.length?(laat?`Nog ${niet.length} ${niet.length===1?'onderdeel':'onderdelen'} niet gemeten. Maak eerst die paragraaftoets${niet.length===1?'':'en'}, te beginnen met <b>${esc(niet[0].naam)}</b>: dan weet ${je} waar ${je} ${jouw} laatste dagen aan besteedt.`
           :`Volgende stap: paragraaftoets <b>${esc(niet[0].naam)}</b>.${I.scheelt?` Een 7 of hoger maakt ${jouw} plan <b>${I.scheelt} min korter</b>.`:''}`)
         :laag.length?`Volgende stap: <b>${esc(laag[0].naam)}</b> (${f1(laag[0].c)}). Leer wat fout ging met de uitleg en de kaartjes, en maak de paragraaftoets opnieuw.${I.scheelt&&!laat?` Een 7 scheelt ${I.scheelt} minuten.`:''}`
-        :`Alle onderdelen gehaald. Maak de proeftoets en ${jouw} foute vragen.`}
+        :(w=>w?`Alle onderdelen gehaald! Volgende stap: de <b>proeftoets</b>. Een 7 of hoger maakt ${jouw} plan <b>${mins(w)} korter</b>. Daarna ${jouw} foute vragen.`:`Alle onderdelen gehaald. Maak de proeftoets en ${jouw} foute vragen.`)(proefWinst(v.id,t))}
     else tekst=/lees/i.test(t.naam||'')?'Niet in de app: maak een oefentekst leesvaardigheid en kijk hem na.':D_GEEN;
     const app=I&&I.P.length;
     return `<div class="af-r">${chip(v)}<span class="tx"><span class="af-h"><b>${n===1?'Morgen':'Nog '+n+' dagen'}</b> · ${esc(v.naam)} <span class="af-f${laat?' laat':''}">${laat?'laatste dagen':'leren en meten'}</span></span>
@@ -984,6 +984,10 @@ function aftelKaart(){const L=aftelLijst(today());if(!L.length)return '';const f
     <span class="af-leg"><i class="af-ok"></i>gehaald <i class="af-laag"></i>onder de 7 <i class="af-niet"></i>nog niet gemeten</span>
     ${L.slice(0,3).map(rij).join('')}${L.length>3?`<details class="af-meer"${AF_OPEN?' open':''}><summary>Nog ${L.length-3} ${L.length-3===1?'toets':'toetsen'}: ${L.slice(3).map(x=>esc(x.v.afk)).join(', ')}</summary>${L.slice(3).map(rij).join('')}</details>`:''}</div>`}
 let AF_OPEN=false;
+/* 30 nov 2026: vooraf laten zien wat een voldoende proeftoets scheelt. Alleen als alle onderdelen van de toetsstof al een 7+ hebben:
+   dan gaat de leertijd in beheersing() van 0,5 naar 0,3 × de volle leertijd, dus 0,2 × vol minder (nooit meer dan wat nog open staat). */
+function proefWinst(vid,t){t=t||toetsVan(vid,today());if(!t||!APPS().includes(vid)||!appDekt(vid,t))return 0;const bh=beheersing(vid,t);if(!bh.n||bh.g<bh.n||bh.proefOk)return 0;
+  const x=(schedule()._tot||{})[vid+'|'+t.id];if(!x)return 0;const w=Math.min(Math.round(x.vol*0.2),x.nog);return w>=10?w:0}
 const D_GEEN='Dit vak zit niet in de app: leer met je boek en overhoor jezelf.';
 
 function blokken(s){
@@ -1444,7 +1448,7 @@ function rOefenen(){
   ${!isOuder()&&!nkF.length&&nkO.length?`<p class="sub" style="font-size:.9rem">${nkO.length} ${nkO.length===1?'antwoord wacht':'antwoorden wachten'} nog op nakijken door je ouder.</p>`:''}
   <span class="tag">Vakken in deze app</span>
   ${APPS().map(id=>{const V=VAKDATA[id],st=OEF[id]||{},ps=toetsPars(id),ok=ps.filter(p=>(st.ptoets||{})[p]&&st.ptoets[p].best>=7).length,v=vakOf(id);
-    return `<button class="sec" data-vak="${id}"><span class="sq" style="background:var(${COL[(v?.volgorde??0)%COL.length]})">${esc(V.afk)}</span><span><b>${esc(V.naam)}</b><small>${esc(V.kop)} · ${ok} van ${ps.length} paragrafen gehaald${(st.wrong||[]).length?` · <span style="color:var(--bad)">${st.wrong.length} fout</span>`:''}${(a=>a.ps.length<2?'':!a.nog.length?'<br><span style="color:var(--flame)">🏆 Award: alle blokjes groen</span>':a.ok.length&&a.nog.length<=2?`<br><span style="color:var(--flame)">🏆 Nog ${a.nog.length} ${a.nog.length===1?'paragraaftoets':'paragraaftoetsen'} voor je award</span>`:'')(awStand(id))}${(s=>s?`<br><span style="color:var(--ok)">★ Gelukt op school: ${esc(nice(s.d))}</span>`:'')(sucLijst().find(s=>s.vak===id))}</small></span></button>`}).join('')}
+    return `<button class="sec" data-vak="${id}"><span class="sq" style="background:var(${COL[(v?.volgorde??0)%COL.length]})">${esc(V.afk)}</span><span><b>${esc(V.naam)}</b><small>${esc(V.kop)} · ${ok} van ${ps.length} paragrafen gehaald${(st.wrong||[]).length?` · <span style="color:var(--bad)">${st.wrong.length} fout</span>`:''}${(a=>a.ps.length<2?'':!a.nog.length?'<br><span style="color:var(--flame)">🏆 Award: alle blokjes groen</span>':a.ok.length&&a.nog.length<=2?`<br><span style="color:var(--flame)">🏆 Nog ${a.nog.length} ${a.nog.length===1?'paragraaftoets':'paragraaftoetsen'} voor je award</span>`:'')(awStand(id))}${(w=>w?`<br><span style="color:var(--ok)">⏱ Proeftoets met een 7 of hoger = ${mins(w)} minder leren</span>`:'')(proefWinst(id))}${(s=>s?`<br><span style="color:var(--ok)">★ Gelukt op school: ${esc(nice(s.d))}</span>`:'')(sucLijst().find(s=>s.vak===id))}</small></span></button>`}).join('')}
   <span class="tag">Sprints</span>
   <div class="row"><button class="btn" data-sprint="reken">Rekensprint</button><button class="btn ghost" data-sprint="woord">Woordjessprint</button></div>
   <p class="sub" style="font-size:.9rem">Record rekensprint: <b>${sp.reken||0}</b> · woordjessprint: <b>${sp.woord||0}</b></p>
@@ -1468,6 +1472,7 @@ function oefenCtx(){return {
   ouder:()=>isOuder(),
   save:id=>{if(isOuder()||!GELADEN.oefen)return;clearTimeout(saveT[id]);saveT[id]=setTimeout(()=>{if(!GELADEN.oefen||!OEF[id])return;const body=JSON.parse(JSON.stringify(OEF[id]));delete body._leeg;write(()=>db.collection('oefen').doc(id).set(body))},1200)},
   metToets:id=>heeftToets(id,today()),
+  proefWinst:id=>proefWinst(id),
   /* voldoende-grens (%) van de eerstvolgende toets met datum en zonder cijfer, zodat elk cijfer in de app dezelfde schaal heeft */
   norm:id=>{const s=today(),ts=(vakOf(id)?.toetsen||[]).filter(t=>t.datum&&num(t.cijfer)==null&&diffDays(s,t.datum)>=0).sort((a,b)=>a.datum<b.datum?-1:1);return ts.length?ts[0].norm:null},
   nakijk:it=>{if(isOuder()||!db)return;const id=`${it.vak}-${it.rid}-${it.qid}`.replace(/[^\w-]/g,'_'),body=Object.assign({},it,{d:today(),t:Date.now(),oordeel:null});
