@@ -391,7 +391,7 @@ Q.push({id:'z3t9',o:'z3t',nr:'Theorie §3',q:`Wat is het wg?${S('Gedroeg jij je 
 [
  ['a1','In zijn vakantie heeft Diemer … (bungeejumpen) en … (parasailen).','gebungeejumpt',['gebungeejumpd','gebungeejumped','bungeegejumpt'],'jump: p in ’t kofschip: gebungeejumpt.'],
  ['a2','In zijn vakantie heeft Diemer … (bungeejumpen) en … (parasailen).','geparasaild',['geparasailt','geparasailed','parasailed'],'parasail: l niet in ’t ex-kofschip: geparasaild.'],
- ['b1','De rechtsback had de bal … (passen) en de spits heeft … (scoren).','gepast',['gepassd','gepassed','gepasst'],'pass → pas (één s): s in ’t kofschip: gepast.'],
+ ['b1','De rechtsback had de bal … (passen) en de spits heeft … (scoren).','gepasst',['gepassd','gepassed','gepast'],'Engels to pass: stam pass, s in ’t kofschip → ge + pass + t = gepasst. Met twee s’en, anders lees je het Nederlandse gepast (= netjes). Zo staat het ook in de antwoorden van je docent.'],
  ['b2','De rechtsback had de bal … (passen) en de spits heeft … (scoren).','gescoord',['gescoort','gescored','gescoreed'],'scoor: r niet in ’t ex-kofschip: gescoord.'],
  ['c1','In Zuid-Frankrijk hebben we lekker … (beachvolleyballen) en … (partyen).','gebeachvolleybald',['gebeachvolleybalt','gebeachvolleyballed','gebeachvolleyballd'],'beachvolleybal (één l, je zegt bal): l niet in ’t ex-kofschip: gebeachvolleybald.'],
  ['c2','In Zuid-Frankrijk hebben we lekker … (beachvolleyballen) en … (partyen).','gepartyd',['gepartyt','gepartied','geparty'],'party: eindigt op een klinker-klank (ie): -d: gepartyd.'],

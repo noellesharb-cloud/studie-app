@@ -62,7 +62,7 @@ const SECS=[
    ['Weglatingsstreepje','als je een deel van een woord weglaat','op- en aanmerkingen · krantenverkopers en -bezorgers'],
    ['Let op','geen weglatingsstreepje als je een heel woord weglaat','hoge en lage cijfers']]},
  {id:'s1',par:'s4',nr:'1',name:'Aan elkaar met koppeltekens',c:'--c1',sub:'Blz. 254 · opdracht 1 · a t/m o',
-  rules:[['Eerst: is het één woord?','Dan aan elkaar. Daarna: moet er een koppelteken in?',''],['Botsende klinkers?','kijk in het rijtje: u+a (bureauagent) en e+a (politieagent) staan er niet in','']]},
+  rules:[['Eerst: is het één woord?','Dan aan elkaar. Daarna: moet er een koppelteken in?',''],['Botsende klinkers?','kijk in het rijtje: e+a (politieagent) en u+a (milieuactivist) staan er niet in. Let op: je docent schrijft wel bureau-agent','']]},
  {id:'s2',par:'s4',nr:'2',name:'Weglatingsstreepjes',c:'--c2',sub:'Blz. 255 · opdracht 2 · a t/m l · zo kort mogelijk',
   rules:[['Het streepje staat waar het deel wegvalt','hoofd- en bijzaken · landwinning en -bewerking',''],['Alleen bij delen van een woord','losse woorden (lager onderwijs, provinciale politiek) krijgen geen streepje','']]},
  {id:'s3',par:'s4',nr:'3',name:'Kies de juiste spelling',c:'--c3',sub:'Blz. 255 · opdracht 3 · a t/m f',rules:[['Combineer de regels','koppelteken én weglatingsstreepje in één woordgroep','hbo- en mbo-studenten en -docenten']]},
@@ -80,7 +80,7 @@ const fout=(goed,extra={})=>ALLE.filter(x=>x!==goed).map(x=>[x,extra[x]||`Probee
  ['c','Jullie moesten je schamen, want jullie huiswerk is nu al voor de vierde keer niet af.',[['Jullie','pers.vnw','Hij moest…'],['je','wed.vnw','Hij moest zich schamen'],['jullie','bez.vnw','want zijn huiswerk']]],
  ['d','Ik heb me vergist in mijn broer, want hij wil me zijn nieuwe laptop niet lenen.',[['me','wed.vnw','Hij heeft zich vergist',1],['mijn','bez.vnw','in zijn broer'],['hij','pers.vnw','hij blijft hij'],['me','pers.vnw','hij wil hem zijn laptop niet lenen',2],['zijn','bez.vnw','zijn nieuwe laptop']]],
  ['e','Zou je vriendin weten dat wij al een hele tijd verliefd zijn op elkaar?',[['je','bez.vnw','zijn vriendin'],['wij','pers.vnw','dat hij…'],['elkaar','wedig.vnw','elkaar is altijd wedig.vnw']]],
- ['f','We hebben onszelf kapot gewerkt om ons huis in één dag schoon te maken.',[['We','pers.vnw','Hij heeft…'],['onszelf','wed.vnw','Hij heeft zichzelf kapot gewerkt'],['ons','bez.vnw','om zijn huis']]],
+ ['f','We hebben ons kapot gewerkt om ons huis in één dag schoon te maken.',[['We','pers.vnw','Hij heeft…'],['ons','wed.vnw','Hij heeft zich kapot gewerkt',1],['ons','bez.vnw','om zijn huis',2]]],
 ].forEach(([l,zin,ws])=>{const tel={};ws.forEach(([w,a,truc,k],i)=>{
   let n=0;const z=zin.replace(new RegExp(`(^|[^A-Za-zë])(${w})(?=[^A-Za-zë]|$)`,'g'),(m,p1,p2)=>{n++;return p1+((!k||n===k)?O(p2):p2)});
   Q.push({id:`n1${l}${i+1}`,o:'o1',nr:`Opdracht 1${l} · ${w}`,q:`Welke woordsoort is het onderstreepte woord?${S(z)}`,a,f:fout(a),
@@ -146,8 +146,8 @@ const T1=[
  [5,'Daarmee geeft ze <u>richting</u> aan het menselijk bestaan.','richting','azn','Richting (in je leven) kun je niet aanraken.'],
  [5,'Daarmee geeft ze richting aan het <u>menselijk</u> bestaan.','menselijk','bn','menselijk zegt iets over bestaan.'],
  [6,'Wie <u>zich</u> bovenaan het rad bevindt, heeft geluk.','zich','wed.vnw','zich is altijd wed.vnw (zich bevinden).'],
- [6,'Wie zich <u>bovenaan</u> het rad bevindt, heeft geluk.','bovenaan','bw','bovenaan zegt waar: bijwoord, net als onderaan in zin 8. (Benoemt je docent dit als vz, volg dan de docent.)'],
- [7,'Maar het rad draait <u>door</u>.','door','zww','draait … door hoort bij het werkwoord doordraaien. Het losse deel hoort bij het zww. (Benoemt je docent dit anders, volg dan de docent.)'],
+ [6,'Wie zich <u>bovenaan</u> het rad bevindt, heeft geluk.','bovenaan','vz','Hier staat bovenaan vóór een woordgroep (bovenaan het rad): dan is het een voorzetsel, zoals boven het rad. In zin 8 staat onderaan los (onderaan belanden): dan is het een bijwoord. Zo staat het ook in de antwoorden van je docent.'],
+ [7,'Maar het rad draait <u>door</u>.','door','bw','Hier staat door los, zonder woordgroep erachter: dan is het een bijwoord (zoals: het rad draait verder). Zo staat het in de antwoorden van je docent.'],
  [8,'Dus kun <u>jij</u> ook onderaan belanden.','jij','pers.vnw','Dus kan hij ook onderaan belanden.'],
  [8,'Dus kun jij ook <u>onderaan</u> belanden.','onderaan','bw','onderaan zegt waar.'],
  [9,'Fortuna staat op <u>een</u> bol.','een','olw','een bol: onbepaald lidwoord.'],
@@ -167,12 +167,12 @@ const T1=[
  [15,'Dat moeten jullie <u>je</u> goed realiseren.','je','wed.vnw','Dat moet hij zich realiseren: wed.vnw.'],
  [16,'Vaak <u>houdt</u> Fortuna een ‘Hoorn des Overvloeds’ vast.','houdt','zww','houdt … vast = vasthouden: zelfstandig werkwoord.'],
  [16,'Vaak houdt <u>Fortuna</u> een ‘Hoorn des Overvloeds’ vast.','Fortuna','zn-e','Fortuna is een naam: eigennaam.'],
- [16,'Vaak houdt Fortuna een ‘Hoorn des Overvloeds’ <u>vast</u>.','vast','zww','vast hoort bij vasthouden: deel van het zww. (Benoemt je docent dit anders, volg dan de docent.)'],
+ [16,'Vaak houdt Fortuna een ‘Hoorn des Overvloeds’ <u>vast</u>.','vast','bw','vast staat los achteraan de zin: je docent benoemt het als bijwoord (bw), net als door in zin 7.'],
  [17,'Daar rolt een grote <u>hoeveelheid</u> vruchten uit.','hoeveelheid','azn','Een hoeveelheid kun je niet aanraken (de vruchten wel).'],
  [17,'Daar rolt een grote hoeveelheid <u>vruchten</u> uit.','vruchten','czn','Vruchten kun je zien en aanraken.']
 ];
 T1.forEach(([zn,zin,w,a,uit],i)=>Q.push({id:'n4-'+(i+1),o:'o4',nr:`Opdracht 4 · zin ${zn}`,q:`Welke woordsoort is <b>${w}</b>?${S(zin)}`,a,
-  f:(w==='bovenaan'?['bn','zww','olw']:BUREN[a]).map(x=>[x,`${x} = ${UITL[x]}. ${uit}`]),tv:`Noteer de woordsoort van <b>${w}</b> (blw, olw, czn, azn, zn-e, bn, st.bn, zww, kww, hww, pers.vnw, bez.vnw, wed.vnw, wedig.vnw, vz of bw).${S(zin)}`,
+  f:BUREN[a].map(x=>[x,`${x} = ${UITL[x]}. ${uit}`]),tv:`Noteer de woordsoort van <b>${w}</b> (blw, olw, czn, azn, zn-e, bn, st.bn, zww, kww, hww, pers.vnw, bez.vnw, wed.vnw, wedig.vnw, vz of bw).${S(zin)}`,
   u:`<b>${w}</b> = <b>${a}</b> (${UITL[a]}).<div class="why">${uit}</div>`,v:{q:`Tekst 1, zin ${zn}. Benoem het onderstreepte woord.${S(zin)}`}}));
 
 /* ---------- extra bij de theorie ---------- */
@@ -323,7 +323,7 @@ const SP=(id,o,nr,woord,a,fs,uit,extra={})=>Q.push(Object.assign({id,o,nr,q:`Hoe
 /* opdracht 1 */
 [
  ['a','& teken','&-teken',[['&teken','Na een teken komt altijd een koppelteken.'],['& teken','Het is één woord (een samenstelling), dus niet los.']],`Regel: ${KT.tk}.`],
- ['b','bureau agent','bureauagent',[['bureau-agent','u + a staat niet in het rijtje botsende klinkers. Je leest bureauagent ook zonder streepje goed.'],['bureau agent','Het is een samenstelling: aan elkaar.']],`Geen botsende klinkers (u + a), dus gewoon aan elkaar. Vergelijk politieagent en milieuactivist.`],
+ ['b','bureau agent','bureau-agent',[['bureauagent','In de antwoorden van je docent staat bureau-agent, met koppelteken. Schrijf het op de toets zo.'],['bureau agent','Het is een samenstelling: aan elkaar, met koppelteken.']],`Je docent schrijft <b>bureau-agent</b> (bureau eindigt op een klinkerklank, agent begint met een klinker). Schrijf het op de toets zo.`,{tvAlt:['bureauagent']}],
  ['c','cd speler','cd-speler',[['cdspeler','Na een afkorting die je als letters uitspreekt (c-d) komt een koppelteken.'],['cd speler','Het is één woord: aan elkaar, met koppelteken.']],`Regel: ${KT.tk}.`],
  ['d','een sta in de weg','een sta-in-de-weg',[['een staindeweg','Aan elkaar wordt het onoverzichtelijk: dit is een samenkoppeling, met koppeltekens.'],['een-sta-in-de-weg','een is het lidwoord: dat hoort niet bij het woord.']],`Regel: ${KT.sk}. Het lidwoord een blijft los.`],
  ['e','jury uitspraak','juryuitspraak',[['jury-uitspraak','y + u staat niet in het rijtje botsende klinkers. (Rekent je docent jury-uitspraak goed, volg dan de docent.)'],['jury uitspraak','Het is een samenstelling: aan elkaar.']],`Geen botsende klinkers: y + u staat niet in het rijtje. Dus aan elkaar.`],
@@ -337,15 +337,15 @@ const SP=(id,o,nr,woord,a,fs,uit,extra={})=>Q.push(Object.assign({id,o,nr,q:`Hoe
  ['m','schrijver journalist','schrijver-journalist',[['schrijverjournalist','Gelijkwaardige woorden (hij is schrijver én journalist) krijgen een koppelteken.'],['schrijver journalist','Het is één persoon die allebei is: koppelteken.']],`Regel: ${KT.gw}.`],
  ['n','vmbo leerling','vmbo-leerling',[['vmboleerling','Na een afkorting komt een koppelteken.'],['vmbo leerling','Het is één woord: aan elkaar, met koppelteken.']],`Regel: ${KT.tk}.`],
  ['o','zwart wit foto','zwart-witfoto',[['zwart-wit-foto','zwart-wit is gelijkwaardig (koppelteken), maar foto komt er direct aan vast: zwart-witfoto.'],['zwart-wit foto','Het is één woord (samenstelling met foto): foto schrijf je eraan vast.']],`Gelijkwaardige woorden (zwart-wit) krijgen een koppelteken; foto komt er direct aan vast.`]
-].forEach(([l,w,a,fs,uit])=>SP('s1'+l,'s1','Opdracht 1'+l,w,a,fs,uit));
+].forEach(([l,w,a,fs,uit,ex])=>SP('s1'+l,'s1','Opdracht 1'+l,w,a,fs,uit,ex||{}));
 
 /* opdracht 2 */
 [
  ['a','baby kleertjes en baby schoentjes','babykleertjes en -schoentjes',[['babykleertjes- en schoentjes','Het streepje komt op de plek van het deel dat je weglaat: baby vóór schoentjes, dus -schoentjes.'],['baby kleertjes en schoentjes','babykleertjes is één woord: aan elkaar. En bij schoentjes hoort een weglatingsstreepje.']],`Je laat baby weg bij schoentjes: -schoentjes. ${KT.wl}.`],
  ['b','carnavals feesten en carnavals fuiven','carnavalsfeesten en -fuiven',[['carnavalsfeesten- en fuiven','Het streepje staat waar het weggelaten deel stond: vóór fuiven.'],['carnavals feesten en fuiven','Aan elkaar, en bij fuiven een weglatingsstreepje.']],`Je laat carnavals weg bij fuiven: -fuiven.`],
  ['c','deugd zaam en zorg zaam','deugd- en zorgzaam',[['deugd en zorgzaam','Zonder streepje lijkt deugd een los woord. Je laat zaam weg: deugd-.'],['deugdzaam en -zorg','Je laat het gelijke deel (zaam) weg, en dat staat achteraan: deugd- en zorgzaam.']],`Het gelijke deel staat achteraan (zaam): weglaten bij het eerste woord, streepje erachter: deugd-.`],
- ['d','doorgaand verkeer en stads verkeer','doorgaand verkeer en stadsverkeer',[['doorgaand- en stadsverkeer','doorgaand verkeer is geen samenstelling (twee woorden). Een weglatingsstreepje mag alleen bij een deel van een woord.'],['doorgaand verkeer en stads- verkeer','stadsverkeer is één woord: aan elkaar.']],`doorgaand verkeer is twee losse woorden, geen samenstelling. Daar hoort geen weglatingsstreepje. (Doorgaand en stadsverkeer, zonder streepje, rekenen sommige docenten ook goed.)`,{tvAlt:['doorgaand en stadsverkeer']}],
- ['e','gemeente politiek en provinciale politiek','gemeentepolitiek en provinciale politiek',[['gemeente- en provinciale politiek','provinciale politiek is twee losse woorden, geen samenstelling. Dan mag je niet samentrekken met een streepje.'],['gemeentepolitiek en provinciale- politiek','provinciale is een bijvoeglijk naamwoord: daar komt nooit een streepje achter.']],`Alleen gemeentepolitiek is een samenstelling. provinciale politiek is twee woorden: daar laat je niets weg.`],
+ ['d','doorgaand verkeer en stads verkeer','doorgaand en stadsverkeer',[['doorgaand- en stadsverkeer','doorgaand verkeer is twee losse woorden. Je laat het hele woord verkeer weg, geen deel van een woord: dan geen streepje.'],['doorgaand verkeer en stadsverkeer','Zo kort mogelijk: verkeer hoef je maar één keer te schrijven.']],`Zo kort mogelijk: <b>doorgaand en stadsverkeer</b>. Je laat een heel woord weg (verkeer), dus geen weglatingsstreepje. Net als lager en voortgezet onderwijs. Zo staat het in de antwoorden van je docent.`],
+ ['e','gemeente politiek en provinciale politiek','gemeente- en provinciale politiek',[['gemeentepolitiek en provinciale politiek','Dat mag, maar het kan korter: politiek hoef je maar één keer te schrijven.'],['gemeente en provinciale politiek','In gemeentepolitiek laat je een deel van een woord weg: dan wél een streepje (gemeente-).']],`Zo kort mogelijk: <b>gemeente- en provinciale politiek</b>. Uit gemeentepolitiek laat je een deel weg, dus een weglatingsstreepje. Zo staat het in de antwoorden van je docent.`],
  ['f','hoofd zaken en bij zaken','hoofd- en bijzaken',[['hoofdzaken en -bij','Het gelijke deel (zaken) staat achteraan: weglaten bij het eerste woord, hoofd-.'],['hoofd en bijzaken','Zonder streepje lijkt hoofd een los woord.']],`Je laat zaken weg bij hoofdzaken: hoofd-.`],
  ['g','in voer en uit voer','in- en uitvoer',[['in en uitvoer','Zonder streepje zie je niet dat er iets is weggelaten.'],['invoer en -uit','Het gelijke deel (voer) staat achteraan: in- en uitvoer.']],`Je laat voer weg bij invoer: in-.`],
  ['h','keel arts, neus arts en oor arts','keel-, neus- en oorarts',[['keel- neus- en oorarts','Bij een opsomming blijft de komma staan: keel-, neus- en oorarts.'],['keel, neus en oorarts','Zonder streepjes zie je niet dat arts is weggelaten.']],`Je laat arts twee keer weg. De komma van de opsomming blijft staan.`],
