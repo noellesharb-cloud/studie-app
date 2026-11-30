@@ -132,6 +132,11 @@ window.Oefen=(()=>{
       <p class="sub" style="font-size:.9rem;margin:0">Herhaalronde: niet de vragen die je net als huiswerk maakte, maar eerst wat je daarin fout had en dan andere vragen uit deze paragraaf. Elke keer een nieuwe mix. Of kies zelf:</p>
       <ol class="pl">${begVan(focusPar).length?`<li><button class="link" id="bh-beg">Begrippen-kaartjes van deze paragraaf</button> (${begVan(focusPar).length})</li>`:''}<li>Oefen de onderdelen: ${V.SECS.filter(x=>x.par===focusPar).map(x=>`<button class="link" data-s="${x.id}">${x.name}</button>`).join(', ')}. Bij elk onderdeel staan eerst de regels.</li><li>Sluit af met de <button class="link" id="bh-pt">${ttNodig(focusPar)?'tussentoets':'paragraaftoets'}</button>${ttNodig(focusPar)?' (meerkeuze). Bij een 7 gaat de paragraaftoets open, zonder keuzes':''}. Bij een 7 of hoger krijgt de paragraaf een vinkje.</li>${xLi}</ol>
       <p class="sub" style="font-size:.9rem">De tijd telt vanzelf mee.</p></div>`:''}
+    ${tv&&focusPar&&pars().includes(focusPar)?(()=>{const p=focusPar,r=ST.ptoets[p],laag=r&&r.best<7,fp=WR().filter(id=>QM[id]&&(V.SECS.find(s=>s.id===QM[id].o)||{}).par===p),bg=begVan(p).length,tt=ttNodig(p);let n=0;
+      /* 30 nov 2026: concreet, net als bij het huiswerk: één onderdeel met genummerde stappen (gekozen door prepDoel in index.html) */
+      return `<div class="card stack plan"><span class="tag">Vandaag · ${esc(V.PN[p]||p)}</span>
+      ${laag?`<p>Je had hier een ${f1(r.best)}. Zo maak je hem groen:</p>`:'<p>Zo maak je dit onderdeel groen:</p>'}
+      <ol class="pl">${laag&&fp.length?`<li><button class="link" id="tvd-f">Je foute vragen van dit onderdeel</button> (${fp.length})</li>`:''}${bg?`<li><button class="link" id="tvd-beg">Begrippen-kaartjes</button> (${bg})</li>`:''}<li>Oefen de onderdelen: ${V.SECS.filter(x=>x.par===p).map(x=>`<button class="link" data-s="${x.id}">${x.name}</button>`).join(', ')}. Bij elk onderdeel staan eerst de regels.</li><li><button class="btn sm" id="tvd-pt">${tt?'Tussentoets':'Paragraaftoets'}</button>${tt?' Bij een 7 gaat de paragraaftoets open.':' Een 7 of hoger = groen.'}${!r?' Begin gewoon: een laag cijfer maakt je plan niet langer.':''}</li></ol></div>`})():''}
     ${tv?`<div class="card stack plan"><span class="tag">Toetsvoorbereiding</span>
       ${TSTOF?`<p><b>${esc(TSTOF.naam||'Deze toets')}</b> gaat over: ${pars().map(p=>esc(V.PN[p]||p)).join(', ')}. Alleen dat staat hieronder; de rest van ${esc(V.naam)} komt later.</p>`:''}
       ${PTOT&&window.ptoLijst?`<p><b>Wat er op ${esc(PTOT.naam||'de toets')} komt</b> (volgens het PTO):</p>${ptoLijst(PTOT.P)}<p class="sub" style="font-size:.9rem;margin:0">${PTOT.P.stof.some(s=>s.app)?'Wat met ✓ staat, oefen je hier in de app. De rest leer je uit je boek, schrift en de hand-outs.':'Dit staat nog niet in de app: leer het uit je boek, schrift en de hand-outs.'} De docent geeft de echte toetsstof in de les; staat daar iets anders, dan geldt dat.</p>`:''}
@@ -165,6 +170,9 @@ window.Oefen=(()=>{
     if(q('#bh-x'))q('#bh-x').onclick=()=>{const al=V.Q.filter(x=>secOf(x.o).par===X.par&&x.t!=='open').map(x=>x.id),fout=shuf(al.filter(id=>ST.wrong.includes(id)));
       start('oefen',[...fout,...shuf(al.filter(id=>!fout.includes(id)))].slice(0,X.n),X.titel)};
     if(q('#tv-f'))q('#tv-f').onclick=()=>{if(WR().length)start('fout',shuf(WR()),'Mijn foute vragen')};
+    if(q('#tvd-pt'))q('#tvd-pt').onclick=()=>ptoets(focusPar);
+    if(q('#tvd-beg'))q('#tvd-beg').onclick=()=>kStart(shuf(begVan(focusPar)),false);
+    if(q('#tvd-f'))q('#tvd-f').onclick=()=>{const fp=WR().filter(id=>QM[id]&&(V.SECS.find(s=>s.id===QM[id].o)||{}).par===focusPar);if(fp.length)start('fout',shuf(fp),'Foute vragen · '+(V.PN[focusPar]||focusPar))};
     if(q('#tv-t'))q('#tv-t').onclick=()=>start('toets',toetsIds(),'Proeftoets');
     el.querySelector('#toets').onclick=()=>{vers();start('toets',toetsIds(),'Proeftoets')};
     if(q('#tvboek'))q('#tvboek').onclick=()=>start('tvorm',tvIds(),'Oefentoets uit het boek');

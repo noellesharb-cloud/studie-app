@@ -480,6 +480,7 @@ body.pv-aan{overflow:hidden}
 /* uitleg voor de ouder (30 nov 2026): de dochter ziet alleen wat ze moet doen, niet waarom het plan zo is */
 .ou{display:none}body.ouder .ou{display:revert}
 /* awards (30 nov 2026) */
+.blk ol.stap{margin:6px 0 4px;padding-left:20px;font-size:.92rem}.blk ol.stap li{margin:2px 0}
 .aw{display:flex;gap:12px;align-items:flex-start;border-left:4px solid var(--flame);padding:6px 0 6px 12px}
 .aw+.aw{margin-top:8px}
 .aw.groot{background:var(--tip);border-radius:12px;padding:12px;border-left:0}
@@ -516,7 +517,7 @@ body.pv-aan{overflow:hidden}
 <script src="huiswerk.js?v=202611291345"></script>
 <script src="pto.js?v=202611241640"></script>
 <script src="oefen/gate.js?v=202611151500"></script>
-<script src="oefen/engine.js?v=202611301825"></script>
+<script src="oefen/engine.js?v=202611301900"></script>
 <script src="oefen/award-art.js?v=202611301812"></script>
 <script src="oefen/reken.js?v=202611241530"></script>
 <script src="oefen/woord.js?v=202611042008"></script>
@@ -971,6 +972,20 @@ function aftelInfo(v,t){const D=window.VAKDATA&&VAKDATA[v.id];if(!D||!window.Oef
   const al=Oefen.allePars(v.id),ps=t.stof&&t.stof.some(p=>al.includes(p))?al.filter(p=>t.stof.includes(p)):al,pt=(OEF[v.id]||{}).ptoets||{};
   const P=ps.map(p=>{const r=pt[p];return {p,naam:(D.PN||{})[p]||p,c:r?r.best:null,st:!r?'niet':r.best>=7?'ok':'laag'}});
   const scheelt=D.volledig!==false&&eigenLT(t)==null&&ps.length?Math.round(leertijd(v,t)*0.5/ps.length/5)*5:0;return {P,scheelt}}
+/* 30 nov 2026 (ouder: 'zo concreet mogelijk, net als bij het huiswerk'): elk blok toetsvoorbereiding in de app noemt één onderdeel
+   en wat ze ermee doet. Volgorde: eerst nog niet gemeten (in volgorde van de stof), dan het laagste onder de 7, dan de proeftoets, dan herhalen.
+   Alleen onderdelen die open zijn (Oefen.pars, dus niet wat nog 'komt'). Wordt elke keer opnieuw bepaald: is §3.4 groen, dan noemt het blok §3.5. */
+function prepDoel(vid,t){const D=window.VAKDATA&&VAKDATA[vid];if(!D||!window.Oefen||!t)return null;const b=D.basis&&D.basis.par,al=Oefen.allePars(vid).filter(p=>p!=='mix'&&p!==b),open=new Set(Oefen.pars(vid));
+  const ps=(t.stof&&t.stof.some(p=>al.includes(p))?al.filter(p=>t.stof.includes(p)):al).filter(p=>open.has(p)),st=OEF[vid]||{},pt=st.ptoets||{},nm=p=>(D.PN||{})[p]||p;
+  if(!ps.length)return null;
+  const niet=ps.filter(p=>!pt[p]),laag=ps.filter(p=>pt[p]&&pt[p].best<7).sort((x,y)=>pt[x].best-pt[y].best),volg=[...niet,...laag];
+  if(volg.length){const p=volg[0];return {soort:pt[p]?'laag':'nieuw',par:p,naam:nm(p),c:pt[p]?pt[p].best:null,na:volg[1]?nm(volg[1]):null,nog:volg.length}}
+  const proef=(st.best||{}).toets,proefOk=proef!=null&&1+9*proef/100>=7;return {soort:proefOk?'herhaal':'proef'}}
+function prepStap(D,d){if(!d)return null;const f1=x=>x.toFixed(1).replace('.',','),beg=(D.BEG||[]).some(x=>x[2]===d.par);
+  if(d.soort==='nieuw')return {titel:`${d.naam}: leren en paragraaftoets`,stap:[beg?'Leer de begrippen-kaartjes van dit onderdeel.':null,'Oefen de onderdelen. Bij elk onderdeel staan eerst de regels.','Maak de paragraaftoets (staat er een tussentoets, dan die eerst). Een 7 of hoger = groen.',d.na?`Klaar en nog tijd? Dan de volgende: ${esc(d.na)}.`:null].filter(Boolean)};
+  if(d.soort==='laag')return {titel:`${d.naam} opnieuw (nu een ${f1(d.c)})`,stap:['Maak eerst je foute vragen van dit onderdeel.',beg?'Leer de begrippen-kaartjes die je nog lastig vindt.':'Kijk bij de onderdelen de regels nog eens na.','Maak de paragraaftoets opnieuw. Een 7 of hoger = groen.',d.na?`Klaar en nog tijd? Dan: ${esc(d.na)}.`:null].filter(Boolean)};
+  if(d.soort==='proef')return {titel:'proeftoets',stap:['Alles is groen! Maak de proeftoets: 20 vragen door elkaar, zoals op de toets.','Daarna je foute vragen.']};
+  return {titel:'herhalen',stap:['Maak je foute vragen.','Maak de proeftoets nog een keer: elke keer andere vragen.']}}
 /* haar beste herkansing: eerst onder de 5,5, later 7 of hoger in dezelfde paragraaftoets */
 function herkansing(){let b=null;Object.entries(OEF).forEach(([vid,st])=>{const D=window.VAKDATA&&VAKDATA[vid];if(!D||!st||!st.ptoets)return;
   Object.entries(st.ptoets).forEach(([p,o])=>{const cs=(o.rondes||[]).map(r=>r.c).filter(c=>c!=null),i=cs.findIndex(c=>c<5.5);if(i<0)return;const hi=Math.max(-1,...cs.slice(i+1));
@@ -1029,8 +1044,9 @@ function blokken(s){
   const SC=schedule();
   prepVoor(s).forEach(p=>{const app=APPS().includes(p.v.id)&&appDekt(p.v.id,p.t),ps=app?[p.min]:split(p.min),info=(SC._tot||{})[p.v.id+'|'+p.t.id],bh=info&&info.bh;
     const pto=window.ptoVan?ptoVan(p.v.id,p.t):null;
-    ps.forEach((m,i)=>B.push({key:`${p.v.id}-${p.t.id}-${i}`,tijd:tijdRegel(info),prep:{vid:p.v.id,tid:p.t.id,zwaar:p.zwaar},pto,vak:p.v.id,soort:app?'oefenen':'leren',auto:app?p.v.id:null,mode:app?'toets':null,min:m,par:null,
-      titel:`${p.v.naam}: ${app?'toetsvoorbereiding in de app':'leren'} voor ${tNaam(p.v,p.t)}${ps.length>1?` · blok ${i+1} van ${ps.length}`:''}`,
+    const dl=app?prepDoel(p.v.id,p.t):null,ds=dl?prepStap(VAKDATA[p.v.id],dl):null;
+    ps.forEach((m,i)=>B.push({key:`${p.v.id}-${p.t.id}-${i}`,tijd:tijdRegel(info),prep:{vid:p.v.id,tid:p.t.id,zwaar:p.zwaar},pto,vak:p.v.id,soort:app?'oefenen':'leren',auto:app?p.v.id:null,mode:app?'toets':null,min:m,par:dl&&dl.par||null,stap:ds&&ds.stap,
+      titel:ds?`${p.v.naam}: ${ds.titel}`:`${p.v.naam}: ${app?'toetsvoorbereiding in de app':'leren'} voor ${tNaam(p.v,p.t)}${ps.length>1?` · blok ${i+1} van ${ps.length}`:''}`,
       uit:(p.eigen?'Extra blok, door je ouder toegevoegd. ':p.voor?'Naar voren gehaald: vandaag was er nog tijd over, zo wordt het vlak voor de toetsen rustiger. ':'')+`Toets over ${p.n} ${p.n===1?'dag':'dagen'} (${nice(p.t.datum)})${p.zwaar?' · extra tijd: '+((num(p.t.weging)??1)>=3?'telt '+p.t.weging+'× mee':'je moet hier omhoog'):''}. `+
         (app?'De tijd telt vanzelf mee.':/lees/i.test(p.t.naam||'')?'Maak een oefentekst leesvaardigheid (van de docent, uit de methode of van Teams) en kijk hem na. Let op de soorten vragen en waar je het antwoord in de tekst vindt. Tik het blok daarna af.':'Overhoor jezelf en tik het blok daarna af.')}))});
   B.push(...IH);
@@ -1342,7 +1358,7 @@ function rVandaag(){
     if(b.auto==='sprint')return `<div class="blk${b.done?' done':''}"><span class="ck">${b.done?'✓':''}</span><span class="tx">${esc(b.titel)}<small>${esc(b.uit)}</small>
       <span class="row" style="margin-top:8px"><button class="btn" data-sprint="reken">Rekensprint</button><button class="btn ghost" data-sprint="woord">Woordjessprint</button></span>${gk}</span><span class="mn">${b.min} min</span></div>`;
     if(b.hwt)return hwRow(b.hwt,b,false);
-    if(b.auto)return `<div class="blk${b.done?' done':''}"><span class="ck">${b.done?'✓':''}</span>${chip(v)}<span class="tx">${esc(b.titel)}${b.tijd?`<small class="tijd">${esc(b.tijd)}</small>`:''}<small>${esc(b.uit)}</small>${b.pto?ptoDet(b.vak,null,'Wat er op de toets komt (PTO)',b.pto,b.key):''}
+    if(b.auto)return `<div class="blk${b.done?' done':''}"><span class="ck">${b.done?'✓':''}</span>${chip(v)}<span class="tx">${esc(b.titel)}${b.tijd?`<small class="tijd">${esc(b.tijd)}</small>`:''}${b.stap&&!b.done?`<ol class="pl stap">${b.stap.map(x=>`<li>${x}</li>`).join('')}</ol>`:''}<small>${esc(b.uit)}</small>${b.pto?ptoDet(b.vak,null,'Wat er op de toets komt (PTO)',b.pto,b.key):''}
       <span class="row" style="margin-top:8px"><button class="btn" data-go="${b.auto}" data-par="${esc(b.par||'')}" data-mode="${b.mode||''}" data-tid="${esc(b.prep&&b.prep.tid||'')}">${b.done?'Nog meer oefenen':'Start'}</button><span class="sub">${b.ok?'goedgekeurd':b.prog+' / '+b.min+' min'}</span></span>${gk}</span><span class="mn">${b.min} min</span></div>`;
     return `<button class="blk${b.done?' done':''}" data-blk="${b.key}" data-min="${b.min}" data-vak="${b.vak}" data-soort="${b.soort}" ${canWrite?'':'disabled'}>
       <span class="ck">${b.done?'✓':''}</span>${chip(v)}<span class="tx">${esc(b.titel)}${b.tijd?`<small class="tijd">${esc(b.tijd)}</small>`:''}<small>${esc(b.uit)}</small>${b.pto?`<small class="ptob">Op de toets volgens het PTO: ${b.pto.stof.map(x=>esc(x.t)).join(' · ')}</small>`:''}${b.ok?'<small style="color:var(--ok)">Goedgekeurd</small>':''}${!b.done&&afgewezen(dag,b.key)?'<small class="afw">Je ouder heeft dit afgewezen. Maak het af en vink het opnieuw af.</small>':''}</span><span class="mn">${b.min} min</span></button>${gk?`<div style="margin:-6px 0 0 54px">${gk}</div>`:''}${b.done&&!b.ok?(()=>{const k=afwKnop(L.find(e=>e.key===b.key),false);return k?`<div style="margin:-6px 0 0 54px">${k}</div>`:''})():''}`})(b)).join('')}</div>
