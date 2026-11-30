@@ -776,10 +776,18 @@ window.Oefen=(()=>{
   /* ---------- antwoord opbouwen (afspraak 30 nov 2026): ze wist niet hoe ze zo'n antwoord opbouwt en gebruikte ChatGPT.
      Vast recept dat ze ook op de toets zelf kan toepassen; bij oefenen eerst de vraag ontleden (hoeveel stukjes, moet er een reden bij),
      in een toets (R.exam) géén vakjes met aanwijzingen meer: één leeg vak, zoals op papier, en daarna per onderdeel nakijken. ---------- */
-  const RECEPT=`<ol class="recept"><li><b>Vraagwoord:</b> noem = opnoemen · beschrijf = hoe het is · <b>leg uit / verklaar = waaróm</b> (omdat …) · vergelijk = verschil en overeenkomst · argument = jouw kant + omdat</li>
-    <li><b>Tel de stukjes:</b> elk punt is één stukje. Twee punten = twee dingen, of één ding met een reden.</li>
-    <li><b>Begrip:</b> gebruik het begrip uit de stof, en zeg wat het betekent.</li>
-    <li><b>Koppel:</b> maak het af over het land, de bron of de situatie uit de vraag (dus … / daardoor …).</li></ol>`;
+  const RECEPT=`<ol class="recept">
+    <li><b>Wat moet ik doen?</b> Kijk naar het eerste woord van de vraag.
+      <ul><li><b>Noem / geef / welke</b>: alleen opschrijven, geen uitleg. Staat er óók <i>waarom</i> in de vraag? Dan ook een reden.</li>
+      <li><b>Leg uit / verklaar / waarom</b>: geef een reden. Schrijf <i>omdat</i> of <i>daardoor</i>.</li>
+      <li><b>Vergelijk</b>: schrijf wat hetzelfde is én wat anders is.</li></ul></li>
+    <li><b>Hoeveel moet ik opschrijven?</b> Op de toets: kijk naar de punten. 2 punten = 2 dingen.</li>
+    <li><b>Welk woord uit het boek hoort erbij?</b> Gebruik dat begrip, niet een woord dat er een beetje op lijkt.</li>
+    <li><b>Over wie of wat ging de vraag?</b> Noem dat land, die stad of die bron in je antwoord.</li></ol>
+    <details class="recept-vb"><summary>Voorbeeld</summary>
+      <p><b>Vraag:</b> Leg uit waarom veel mensen in Egypte langs de Nijl wonen. (2p)</p>
+      <p><b>1.</b> Leg uit, dus een reden. <b>2.</b> 2 punten, dus 2 dingen. <b>3.</b> Begrip: rivieroase. <b>4.</b> Het gaat over Egypte en de Nijl.</p>
+      <p><b>Antwoord:</b> Langs de Nijl is een <u>rivieroase</u>: er is water in de woestijn. <u>Daardoor</u> kunnen boeren er gewassen verbouwen, en dus kunnen er in Egypte veel mensen wonen.</p></details>`;
   /* letterlijk het modelantwoord overgenomen (zag ze bij een eerdere poging): telt niet als goed */
   const woordenVan=x=>koNorm(String(x??'').replace(/<[^>]+>/g,' ')).replace(/[^a-z0-9]+/g,' ').trim().split(' ').filter(Boolean);
   function lijktModel(jij,q){const j=woordenVan(jij);if(j.length<10)return false;
@@ -795,9 +803,9 @@ window.Oefen=(()=>{
     ST.koMis=ST.koMis||{};
     const mis=ST.koMis[q.id]||[],reden=ko.some(o=>o[2]),beg=R.exam?[]:koBegrippen(q),vrij=!!R.exam,ontl=!R.exam&&!it.retry;ST.receptN=(ST.receptN||0)+1;
     el.innerHTML=`${kop(it,q,s,false)}
-    <div class="tip stack ko-les"><b>${vrij?'Toets: bouw je antwoord zelf op':'Zo bouw je een antwoord op'}</b>
-      <span>${vrij?'Op de toets staan er geen vakjes en aanwijzingen. Gebruik het recept: dat mag je ook op je toets in de kantlijn zetten.':'Je krijgt geen punten voor alles wat je weet, maar voor wat de vraag vraagt. Dit recept gebruik je ook op de toets, waar geen vakjes staan.'}</span>
-      ${vrij||(ST.receptN||0)<5?RECEPT:`<details><summary>Het recept</summary>${RECEPT}</details>`}</div>
+    <div class="tip stack ko-les"><b>Zo schrijf je een antwoord: stel jezelf 4 vragen</b>
+      <span>${vrij?'Dit is een toets, dus er staan geen hulpvakjes. Op de echte toets ook niet. Stel jezelf deze 4 vragen en schrijf dan je antwoord.':'Je krijgt geen punten voor alles wat je weet, maar alleen voor wat de vraag vraagt. Op de toets zijn er geen hulpvakjes, dus leer jezelf deze 4 vragen aan.'}</span>
+      ${vrij||(ST.receptN||0)<5?RECEPT:`<details><summary>De 4 vragen</summary>${RECEPT}</details>`}</div>
     ${ontl?`<div class="card stack" id="ontl"><b>Eerst: ontleed de vraag</b>
       <div class="stack"><span>1. Hoeveel stukjes heeft een goed antwoord?</span><div class="row" id="on1">${[1,2,3,4,5].map(n=>`<button class="btn ghost sm" data-n="${n}">${n}</button>`).join('')}</div><div id="on1f"></div></div>
       <div class="stack" id="on2w" hidden><span>2. Moet je ook zeggen <b>waaróm</b>?</span><div class="row" id="on2"><button class="btn ghost sm" data-j="1">Ja, met een reden</button><button class="btn ghost sm" data-j="0">Nee, noemen of beschrijven is genoeg</button></div><div id="on2f"></div></div></div>`:''}
