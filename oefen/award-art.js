@@ -21,7 +21,7 @@ const lint=(x,y0,y1,k)=>`<g stroke="${INK}" stroke-width="3" stroke-linejoin="ro
 const rand=`<rect x="3" y="3" width="194" height="194" rx="6" fill="none" stroke="${INK}" stroke-width="6"/>`;
 
 const ART=[
-{id:'goukaku',naam:'Doorbraak',jp:'合格',uitleg:'合格 (gōkaku) betekent "geslaagd". Dat staat in Japan op de uitslag als je voor een toelatingsexamen bent geslaagd.',
+{id:'goukaku',naam:'Gōkaku',jp:'合格',uitleg:'合格 (gōkaku) betekent "geslaagd". Dat staat in Japan op de uitslag als je voor een toelatingsexamen bent geslaagd.',
  svg:()=>`<svg viewBox="0 0 200 200"><rect width="200" height="200" fill="${W}"/>${lijnen(100,108,70,48,INK,7)}
   <circle cx="100" cy="108" r="52" fill="${W}"/>${beker(100,112,1.55)}
   ${tekst(150,48,'合格!',34,INK,W,-8)}${tekst(100,184,'AWARD!',28,ROOD,W,-5,EN)}${sterretje(40,60,1.2,INK)}${sterretje(160,150,0.9,INK)}${rand}</svg>`},
@@ -38,7 +38,7 @@ const ART=[
    <path d="M64 120q36 20 72 0" fill="none" stroke="${GOUD}" stroke-width="5"/></g>
   ${tekst(100,152,'必勝',26,GOUD2,INK)}<circle cx="86" cy="80" r="2" fill="${W}"/><circle cx="118" cy="80" r="2" fill="${W}"/>
   ${tekst(160,40,'目標達成',16,INK,W,10)}${rand}</svg>`},
-{id:'koi',naam:'Koi bij de waterval',jp:'登竜門',uitleg:'Een Japanse legende: een koi die tegen de waterval op blijft zwemmen tot hij bovenaan komt, verandert in een draak. 登竜門 (tōryūmon) betekent "de poort naar succes". Gaat over doorzetten.',
+{id:'koi',naam:'Tōryūmon',jp:'登竜門',uitleg:'Een Japanse legende: een koi die tegen de waterval op blijft zwemmen tot hij bovenaan komt, verandert in een draak. 登竜門 (tōryūmon) betekent "de poort naar succes". Gaat over doorzetten.',
  svg:()=>`<svg viewBox="0 0 200 200"><rect width="200" height="200" fill="#dff1fb"/>
   <path d="M120 0h80v200h-80z" fill="#a9daf2"/>${[128,140,152,166,180,192].map((x,i)=>`<path d="M${x} 0v200" stroke="${W}" stroke-width="${2+i%3}" opacity=".9"/>`).join('')}
   <path d="M0 170q30-14 60 0t60 0 80 0v30H0z" fill="#7cc4e8" stroke="${INK}" stroke-width="3"/>
@@ -51,14 +51,14 @@ const ART=[
    <path d="M42 104q-10 8-14 4M44 106q-6 12-12 12" fill="none" stroke-width="3" stroke-linecap="round"/></g>
   ${sterretje(160,40,1.4,GOUD)}${sterretje(176,70,0.9,GOUD)}${sterretje(146,22,0.8,GOUD)}
   ${tekst(52,44,'登竜門',30,INK,W,-4)}${rand}</svg>`},
-{id:'don',naam:'DON!',jp:'ドン!',uitleg:'ドン (don) is in manga het geluid van een grote klap, zoals wanneer iemand indrukwekkend binnenkomt. Net als jij bij deze toets.',
+{id:'don',naam:'Don!',jp:'ドン!',uitleg:'ドン (don) is in manga het geluid van een grote klap, zoals wanneer iemand indrukwekkend binnenkomt. Net als jij bij deze toets.',
  svg:()=>`<svg viewBox="0 0 200 200"><defs>${raster('dd')}</defs><rect width="200" height="200" fill="${W}"/><rect width="200" height="200" fill="url(#dd)" opacity=".35"/>
   <polygon points="${knal(100,104,13,84,56,5)}" fill="${GOUD2}" stroke="${INK}" stroke-width="5" stroke-linejoin="round"/>
   <polygon points="${knal(100,104,11,62,40,9)}" fill="${W}" stroke="${INK}" stroke-width="3" stroke-linejoin="round"/>
   ${lint(100,46,84)}<g stroke="${INK}" stroke-width="4"><circle cx="100" cy="104" r="28" fill="${GOUD}"/><circle cx="100" cy="104" r="19" fill="none" stroke-width="3"/></g>
   <path d="M100 90l4.5 9 10 1.5-7.2 7 1.7 10-9-4.7-9 4.7 1.7-10-7.2-7 10-1.5z" fill="${W}" stroke="${INK}" stroke-width="2.5" stroke-linejoin="round"/>
   ${tekst(64,42,'ドン!',38,INK,W,-12)}${tekst(158,186,'ドン!',20,INK,W,8)}${rand}</svg>`},
-{id:'onigiri',naam:'Onigiri-kampioen',jp:'完璧',uitleg:'完璧 (kanpeki) betekent "perfect". Deze onigiri (rijstbal) heeft net zo hard gewerkt als jij.',
+{id:'onigiri',naam:'Kanpeki',jp:'完璧',uitleg:'完璧 (kanpeki) betekent "perfect". Deze onigiri (rijstbal) heeft net zo hard gewerkt als jij.',
  svg:()=>`<svg viewBox="0 0 200 200"><rect width="200" height="200" fill="#ffeef3"/>${lijnen(100,110,36,60,'#ffd2df',11,0.04)}
   <g stroke="${INK}" stroke-width="4" stroke-linejoin="round">
    <path d="M100 36c16 0 62 80 62 98 0 22-26 30-62 30s-62-8-62-30c0-18 46-98 62-98z" fill="${W}"/>
@@ -70,7 +70,7 @@ const ART=[
   ${tekst(100,151,'1',14,INK,GOUD,0,EN)}
   ${sterretje(42,54,1.2,GOUD)}${sterretje(160,62,1,GOUD)}${sterretje(150,30,0.7,GOUD)}
   ${tekst(48,182,'完璧!',28,INK,W,-6)}${rand}</svg>`},
-{id:'neko',naam:'Ninja-kat',jp:'忍',uitleg:'忍 (nin) is het teken van ninja. Het betekent ook "volhouden": stil en geduldig doorwerken, net zo lang tot het lukt.',
+{id:'neko',naam:'Nin',jp:'忍',uitleg:'忍 (nin) is het teken van ninja. Het betekent ook "volhouden": stil en geduldig doorwerken, net zo lang tot het lukt.',
  svg:()=>`<svg viewBox="0 0 200 200"><rect width="200" height="200" fill="#2a2440"/>
   <circle cx="150" cy="54" r="30" fill="#ffe9a8"/><circle cx="140" cy="46" r="5" fill="#f3d88a"/><circle cx="160" cy="64" r="4" fill="#f3d88a"/>
   ${[[30,30],[60,60],[20,90],[176,120],[110,24]].map(([x,y])=>sterretje(x,y,0.5,'#ffe9a8')).join('')}
@@ -95,7 +95,7 @@ const ART=[
   ${lint(100,6,66,"#e0457b")}<g stroke="${INK}" stroke-width="4"><circle cx="100" cy="82" r="26" fill="${GOUD}"/></g>
   ${[0,72,144,216,288].map(a=>`<ellipse cx="100" cy="72" rx="6" ry="9" transform="rotate(${a} 100 82)" fill="#ffc6d9" stroke="${INK}" stroke-width="2"/>`).join('')}<circle cx="100" cy="82" r="4" fill="${GOUD2}"/>
   ${tekst(100,184,'桜咲く',30,W,'#e0457b')}${rand.replace(INK,'#111a33')}</svg>`},
-{id:'saikyou',naam:'Sterkst',jp:'最強',uitleg:'最強 (saikyō) betekent "de sterkste". In manga zegt de held dit als hij een groot gevecht heeft gewonnen. Jouw gevecht was een hele toetsstof.',
+{id:'saikyou',naam:'Saikyō',jp:'最強',uitleg:'最強 (saikyō) betekent "de sterkste". In manga zegt de held dit als hij een groot gevecht heeft gewonnen. Jouw gevecht was een hele toetsstof.',
  svg:()=>`<svg viewBox="0 0 200 200"><defs>${raster('sk','#9a7cff')}<linearGradient id="skg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#7c4dff"/><stop offset="1" stop-color="#2b1a66"/></linearGradient></defs>
   <rect width="200" height="200" fill="url(#skg)"/><rect width="200" height="200" fill="url(#sk)" opacity=".25"/>
   ${lijnen(100,100,60,30,'#b9a4ff',17,0.02)}
