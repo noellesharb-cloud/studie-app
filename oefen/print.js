@@ -31,7 +31,7 @@ window.PrintToets=(()=>{
   }
   function kies(vid,t,st){const V=VAKDATA[vid];if(!V)return [];if(typeof V.vers==='function')V.vers();
     const al=Oefen.allePars(vid),ps=t&&t.stof&&t.stof.some(p=>al.includes(p))?al.filter(p=>t.stof.includes(p)):al;
-    let S=V.SECS.filter(s=>s.par!=='mix'&&ps.includes(s.par)&&!(V.basis&&s.par===V.basis.par));
+    let S=V.SECS.filter(s=>s.par!=='mix'&&ps.includes(s.par)&&!(V.basis&&s.par===V.basis.par)&&!(V.nietInToets||[]).includes(s.id));
     /* V.printPar (wiskunde: 'ot', de oefentoets zoals bij de docent): heeft een vak een onderdeel dat precies de vorm van de toets heeft, dan alleen dat */
     if(V.printPar&&S.some(s=>s.par===V.printPar))S=S.filter(s=>s.par===V.printPar);
     const si=new Map(S.map((s,i)=>[s.id,i]));

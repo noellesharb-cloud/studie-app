@@ -208,6 +208,9 @@ SECS.push({id:'er',par:'s11',nr:'D',name:'Rijtjes van je docent',c:'--c3',sub:'P
 });
 
 /* =================== samenvoegen =================== */
+/* repetitie periode 2 (9 dec): vaste voorzetsels 1 t/m 80 (PTO). 81–120 pas voor de repetitie in periode 3.
+   Niet in paragraaftoets, tussentoets en proeftoets; oefenen kan wel. Na de toets van 9 dec deze regel weghalen. */
+V.nietInToets=['vz5','vz6'];
 V.SECS.push(...SECS);V.Q.push(...Q);
 /* beeldspraak-begrippen zoals de docent ze geeft */
 const bt=V.SECS.find(s=>s.id==='bt');
@@ -223,6 +226,7 @@ const ORDE=['4','z3','z5','vz','b5','s4','s11','mix'];
 const pos=s=>ORDE.indexOf(s.par)*100+(s.nr==='T'?0:s.nr==='D'?1:2);
 const idx=new Map(V.SECS.map((s,i)=>[s,i]));
 V.SECS.sort((a,b)=>pos(a)-pos(b)||idx.get(a)-idx.get(b));
+V.SECS.filter(s=>V.nietInToets.includes(s.id)).forEach(s=>s.sub+=' · pas voor de repetitie in periode 3');
 
 /* Proeftoets zoals de repetitie: vaste verdeling over de onderdelen (20 vragen).
    Per paragraaf eerst een vraag uit de docentonderdelen (D), daarna uit het boek. Open vragen niet (zelf opschrijven kan wel). */
@@ -231,7 +235,7 @@ const DOC={b5:3,z5:1,'4':1,s4:1,s11:1};
 V.proefIds=function(shuf){
  const W=this&&this.SECS?this:V,uit=[];   /* this = vak zoals de engine hem geeft (bij een toets alleen de aangevinkte toetsstof) */
  VERD.forEach(([par,n])=>{
-  const secs=W.SECS.filter(s=>s.par===par);if(!secs.length)return;
+  const secs=W.SECS.filter(s=>s.par===par&&!(W.nietInToets||[]).includes(s.id));if(!secs.length)return;
   const doel=uit.length+n;
   const pool=o=>shuf(W.Q.filter(q=>q.t!=='open'&&o.includes(q.o)&&!uit.includes(q.id)));
   uit.push(...pool(secs.filter(s=>s.nr==='D').map(s=>s.id)).slice(0,DOC[par]||0).map(q=>q.id));

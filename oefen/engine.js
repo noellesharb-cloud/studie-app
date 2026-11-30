@@ -281,7 +281,7 @@ window.Oefen=(()=>{
     el.querySelector('#back').onclick=home;el.querySelector('#tbterug').onclick=home;
     el.querySelector('#tbbegin').onclick=()=>{ST.tbIntro=1;save();verder()};scrollTo(0,0)}
   function kortIds(){const f=shuf(WR()).slice(0,4);return shuf([...f,...shuf(V.Q.map(q=>q.id).filter(id=>!f.includes(id))).slice(0,8-f.length)])}
-  function toetsIds(){if(V.proefIds){const l=V.proefIds(shuf);if(l&&l.length)return l}const pick=[];V.SECS.filter(x=>x.par!=='mix'&&!basisSec(x.id)).forEach(x=>{const l=shuf(V.Q.filter(q=>q.o===x.id));if(l.length)pick.push(l[0].id)});const rest=shuf(V.Q.filter(q=>!basisSec(q.o)).map(q=>q.id).filter(id=>!pick.includes(id)));return shuf([...pick,...rest.slice(0,Math.max(0,20-pick.length))]).slice(0,Math.max(20,pick.length))}
+  function toetsIds(){if(V.proefIds){const l=V.proefIds(shuf);if(l&&l.length)return l}const pick=[];V.SECS.filter(x=>x.par!=='mix'&&!basisSec(x.id)&&inT(x)).forEach(x=>{const l=shuf(V.Q.filter(q=>q.o===x.id));if(l.length)pick.push(l[0].id)});const rest=shuf(V.Q.filter(q=>!basisSec(q.o)&&inT(q)).map(q=>q.id).filter(id=>!pick.includes(id)));return shuf([...pick,...rest.slice(0,Math.max(0,20-pick.length))]).slice(0,Math.max(20,pick.length))}
   /* tussentoets (afspraak 9 nov): per paragraaf eerst 6 meerkeuzevragen. Een 7 of hoger zet de paragraaftoets (zonder keuzes) open.
      Is de paragraaftoets al eens gehaald, of heeft de paragraaf te weinig meerkeuzevragen, dan is er geen tussentoets nodig. */
   const mcVraag=q=>!q.type&&q.t!=='open'&&!q.in&&Array.isArray(q.f)&&q.f.length>=1;
@@ -289,12 +289,14 @@ window.Oefen=(()=>{
   const ttHeeft=p=>ttPool(p).length>=3&&!((VF||V).geenTT||[]).includes(p);
   const ttGehaald=p=>((ST.ttoets||{})[p]||0)>=7||!!(ST.ptoets[p]&&ST.ptoets[p].best>=7);
   const ttNodig=p=>ttHeeft(p)&&!ttGehaald(p);
-  function ttoets(p){const pool=ttPool(p),pick=[];V.SECS.filter(s=>s.par===p).forEach(s=>{const l=shuf(pool.filter(q=>q.o===s.id));if(l.length)pick.push(l[0].id)});
+  function ttoets(p){const pool=ttPool(p).filter(inT),pick=[];V.SECS.filter(s=>s.par===p).forEach(s=>{const l=shuf(pool.filter(q=>q.o===s.id));if(l.length)pick.push(l[0].id)});
     const rest=shuf(pool.map(q=>q.id).filter(id=>!pick.includes(id)));start('ttoets',shuf([...shuf(pick).slice(0,6),...rest].slice(0,6)),'Tussentoets '+(V.PN[p]||p),null,p)}
   /* vers (28 nov): een vak met gegenereerde sommen (wiskunde, oefentoets zoals bij Van Neck) maakt voor elke toets nieuwe getallen */
   const vers=()=>{const f=(VF||V).vers;if(typeof f==='function')f()};
-  function ptoets(p){if(ttNodig(p))return ttoets(p);vers();const pick=[];V.SECS.filter(s=>s.par===p).forEach(s=>{const l=shuf(V.Q.filter(q=>q.o===s.id));if(l.length)pick.push(l[0].id)});
-    const rest=shuf(parIds(p).filter(id=>!pick.includes(id)));let no=0;
+  /* V.nietInToets = onderdelen (sectie-id's) die nog niet bij de eerstvolgende toets horen (ne: vaste voorzetsels 81–120 pas in periode 3) */
+  const inT=s=>!(V.nietInToets||[]).includes(s.id||s.o);
+  function ptoets(p){if(ttNodig(p))return ttoets(p);vers();const pick=[];V.SECS.filter(s=>s.par===p&&inT(s)).forEach(s=>{const l=shuf(V.Q.filter(q=>q.o===s.id));if(l.length)pick.push(l[0].id)});
+    const rest=shuf(parIds(p).filter(id=>!pick.includes(id)&&inT(QM[id])));let no=0;
     const ids=[...pick,...rest].filter(id=>{if(QM[id].t!=='open')return true;return ++no<=3});
     start('ptoets',shuf(ids.slice(0,10)),'Paragraaftoets '+(V.PN[p]||p),null,p)}
   const rulesHtml=s=>s.rules.map(r=>`<div class="rule"><b>${fmt(r[0])}</b>${r[1]?`<div class="res">${fmt(r[1])}</div>`:''}${r[2]?`<div class="why">${fmt(r[2])}</div>`:''}</div>`).join('');
