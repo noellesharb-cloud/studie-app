@@ -516,7 +516,7 @@ body.pv-aan{overflow:hidden}
 <script src="huiswerk.js?v=202611291345"></script>
 <script src="pto.js?v=202611241640"></script>
 <script src="oefen/gate.js?v=202611151500"></script>
-<script src="oefen/engine.js?v=202611301830"></script>
+<script src="oefen/engine.js?v=202611301820"></script>
 <script src="oefen/award-art.js?v=202611301812"></script>
 <script src="oefen/reken.js?v=202611241530"></script>
 <script src="oefen/woord.js?v=202611042008"></script>
@@ -730,7 +730,7 @@ function beheersing(vid,t){const al=Oefen.allePars?Oefen.allePars(vid):Oefen.par
   return {g,n:ps.length,proefOk,f:Math.max(0.3,1-0.5*frac-(frac===1&&proefOk?0.2:0))}}
 /* korte regel over de toetsvoorbereiding (afspraak 19 nov: de ouder wil in één oogopslag zien hoeveel tijd er nog is en wat behaalde paragrafen schelen) */
 const uurTxt=m=>{const u=Math.round(m/60*10)/10;return String(u).replace('.',',')+' uur'};
-function tijdRegel(info){if(!info)return '';const bh=info.bh,kort=bh&&info.tot<info.vol;if(!isOuder())return `Nog ${uurTxt(info.nog)} leren voor deze toets`;
+function tijdRegel(info){if(!info)return '';const bh=info.bh,kort=bh&&info.tot<info.vol;
   return `Toetsvoorbereiding: nog ${uurTxt(info.nog)} van ${uurTxt(info.tot)}`+(kort?` · ${uurTxt(info.vol-info.tot)} minder door ${bh.g} van ${bh.n} paragrafen behaald${bh.proefOk?' en voldoende proeftoets':''}`:bh?` · haal een paragraaftoets met een 7 of hoger, dan wordt het korter`:'')}
 let SCHED=null,SCHED_OUD=null;
 /* eerste dag waarop nog leertijd ingepland mag worden: vandaag, of morgen als vandaag al af is.
@@ -991,7 +991,7 @@ function aftelKaart(){const L=aftelLijst(today());if(!L.length)return '';const f
       <small class="sub">${esc(nice(t.datum))} · ${esc(tNaam(v,t))}</small>${dots?`<span class="af-dr">${dots}</span>`:''}<small class="af-nx">${tekst}</small>
       ${app?`<span class="row" style="margin-top:6px;gap:8px"><button class="btn sm" data-go="${v.id}" data-mode="toets" data-tid="${esc(t.id)}">Oefenen</button>${ouder?`<button class="btn ghost sm" data-print="${v.id}" data-tid="${esc(t.id)}">Oefentoets printen</button>`:''}</span>`:''}</span></div>`};
   return `<div class="card stack aftel"><span class="tag">${twN!=null&&twN<=AFTEL?`Nog ${twN} ${twN===1?'dag':'dagen'} tot de toetsweek`:'Aftellen naar '+jouw+' toetsen'}</span>
-    <span class="sub af-in">${ouder?'':hk?`<b>Jij kunt dat:</b> bij ${esc(hk.vak)} (${esc(hk.par)}) ging je van een ${f1(hk.van)} naar een ${f1(hk.naar)}.`:''}<span class="ou">${ouder?'Zo werkt ze':'Zo werk je'}: eerst leren met de uitleg, de begrippen en de kaartjes. Dan de paragraaftoets maken, ook als ${je} denkt dat ${je} het nog niet goed kent. Een laag cijfer is geen ramp: ${jouw} plan wordt er niet langer door, en ${je} weet precies wat ${je} nog moet leren. In de laatste 3 dagen voor een toets doe${ouder?'t':''} ${je} alleen nog wat niet lukt.${hk?` <b>${ouder?'Ze kan het':'Jij kunt dat'}:</b> bij ${esc(hk.vak)} (${esc(hk.par)}) ging ${je} van een ${f1(hk.van)} naar een ${f1(hk.naar)}.`:''}</span></span>
+    <span class="sub af-in">${ouder?'Zo werkt ze':'Zo werk je'}: eerst leren met de uitleg, de begrippen en de kaartjes. Dan de paragraaftoets maken, ook als ${je} denkt dat ${je} het nog niet goed kent. Een laag cijfer is geen ramp: ${jouw} plan wordt er niet langer door, en ${je} weet precies wat ${je} nog moet leren. In de laatste 3 dagen voor een toets doe${ouder?'t':''} ${je} alleen nog wat niet lukt.${hk?` <b>${ouder?'Ze kan het':'Jij kunt dat'}:</b> bij ${esc(hk.vak)} (${esc(hk.par)}) ging ${je} van een ${f1(hk.van)} naar een ${f1(hk.naar)}.`:''}</span>
     <span class="af-leg"><i class="af-ok"></i>gehaald <i class="af-laag"></i>onder de 7 <i class="af-niet"></i>nog niet gemeten</span>
     ${L.slice(0,3).map(rij).join('')}${L.length>3?`<details class="af-meer"${AF_OPEN?' open':''}><summary>Nog ${L.length-3} ${L.length-3===1?'toets':'toetsen'}: ${L.slice(3).map(x=>esc(x.v.afk)).join(', ')}</summary>${L.slice(3).map(rij).join('')}</details>`:''}</div>`}
 let AF_OPEN=false;
@@ -1018,7 +1018,7 @@ function blokken(s){
     B.push({key:'hwt-'+h.id,vak:v?v.id:'hw',soort:'huiswerk',hwt:h,min:h.min||0,titel:`${v?v.naam:h.vak}: ${h.t}`,uit:''});
     const b=BH.find(x=>x.h===h);
     if(b){const V=VAKDATA[b.vid];B.push({key:'bij-'+b.vid,vak:b.vid,soort:'bijhouden',auto:b.vid,mode:'bijhouden',min:b.min,par:b.par,
-      titel:`${V.naam}: ${V.PN[b.par]||b.par}${V.extra&&V.extra.par!==b.par?' + '+V.extra.titel.toLowerCase().replace(/ op de kaart$/,''):''} in de app`,uit:!isOuder()?'Direct na je huiswerk: eerst de terugblik, dan de herhaalronde.':'Bijhouden, direct na je huiswerk: begin met de terugblik (een paar vragen oude stof, ongeveer 5 minuten), dan de herhaalronde. Zo blijft het hangen. De tijd telt vanzelf mee'+(b.h.opg&&b.h.opg.length||b.h.leer&&b.h.leer.length?`, zodra de tijd voor je huiswerk in de app erop zit (wat je vandaag echt aan je huiswerk deed, hooguit ${b.h.min} minuten). Was je langer met je huiswerk bezig, dan telt die extra tijd hier al mee.`:'.')})}});
+      titel:`${V.naam}: ${V.PN[b.par]||b.par}${V.extra&&V.extra.par!==b.par?' + '+V.extra.titel.toLowerCase().replace(/ op de kaart$/,''):''} in de app`,uit:'Bijhouden, direct na je huiswerk: begin met de terugblik (een paar vragen oude stof, ongeveer 5 minuten), dan de herhaalronde. Zo blijft het hangen. De tijd telt vanzelf mee'+(b.h.opg&&b.h.opg.length||b.h.leer&&b.h.leer.length?`, zodra de tijd voor je huiswerk in de app erop zit (wat je vandaag echt aan je huiswerk deed, hooguit ${b.h.min} minuten). Was je langer met je huiswerk bezig, dan telt die extra tijd hier al mee.`:'.')})}});
   const rest=hwCompleet(nd)?0:huiswerkMin(s)-T.reduce((a,h)=>a+(h.min||0),0);
   const hs=rest>=10?split(rest):[];hs.forEach((m,i)=>B.push({key:`hw${i}`,vak:'hw',soort:'huiswerk',min:m,titel:`${T.length?'Rest van het huiswerk':'Huiswerk voor morgen'}${hs.length>1?` · blok ${i+1} van ${hs.length}`:''}`,uit:T.length?'Dit huiswerk staat nog niet in de app. Kijk in SOMtoday wat er nog meer af moet.':'Kijk in SOMtoday wat er morgen af moet. Begin met het vak dat je het minst leuk vindt.'}));
   if(!wk)lesBlokken(s).forEach(x=>{const V=VAKDATA[x.vid],pn=V.PN[x.par]||x.par,vr=pd(x.L).getDay()===5&&x.L!==s;
@@ -1031,7 +1031,7 @@ function blokken(s){
     const pto=window.ptoVan?ptoVan(p.v.id,p.t):null;
     ps.forEach((m,i)=>B.push({key:`${p.v.id}-${p.t.id}-${i}`,tijd:tijdRegel(info),prep:{vid:p.v.id,tid:p.t.id,zwaar:p.zwaar},pto,vak:p.v.id,soort:app?'oefenen':'leren',auto:app?p.v.id:null,mode:app?'toets':null,min:m,par:null,
       titel:`${p.v.naam}: ${app?'toetsvoorbereiding in de app':'leren'} voor ${tNaam(p.v,p.t)}${ps.length>1?` · blok ${i+1} van ${ps.length}`:''}`,
-      uit:(!isOuder()?'':p.eigen?'Extra blok, door je ouder toegevoegd. ':p.voor?'Naar voren gehaald: vandaag was er nog tijd over, zo wordt het vlak voor de toetsen rustiger. ':'')+`Toets over ${p.n} ${p.n===1?'dag':'dagen'} (${nice(p.t.datum)})${p.zwaar&&isOuder()?' · extra tijd: '+((num(p.t.weging)??1)>=3?'telt '+p.t.weging+'× mee':'je moet hier omhoog'):''}. `+
+      uit:(p.eigen?'Extra blok, door je ouder toegevoegd. ':p.voor?'Naar voren gehaald: vandaag was er nog tijd over, zo wordt het vlak voor de toetsen rustiger. ':'')+`Toets over ${p.n} ${p.n===1?'dag':'dagen'} (${nice(p.t.datum)})${p.zwaar?' · extra tijd: '+((num(p.t.weging)??1)>=3?'telt '+p.t.weging+'× mee':'je moet hier omhoog'):''}. `+
         (app?'De tijd telt vanzelf mee.':/lees/i.test(p.t.naam||'')?'Maak een oefentekst leesvaardigheid (van de docent, uit de methode of van Teams) en kijk hem na. Let op de soorten vragen en waar je het antwoord in de tekst vindt. Tik het blok daarna af.':'Overhoor jezelf en tik het blok daarna af.')}))});
   B.push(...IH);
   /* elke schooldag ook leren met de app, zolang het binnen het maximum past; alleen voor een vak met een komende toets */
@@ -1258,7 +1258,7 @@ function awKaart(a,groot){const v=vakOf(a.vak),cs=a.pars.map(x=>x.c),gem=cs.redu
   return `<div class="aw${groot?' groot':''}${AW_POP===a.id?' pop':''}"><div class="aw-art">${awSvg(a,groot?150:64)}</div><div class="stack" style="gap:4px;flex:1;min-width:0">
     <div><b>${A?esc(A.naam)+' · ':''}Award ${esc(v?.naam||a.vak)}</b> <span class="sub">${nice(a.d)}</span></div>
     ${groot&&A?`<div class="sub">${esc(A.uitleg)}</div>`:''}
-    <div>${groot?`Alle blokjes groen! ${ou?'Ze haalde':'Je haalde'} <b>alle ${a.pars.length} paragraaftoetsen</b> met een 7 of hoger, gemiddeld een <b>${f1(gem)}</b>.`
+    <div>${groot?`Alle blokjes groen! ${ou?'Ze haalde':'Je haalde'} <b>alle ${a.pars.length} paragraaftoetsen</b> met een 7 of hoger, gemiddeld een <b>${f1(gem)}</b>. Allemaal zonder hulp, zoals op een echte toets.`
       :`Alle ${a.pars.length} paragraaftoetsen gehaald, gemiddeld ${f1(gem)}.`}</div>
     ${groot&&hoog?`<div class="sub">Hoogste: ${f1(hoog.c)} bij ${esc(hoog.naam)}.</div>`:''}
     ${ou&&a.dicht?'<div class="sub"><i>Ze heeft hem nog niet geopend.</i></div>':''}
@@ -1359,7 +1359,7 @@ function rVandaag(){
     ${komend.length?komend.slice(0,8).map(k=>`<div class="toets">${chip(k.v)}<span class="tx">${esc(tNaam(k.v,k.t))}<br><small class="sub">${nice(k.t.datum)} · telt ${esc(k.t.weging)}× mee${k.t.stofOnbekend?' · stof nog niet bekend, nog niet ingepland':''}</small>${(()=>{const r=tijdRegel((schedule()._tot||{})[k.v.id+'|'+k.t.id]);return r?`<small class="tijd">${esc(r)}</small>`:''})()}${ptoDet(k.v.id,k.t,'Wat je moet kennen (PTO)',tPto(k.v.id,k.t))}</span><span class="cd">${k.n===0?'vandaag':k.n===1?'morgen':'over '+k.n+' d'}</span></div>`).join('')
       :`<p class="sub" style="margin-top:6px">Nog geen toetsdata ingevuld.</p>`}
   </div>
-  <div class="note"><b>Zo werkt een blok</b><span>Telefoon in een andere kamer, één taak tegelijk.<span class="ou"> Huiswerk tik je zelf af. Je begint met opwarmen: een rekensprint en 5 sommen rekenregels. Heb je huiswerk voor een vak dat in de app zit, dan doe je eerst 3 snelle vragen uit eerdere stof, en daarna oefen je 20 minuten dezelfde paragraaf in de app: zo blijft het hangen. Blokken in de app vinken zichzelf af: alleen de tijd dat je echt oefent telt (na 2 minuten niets doen stopt de klok). Je reeks gaat door als alle blokken van de dag af zijn; ${SET.maxDagWeekend>0?`op vrijdag en zaterdag is het plan ${SET.maxDagWeekend} minuten`:'op vrijdag en zaterdag is één sprint genoeg'}. In de vakantie staat je reeks op pauze.</span></span></div>`;
+  <div class="note"><b>Zo werkt een blok</b><span>Telefoon in een andere kamer, één taak tegelijk. Huiswerk tik je zelf af. Je begint met opwarmen: een rekensprint en 5 sommen rekenregels. Heb je huiswerk voor een vak dat in de app zit, dan doe je eerst 3 snelle vragen uit eerdere stof, en daarna oefen je 20 minuten dezelfde paragraaf in de app: zo blijft het hangen. Blokken in de app vinken zichzelf af: alleen de tijd dat je echt oefent telt (na 2 minuten niets doen stopt de klok). Je reeks gaat door als alle blokken van de dag af zijn; ${SET.maxDagWeekend>0?`op vrijdag en zaterdag is het plan ${SET.maxDagWeekend} minuten`:'op vrijdag en zaterdag is één sprint genoeg'}. In de vakantie staat je reeks op pauze.</span></div>`;
   document.querySelectorAll('#v-vandaag details.stof').forEach(d=>d.ontoggle=()=>{d.open?STOF_OPEN.add(d.dataset.k):STOF_OPEN.delete(d.dataset.k)});
   $('#prev').onclick=()=>{dag=addDays(dag,-1);render()};$('#next').onclick=()=>{dag=addDays(dag,1);render()};
   sucBind($('#v-vandaag'));awBind($('#v-vandaag'));
