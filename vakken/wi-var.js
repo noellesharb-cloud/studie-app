@@ -107,8 +107,8 @@ const ASD=H=>{const e=H.p===2||H.q===1?[-3,2]:[2,1];return `Een <b>asymptoot</b>
 const ASG=H=>V.GH?V.GH(x=>H.c/(x-H.p)+H.q,H.p,H.q,{x:[-10,10],y:[-10,10],u:11,label:'hyperbool met asymptoten'}):'';
 G.asym=m=>()=>{const H=hy(),st=[S('Verticale asymptoot: de noemer mag niet 0 zijn.',`$x${pl(-H.p)} = 0$ geeft $x = ${num(H.p)}$`),S('Horizontale asymptoot: het getal dat erbij of eraf gaat.',`$y = ${num(H.q)}$`)],
   zie=S(m==='v'?`In de grafiek: de stippellijn rechtop bij $x = ${num(H.p)}$`:m==='h'?`In de grafiek: de platte stippellijn bij $y = ${num(H.q)}$`:'In de grafiek: de twee stippellijnen',ASG(H));
-  if(m==='v')return {q:`Geef de vergelijking van de <b>verticale</b> asymptoot van $${H.f}$. Typ het getal na $x =$.`,denk:ASD(H),a:`$x = ${num(H.p)}$`,in:[{lab:'x',v:H.p}],st:[st[0],zie]};
-  if(m==='h')return {q:`Geef de vergelijking van de <b>horizontale</b> asymptoot van $${H.f}$. Typ het getal na $y =$.`,denk:ASD(H),a:`$y = ${num(H.q)}$`,in:[{lab:'y',v:H.q}],st:[st[1],zie]};
+  if(m==='v')return {q:`Geef de vergelijking van de <b>verticale</b> asymptoot van $${H.f}$.`,denk:ASD(H),a:`VA: $x = ${num(H.p)}$`,in:[{lab:'VA:',vgl:'x',v:H.p}],st:[st[0],zie]};
+  if(m==='h')return {q:`Geef de vergelijking van de <b>horizontale</b> asymptoot van $${H.f}$.`,denk:ASD(H),a:`HA: $y = ${num(H.q)}$`,in:[{lab:'HA:',vgl:'y',v:H.q}],st:[st[1],zie]};
   return {q:`Wat zijn de asymptoten van de grafiek van $${H.f}$?`,denk:ASD(H),a:`$x = ${num(H.p)}$ en $y = ${num(H.q)}$`,in:[{lab:'x =',v:H.p},{lab:'y =',v:H.q}],st:[...st,zie]}};
 G.hypin=()=>{const H=hy(),d=pick([1,2,-1,-2,4].filter(v=>H.c%v===0)),x=H.p+d,y=H.c/d+H.q;
   return {q:`Gegeven is $${H.f}$. Bereken y bij $x = ${num(x)}$.`,a:`$y = ${num(y)}$`,in:[{lab:'y',v:y}],

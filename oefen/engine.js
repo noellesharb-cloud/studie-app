@@ -35,6 +35,9 @@ window.Oefen=(()=>{
   const form=(q,alt)=>(!alt||!q.v)?q:typeof q.v==='function'?Object.assign({},q,{denk:''},q.v()):Object.assign({},q,{q:q.v.q,a:q.v.a??q.a,f:q.v.f??q.f,st:q.v.st??q.st});
   /* getypt antwoord: komma, punt, minteken of breuk (3/4, -2/3) */
   const lees=v=>{v=String(v).trim().replace(/\s/g,'').replace(/[−–‐]/g,'-').replace(/^[a-zA-Zρ]=/,'').replace(/^\((.*)\)$/,'$1');const b=v.match(/^(-?\d+(?:[.,]\d+)?)\/(-?\d+)$/);if(b)return parseFloat(b[1].replace(',','.'))/+b[2];return v===''?NaN:Number(v.replace(',','.'))};
+  /* vakje met vgl:'x' of 'y': ze typt de hele vergelijking van de lijn (x = -6, of VA: x = -6). Alleen een getal, of VA = -6, is fout
+     (docent wiskunde 29 nov 2026: 'Dus HA=2 of VA=-3 is fout'). Geeft het getal terug, of null als de vorm niet klopt. */
+  const vglLees=(t,L)=>{const m=String(t??'').replace(/\s+/g,'').match(new RegExp('^(?:(?:va|ha)[:;]?)?'+L+'=(.+)$','i'));return m?lees(m[1]):null};
   const zelfde=(x,a)=>isFinite(x)&&Math.abs(x-a)<=Math.max(0.006,Math.abs(a)*0.002);
   const retryAlt=(id,it)=>typeof QM[id].v==='function'?true:it.alt?false:!!QM[id].v;
   const wrongIn=id=>ST.wrong.filter(x=>QM[x]&&QM[x].o===id).length;
@@ -449,8 +452,8 @@ window.Oefen=(()=>{
     <div id="optwrap" class="stack" ${guided?'hidden':''}>
       <span class="tag" id="kies">Reken het uit in je schrift. Typ dan het antwoord</span>
       <form id="tf" class="card stack">${q.in.length===2&&q.in[0].lab==='x'&&q.in[1].lab==='y'?'<span class="sub">Eerst x, dan y</span>':''}
-        <div class="row" style="flex-wrap:wrap;gap:10px">${q.in.map((x,i)=>`<label class="row" style="gap:6px"><span>${x.lab}</span><input class="cell" style="width:90px;font-size:1.1rem" data-i="${i}" inputmode="text" autocomplete="off" aria-label="${x.lab}"></label>`).join('')}</div>
-        <span class="sub" style="font-size:.85rem">Een komma, een minteken of een breuk als 3/4 mag.</span>
+        <div class="row" style="flex-wrap:wrap;gap:10px">${q.in.map((x,i)=>`<label class="row" style="gap:6px"><span>${x.lab}</span><input class="cell" style="width:${x.vgl?140:90}px;font-size:1.1rem" data-i="${i}" inputmode="text" autocomplete="off" autocapitalize="off" aria-label="${x.lab}"${x.vgl?` placeholder="${x.vgl} = …"`:''}></label>`).join('')}</div>
+        <span class="sub" style="font-size:.85rem">${q.in.some(x=>x.vgl)?'Typ de hele vergelijking van de lijn, zoals op de toets: <b>'+q.in.find(x=>x.vgl).vgl+' = …</b>. ':''}Een komma, een minteken of een breuk als 3/4 mag.</span>
         <button class="btn" id="tok">Controleer</button></form>
     </div>
     ${!R.exam&&!guided&&hasSt(q)?'<button class="btn ghost" id="help">Help mij stap voor stap</button>':''}
@@ -459,11 +462,13 @@ window.Oefen=(()=>{
     const hb=el.querySelector('#help');if(hb)hb.onclick=()=>{hb.remove();R.helped[q.id]=1;guide(q,0)};
     if(guided){R.helped[q.id]=1;guide(q,0)}else{const f=el.querySelector('#tf input');if(f)f.focus()}
     el.querySelector('#tf').onsubmit=e=>{e.preventDefault();
-      const ins=[...el.querySelectorAll('#tf input')],val=ins.map(i=>lees(i.value));
-      if(val.some(v=>!isFinite(v))){el.querySelector('#kies').textContent='Vul elk vakje in met een getal';return}
+      const ins=[...el.querySelectorAll('#tf input')],vorm=ins.map((i,j)=>!!q.in[j].vgl&&i.value.trim()!==''&&vglLees(i.value,q.in[j].vgl)==null);
+      const val=ins.map((i,j)=>q.in[j].vgl&&!vorm[j]?vglLees(i.value,q.in[j].vgl):lees(String(i.value).replace(/^\s*(va|ha)\s*[:=]?\s*/i,'')));
+      if(val.some(v=>!isFinite(v))){el.querySelector('#kies').textContent=q.in.some(x=>x.vgl)?'Typ in elk vakje de vergelijking, bijvoorbeeld '+q.in.find(x=>x.vgl).vgl+' = 3':'Vul elk vakje in met een getal';return}
       let goed;
       if(q.in.every(x=>x.set)){const want=q.in.map(x=>x.v),left=want.slice();goed=val.map(v=>{const j=left.findIndex(a=>zelfde(v,a));if(j<0)return false;left.splice(j,1);return true})}
       else goed=val.map((v,i)=>zelfde(v,q.in[i].v));
+      goed=goed.map((g,i)=>g&&!vorm[i]);
       ins.forEach((i,j)=>{i.readOnly=true;i.classList.add(goed[j]?'ok':'bad')});
       el.querySelector('#tok').remove();
       const ok=goed.every(Boolean),hb2=el.querySelector('#help');if(hb2)hb2.remove();
@@ -473,7 +478,8 @@ window.Oefen=(()=>{
       else R.terug=nogEens(q,it)
       const ul=uitl(q),fb=el.querySelector('#fb');
       /* typische fout per vakje (q.in[j].fx = [[fout getal, uitleg], …]), bijv. een minteken dat verdween (24 nov 2026) */
-      const mis=[...new Set(val.map((v,j)=>goed[j]?null:((q.in[j].fx||[]).find(e=>zelfde(v,e[0]))||[])[1]).filter(Boolean))];
+      const mis=[...new Set([...vorm.map((f,j)=>f?`Een asymptoot is een lijn: schrijf de vergelijking, dus <b>${q.in[j].lab||''} ${q.in[j].vgl} = …</b>. Alleen een getal, of ${q.in[j].vgl==='x'?'VA':'HA'} = …, is op de toets fout.${zelfde(val[j],q.in[j].v)?' Je getal klopte wel.':''}`:null),
+        ...val.map((v,j)=>goed[j]||vorm[j]?null:((q.in[j].fx||[]).find(e=>zelfde(v,e[0]))||[])[1])].filter(Boolean))];
       fb.innerHTML=ok?`<div class="fb ok"><div class="head">Goed!</div>${R.helped[q.id]||!ul?'':`<div>Zo zit het:</div>${ul}`}</div>`
         :`<div class="fb bad"><div class="head">Niet goed</div>${mis.length?`<div><b>Dit ging er mis:</b></div><div class="mistake">${fmt(mis.join('<br>'))}</div>`:''}<div><b>Het goede antwoord is:</b></div><div class="res">${fmt(q.a)}</div>${ul?`<div><b>Zo zit het:</b></div>${ul}`:''}
           ${R.exam?'':R.terug?'<p class="why" style="margin-top:10px">Deze soort som komt zo nog een keer terug, met andere getallen.</p>':laterTxt}</div>`;

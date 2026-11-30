@@ -176,11 +176,11 @@ const G4={
  va:()=>{const h=hypv();
   return {q:`Gegeven is $h: ${h.tex}$. Bepaal met een berekening de vergelijking van de verticale asymptoot.`,denk:'Delen door nul is flauwekul: de noemer is 0. Los op. Delen door een breuk is keer het omgekeerde.',
    st:[S('Noemer = 0.',`$${h.noem} = 0$`),S(`$${nf(h.n)}$ naar de andere kant.`,`$${h.mt}x = ${nf(-h.n)}$`),S(`Delen door $${fr(h.m)}$.`,`$x = ${nf(-h.n)} : ${fr(h.m)} = ${h.x0}$`),S('VA.',`$x = ${h.x0}$`)],
-   a:`VA: $x = ${h.x0}$`,in:[{lab:'x =',v:h.x0,fx:[[-h.x0,'Let op het minteken: '+(h.n>0?'$'+nf(h.n)+'$ eraf geeft $'+nf(-h.n)+'$.':'$'+nf(-h.n)+'$ erbij.')],[-h.n,`Je vergat te delen door $${fr(h.m)}$.`],[-h.n*h.m,`Delen door $${fr(h.m)}$ is keer $${fr(1/h.m)}$, niet keer $${fr(h.m)}$.`]].filter(e=>Math.abs(e[0]-h.x0)>1e-9)}]}},
+   a:`VA: $x = ${h.x0}$`,in:[{lab:'VA:',vgl:'x',v:h.x0,fx:[[-h.x0,'Let op het minteken: '+(h.n>0?'$'+nf(h.n)+'$ eraf geeft $'+nf(-h.n)+'$.':'$'+nf(-h.n)+'$ erbij.')],[-h.n,`Je vergat te delen door $${fr(h.m)}$.`],[-h.n*h.m,`Delen door $${fr(h.m)}$ is keer $${fr(1/h.m)}$, niet keer $${fr(h.m)}$.`]].filter(e=>Math.abs(e[0]-h.x0)>1e-9)}]}},
  ha:()=>{const h=hypv();
   return {q:`Gegeven is $h: ${h.tex}$. Geef de vergelijking van de horizontale asymptoot. Laat zien hoe je aan je antwoord komt.`,denk:'Wat gebeurt er met de breuk als x heel groot wordt? Vul bijvoorbeeld x = 100 000 in.',
    st:[S('x heel groot, bijv. $x = 100 000$.',`noemer $${h.mt}x${pl(h.n)}$ wordt heel groot`),S(`$${h.k}$ gedeeld door een heel groot getal is bijna 0.`,`$y ≈ ${h.c} + 0$`),S('HA.',`$y = ${h.c}$`)],
-   a:`HA: $y = ${h.c}$`,in:[{lab:'y =',v:h.c,fx:[[h.k,'De teller bepaalt de HA niet: de breuk wordt bijna 0. Wat overblijft is het losse getal.'],[0,'Bij $y = [[k|x]]$ is de HA $y = 0$, maar hier staat er nog een los getal bij.']].filter(e=>e[0]!==h.c)}]}},
+   a:`HA: $y = ${h.c}$`,in:[{lab:'HA:',vgl:'y',v:h.c,fx:[[h.k,'De teller bepaalt de HA niet: de breuk wordt bijna 0. Wat overblijft is het losse getal.'],[0,'Bij $y = [[k|x]]$ is de HA $y = 0$, maar hier staat er nog een los getal bij.']].filter(e=>e[0]!==h.c)}]}},
  punt:()=>{let h,kies=[];for(let t=0;t<60&&kies.length<2;t++){h=hypv();const ds=[1,2,3,4,6,8,12].filter(d=>Math.abs(h.k)%d===0),xs=[];
   ds.forEach(d=>{const x=(d-h.n)/h.m;if(dec(x,0)&&x>h.x0&&!xs.includes(x))xs.push(x)});
   kies=shuf(xs).slice(0,2).sort((a,b)=>a-b)}if(kies.length<2)return G4.va();
