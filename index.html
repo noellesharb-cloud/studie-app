@@ -477,6 +477,11 @@ body.pv-aan{overflow:hidden}
 .pv-blad svg{max-width:100%;height:auto}
 @media print{body.pv-aan>*:not(#pv){display:none!important}#pv{position:static;overflow:visible}.pv-bar{display:none}.pv-ant{break-before:page;border-top:0;margin-top:0}.pv-blad{padding:0}}
 .bron-tip{background:var(--tip);border-left:4px solid #E0A400;border-radius:10px;padding:8px 12px;margin:8px 0;font-size:.95rem}
+/* awards (30 nov 2026) */
+.aw{display:flex;gap:12px;align-items:flex-start;border-left:4px solid var(--flame);padding:6px 0 6px 12px}
+.aw+.aw{margin-top:8px}
+.aw.groot{background:var(--tip);border-radius:12px;padding:12px;border-left:0}
+.aw.groot svg{width:56px;height:56px;flex:none}
 </style>
 
 </head>
@@ -1213,6 +1218,30 @@ function sucForm(){if(isOuder()||!canWrite)return '';
       <label class="stack" style="gap:2px;font-size:.9rem">Wat lukte er?<textarea class="nm" id="sf-wat" rows="2" style="width:100%"></textarea></label>
       <label class="stack" style="gap:2px;font-size:.9rem">Wat had je daarvoor gedaan? (mag leeg)<input class="nm" id="sf-hoe" style="width:100%"></label>
       <button class="btn" id="sf-add" style="align-self:flex-start">Bewaar</button></div></details>`}
+/* ---------- awards (afspraak 30 nov 2026): een award per vak zodra ALLE paragraaftoetsen van dat vak een 7 of hoger zijn ('alle blokjes groen').
+   Telt alle onderdelen van het vak (Oefen.allePars, zonder de basis van wiskunde), ook die nog niet zijn opgegeven. Een award blijft, ook als er
+   later paragrafen bijkomen; komt er een hoofdstuk bij en is alles weer groen, dan volgt een nieuwe award (key = vak + onderdelen).
+   Opslag: oefen/awards = {lijst:[{key,id,vak,kop,d,t,pars:[{p,naam,c}],gezien}]}. Alleen de dochter schrijft (awCheck op haar apparaat). */
+const AW_GRENS=7;
+const TROFEE='<svg viewBox="0 0 32 32" width="44" height="44" aria-hidden="true"><path d="M9 4h14v7a7 7 0 0 1-14 0z" fill="var(--flame2)"/><path d="M9 6H4c0 5 2 8 6 8M23 6h5c0 5-2 8-6 8" fill="none" stroke="var(--flame)" stroke-width="2"/><rect x="14" y="17" width="4" height="6" fill="var(--flame)"/><rect x="9" y="23" width="14" height="5" rx="1.5" fill="var(--flame)"/><path d="M16 6.5l1.2 2.4 2.6.4-1.9 1.8.5 2.6-2.4-1.3-2.4 1.3.5-2.6-1.9-1.8 2.6-.4z" fill="#fff"/></svg>';
+function awPars(id){const V=window.VAKDATA&&VAKDATA[id];if(!V||!Oefen.allePars)return [];const b=V.basis&&V.basis.par;return Oefen.allePars(id).filter(p=>p!==b&&p!=='mix')}
+function awStand(id){const ps=awPars(id),pt=(OEF[id]||{}).ptoets||{},ok=ps.filter(p=>pt[p]&&pt[p].best>=AW_GRENS);return {ps,ok,nog:ps.filter(p=>!ok.includes(p))}}
+const awLijst=()=>((((OEF.awards||{}).lijst)||[]).slice()).sort((a,b)=>a.d<b.d?1:a.d>b.d?-1:(b.t||0)-(a.t||0));
+function awSave(){if(isOuder()||!db||!GELADEN.oefen)return;const body=JSON.parse(JSON.stringify(OEF.awards));write(()=>db.collection('oefen').doc('awards').set(body))}
+function awCheck(){if(isOuder()||!canWrite||!db||!GELADEN.oefen||!window.VAKDATA)return;const A=OEF.awards=OEF.awards||{lijst:[]};A.lijst=A.lijst||[];let nieuw=0;
+  APPS().forEach(id=>{const s=awStand(id);if(s.ps.length<2||s.nog.length)return;const key=id+':'+s.ps.slice().sort().join(',');if(A.lijst.some(a=>a.key===key))return;
+    const V=VAKDATA[id],pt=OEF[id].ptoets;A.lijst.push({key,id:'a-'+Date.now().toString(36)+'-'+id,vak:id,kop:V.kop,d:today(),t:Date.now(),pars:s.ps.map(p=>({p,naam:(V.PN||{})[p]||p,c:pt[p].best})),gezien:false});nieuw++});
+  if(nieuw)awSave()}
+function awKaart(a,groot){const v=vakOf(a.vak),cs=a.pars.map(x=>x.c),gem=cs.reduce((x,y)=>x+y,0)/cs.length,hoog=a.pars.slice().sort((x,y)=>y.c-x.c)[0],ou=isOuder();
+  return `<div class="aw${groot?' groot':''}">${TROFEE}<div class="stack" style="gap:4px;flex:1;min-width:0">
+    <div><b>Award ${esc(v?.naam||a.vak)}</b> <span class="sub">${nice(a.d)}</span></div>
+    <div>${groot?`Alle blokjes groen! ${ou?'Ze haalde':'Je haalde'} <b>alle ${a.pars.length} paragraaftoetsen</b> met een 7 of hoger, gemiddeld een <b>${f1(gem)}</b>. Allemaal zonder hulp, zoals op een echte toets.`
+      :`Alle ${a.pars.length} paragraaftoetsen van ${esc(a.kop)} gehaald, gemiddeld ${f1(gem)}.`}</div>
+    ${groot&&hoog?`<div class="sub">Hoogste: ${f1(hoog.c)} bij ${esc(hoog.naam)}.</div>`:''}
+    <details><summary class="sub" style="cursor:pointer">Alle cijfers</summary><div class="stack" style="gap:2px;margin-top:6px;font-size:.92rem">${a.pars.map(x=>`<span class="row" style="justify-content:space-between;flex-wrap:nowrap;gap:8px"><span>${esc(x.naam)}</span><b style="color:var(--ok)">${f1(x.c)}</b></span>`).join('')}</div></details>
+    ${groot&&!ou&&canWrite?`<div><button class="btn" data-awok="${esc(a.id)}">Yes!</button></div>`:''}
+  </div></div>`}
+function awBind(root){root.querySelectorAll('[data-awok]').forEach(b=>b.onclick=()=>{const a=awLijst().find(x=>x.id===b.dataset.awok);if(!a)return;a.gezien=true;awSave();render()})}
 function sucBind(root){
   root.querySelectorAll('#suc-f input,#suc-f select,#suc-f textarea,input[id^="sh-"]').forEach(el=>{if(SUC_DRAFT[el.id]!=null)el.value=SUC_DRAFT[el.id];el.oninput=el.onchange=()=>{SUC_DRAFT[el.id]=el.value}});
   const f=root.querySelector('#suc-f');if(f){f.ontoggle=()=>{SUC_OPEN=f.open};const di=f.querySelector('#sf-d');if(di&&!di.value)di.value=today();
@@ -1224,6 +1253,7 @@ function sucBind(root){
     if(!x||!i||!i.value.trim()){if(i)i.focus();return}x.hoe=i.value.trim();delete SUC_DRAFT['sh-'+id];sucSave();render()});
   root.querySelectorAll('[data-sucweg]').forEach(b=>b.onclick=()=>{const S=OEF.successen;if(!S)return;S.lijst=(S.lijst||[]).filter(s=>s.id!==b.dataset.sucweg);sucSave();render()})}
 function rVandaag(){
+  awCheck();
   const B=blokStatus(dag),L=logDag(dag),open=B.filter(b=>!b.done&&!b.later);
   /* toch gedaan wat de ouder had doorgeschoven: dan hoeft het niet meer ingehaald te worden */
   if(canWrite&&db&&B.some(b=>b.schuifWeg)){B.filter(b=>b.schuifWeg).forEach(b=>delLog(dag,'schuif-'+b.key,true));SCHED=null}
@@ -1250,6 +1280,8 @@ function rVandaag(){
   </div>
   ${(()=>{if(!isToday)return '';const r=sucLijst().filter(s=>s.d>=addDays(today(),-1));if(!r.length)return '';
     return `<div class="card stack"><span class="tag">Gelukt!</span>${r.map(sucKaart).join('')}<span class="sub" style="font-size:.85rem">${isOuder()?'Ze vindt':'Je vindt'} ${r.length===1?'deze':'ze'} ook bij Cijfers onder <b>${isOuder()?'Wat ze al kon':'Wat ik al kon'}</b>.</span></div>`})()}
+  ${(()=>{if(!isToday)return '';const r=awLijst().filter(a=>!a.gezien||isOuder()&&a.d>=addDays(today(),-2));if(!r.length)return '';
+    return `<div class="card stack"><span class="tag">Award!</span>${r.map(a=>awKaart(a,true)).join('')}${isOuder()?'':`<span class="sub" style="font-size:.85rem">Je vindt ${r.length===1?'hem':'ze'} ook bij Cijfers onder <b>Mijn awards</b>.</span>`}</div>`})()}
   ${isToday?aftelKaart():''}
   ${(()=>{if(!isToday||vrijDag(dag))return '';const m=addDays(dag,1);if(vrijDag(m))return '';
     const BM=blokStatus(m).filter(b=>!b.later),open=BM.filter(b=>!b.done).reduce((a,b)=>a+b.min,0),max=capDag(m)+(vrijZa(m)?0:(SET.rekMin??DEF.rekMin));
@@ -1302,7 +1334,7 @@ function rVandaag(){
   <div class="note"><b>Zo werkt een blok</b><span>Telefoon in een andere kamer, één taak tegelijk. Huiswerk tik je zelf af. Je begint met opwarmen: een rekensprint en 5 sommen rekenregels. Heb je huiswerk voor een vak dat in de app zit, dan doe je eerst 3 snelle vragen uit eerdere stof, en daarna oefen je 20 minuten dezelfde paragraaf in de app: zo blijft het hangen. Blokken in de app vinken zichzelf af: alleen de tijd dat je echt oefent telt (na 2 minuten niets doen stopt de klok). Je reeks gaat door als alle blokken van de dag af zijn; ${SET.maxDagWeekend>0?`op vrijdag en zaterdag is het plan ${SET.maxDagWeekend} minuten`:'op vrijdag en zaterdag is één sprint genoeg'}. In de vakantie staat je reeks op pauze.</span></div>`;
   document.querySelectorAll('#v-vandaag details.stof').forEach(d=>d.ontoggle=()=>{d.open?STOF_OPEN.add(d.dataset.k):STOF_OPEN.delete(d.dataset.k)});
   $('#prev').onclick=()=>{dag=addDays(dag,-1);render()};$('#next').onclick=()=>{dag=addDays(dag,1);render()};
-  sucBind($('#v-vandaag'));
+  sucBind($('#v-vandaag'));awBind($('#v-vandaag'));
   {const b=$('#sk-open');if(b)b.onclick=()=>{SK_OPEN=!SK_OPEN;render()}}
   const afm=$('#v-vandaag .af-meer');if(afm)afm.ontoggle=()=>{AF_OPEN=afm.open};
   document.querySelectorAll('#v-vandaag [data-print]').forEach(b=>b.onclick=()=>{const v=vakOf(b.dataset.print),t=v&&(v.toetsen||[]).find(x=>x.id===b.dataset.tid);if(t)PrintToets.toon(v.id,t,OEF[v.id]||{},{toets:tNaam(v,t),datum:nice(t.datum)})});
@@ -1403,7 +1435,7 @@ function rNakijk(){
 function toetsPars(id){const al=Oefen.pars(id),v=vakOf(id),t=(v?.toetsen||[]).filter(t=>t.datum&&t.datum>=today()&&num(t.cijfer)==null).sort((a,b)=>a.datum<b.datum?-1:1)[0];
   return t&&t.stof&&t.stof.some(p=>al.includes(p))?al.filter(p=>t.stof.includes(p)):al}
 function rOefenen(){
-  if(Oefen.cur)return; /* niet midden in een ronde opnieuw tekenen */
+  if(Oefen.cur)return;awCheck(); /* niet midden in een ronde opnieuw tekenen */
   const sp=OEF.sprints||{};
   const nkO=nkOpen(),nkF=nkFoutNieuw();
   $('#v-oefenen').innerHTML=`
@@ -1412,7 +1444,7 @@ function rOefenen(){
   ${!isOuder()&&!nkF.length&&nkO.length?`<p class="sub" style="font-size:.9rem">${nkO.length} ${nkO.length===1?'antwoord wacht':'antwoorden wachten'} nog op nakijken door je ouder.</p>`:''}
   <span class="tag">Vakken in deze app</span>
   ${APPS().map(id=>{const V=VAKDATA[id],st=OEF[id]||{},ps=toetsPars(id),ok=ps.filter(p=>(st.ptoets||{})[p]&&st.ptoets[p].best>=7).length,v=vakOf(id);
-    return `<button class="sec" data-vak="${id}"><span class="sq" style="background:var(${COL[(v?.volgorde??0)%COL.length]})">${esc(V.afk)}</span><span><b>${esc(V.naam)}</b><small>${esc(V.kop)} · ${ok} van ${ps.length} paragrafen gehaald${(st.wrong||[]).length?` · <span style="color:var(--bad)">${st.wrong.length} fout</span>`:''}${(s=>s?`<br><span style="color:var(--ok)">★ Gelukt op school: ${esc(nice(s.d))}</span>`:'')(sucLijst().find(s=>s.vak===id))}</small></span></button>`}).join('')}
+    return `<button class="sec" data-vak="${id}"><span class="sq" style="background:var(${COL[(v?.volgorde??0)%COL.length]})">${esc(V.afk)}</span><span><b>${esc(V.naam)}</b><small>${esc(V.kop)} · ${ok} van ${ps.length} paragrafen gehaald${(st.wrong||[]).length?` · <span style="color:var(--bad)">${st.wrong.length} fout</span>`:''}${(a=>a.ps.length<2?'':!a.nog.length?'<br><span style="color:var(--flame)">🏆 Award: alle blokjes groen</span>':a.ok.length&&a.nog.length<=2?`<br><span style="color:var(--flame)">🏆 Nog ${a.nog.length} ${a.nog.length===1?'paragraaftoets':'paragraaftoetsen'} voor je award</span>`:'')(awStand(id))}${(s=>s?`<br><span style="color:var(--ok)">★ Gelukt op school: ${esc(nice(s.d))}</span>`:'')(sucLijst().find(s=>s.vak===id))}</small></span></button>`}).join('')}
   <span class="tag">Sprints</span>
   <div class="row"><button class="btn" data-sprint="reken">Rekensprint</button><button class="btn ghost" data-sprint="woord">Woordjessprint</button></div>
   <p class="sub" style="font-size:.9rem">Record rekensprint: <b>${sp.reken||0}</b> · woordjessprint: <b>${sp.woord||0}</b></p>
@@ -1480,6 +1512,7 @@ function rCijfers(){
     <div class="stat"><b>${onv} / ${allG.length}</b><span>cijfers onder de 5,5</span></div>
     <div class="stat"><b>${risk}</b><span>${risk===1?'vak moet':'vakken moeten'} hoger dan je doel</span></div></div>`:''}
   ${(()=>{const L=sucLijst();if(!L.length&&isOuder())return '';return `<div class="card stack"><span class="tag">${isOuder()?'Wat ze al kon':'Wat ik al kon'}</span>${L.length?L.slice(0,3).map(sucKaart).join('')+(L.length>3?`<details><summary class="sub" style="cursor:pointer">Alle ${L.length} bekijken</summary><div class="stack" style="margin-top:8px">${L.slice(3).map(sucKaart).join('')}</div></details>`:''):'<span class="sub">Nog leeg. Lukt er iets op school? Schrijf het op bij Vandaag → Iets gelukt op school?</span>'}</div>`})()}
+  ${(()=>{const L=awLijst();if(!L.length)return '';return `<div class="card stack"><span class="tag">${isOuder()?'Haar awards':'Mijn awards'}</span>${L.map(a=>awKaart(a,false)).join('')}</div>`})()}
   ${order.map(i=>vakHtml(VAK[i],cs[i],i)).join('')}
   <div class="note">
     <b>Zo rekent deze pagina</b>
