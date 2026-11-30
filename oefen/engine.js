@@ -481,6 +481,12 @@ window.Oefen=(()=>{
       fb.querySelector('#next').onclick=()=>{R.i++;ask()};fb.scrollIntoView({behavior:smooth,block:'start'})};
     scrollTo(0,0);
   }
+  /* 30 nov 2026: ze klikte door stappen die ze niet snapte ('van 5000 opeens naar 3'). Melden wat onduidelijk is;
+     Claude leest ST.snapNiet in Supabase en verbetert die stappen (of de bijlesdocent neemt ze door). */
+  function snapKnop(q,n,d){const b=document.createElement('button');b.className='snap-niet';b.textContent='Deze stap snap ik niet';
+    b.onclick=()=>{const L=ST.snapNiet=ST.snapNiet||[];L.push({d:dagStr(new Date()),q:q.id,n:n+1,t:schoon((q.st[n]||{}).t||'').slice(0,200)});ST.snapNiet=L.slice(-60);save();
+      b.replaceWith(Object.assign(document.createElement('p'),{className:'sub snap-ok',textContent:'Genoteerd. Deze stap wordt duidelijker gemaakt. Vraag hem ook aan je docent of bijlesdocent. Ga nu gewoon verder.'}))};
+    d.appendChild(b)}
   function guide(q,n){
     const box=el.querySelector('#steps');
     if(n>=q.st.length){const w=el.querySelector('#optwrap');w.hidden=false;el.querySelector('#kies').textContent=q.in?'Alle stappen gedaan. Typ nu het antwoord':'Alle stappen gedaan. Kies nu het goede antwoord';w.scrollIntoView({behavior:smooth,block:'nearest'});return}
@@ -490,6 +496,7 @@ window.Oefen=(()=>{
            :`<button class="btn ghost sh">Laat zien</button>`);
     box.appendChild(d);
     const finish=()=>{if(x.s){const r=document.createElement('div');r.className='res';r.innerHTML=fmt(x.s);d.appendChild(r)}
+      if(!R.exam)snapKnop(q,n,d);
       const nb=document.createElement('button');nb.className='btn';nb.textContent=n+1<q.st.length?'Volgende stap':'Naar het antwoord';
       nb.onclick=()=>{nb.remove();d.className='done-step';guide(q,n+1)};d.appendChild(nb);nb.focus()};
     if(x.mc)d.querySelectorAll('.opt').forEach(b=>b.onclick=()=>{const sw=d.querySelector('.sw');
@@ -718,7 +725,7 @@ window.Oefen=(()=>{
         :'<textarea id="tvi" class="ta tv-v" placeholder="Mijn antwoord…" spellcheck="false" aria-label="Je antwoord"></textarea>'}
       <button class="btn" id="see">Nakijken</button></div><div id="kp"></div><div id="fb"></div>`;
     el.querySelector('#stop').onclick=stopRonde;
-    const ins=[...el.querySelectorAll('.tv-v')];
+    const ins=[...el.querySelectorAll('.tv-v')];geenPlak(q);
     ins.forEach((x,j)=>{if(x.tagName==='INPUT')x.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();if(ins[j+1])ins[j+1].focus();else el.querySelector('#see').click()}}});
     const hard=streng(q);
     el.querySelector('#see').onclick=()=>{R.tRev=R.tRev||Date.now();
@@ -766,40 +773,83 @@ window.Oefen=(()=>{
   function koBegrippen(q){
     const tekst=koNorm([...q.k,...(q.vb||[])].join(' '));
     return (V.BEG||[]).filter(b=>{const t=koNorm(String(b[0]).replace(/\(.*\)/,'')).trim();return t.length>=4&&tekst.includes(t)}).slice(0,6)}
+  /* ---------- antwoord opbouwen (afspraak 30 nov 2026): ze wist niet hoe ze zo'n antwoord opbouwt en gebruikte ChatGPT.
+     Vast recept dat ze ook op de toets zelf kan toepassen; bij oefenen eerst de vraag ontleden (hoeveel stukjes, moet er een reden bij),
+     in een toets (R.exam) géén vakjes met aanwijzingen meer: één leeg vak, zoals op papier, en daarna per onderdeel nakijken. ---------- */
+  const RECEPT=`<ol class="recept"><li><b>Vraagwoord:</b> noem = opnoemen · beschrijf = hoe het is · <b>leg uit / verklaar = waaróm</b> (omdat …) · vergelijk = verschil en overeenkomst · argument = jouw kant + omdat</li>
+    <li><b>Tel de stukjes:</b> elk punt is één stukje. Twee punten = twee dingen, of één ding met een reden.</li>
+    <li><b>Begrip:</b> gebruik het begrip uit de stof, en zeg wat het betekent.</li>
+    <li><b>Koppel:</b> maak het af over het land, de bron of de situatie uit de vraag (dus … / daardoor …).</li></ol>`;
+  /* letterlijk het modelantwoord overgenomen (zag ze bij een eerdere poging): telt niet als goed */
+  const woordenVan=x=>koNorm(String(x??'').replace(/<[^>]+>/g,' ')).replace(/[^a-z0-9]+/g,' ').trim().split(' ').filter(Boolean);
+  function lijktModel(jij,q){const j=woordenVan(jij);if(j.length<10)return false;
+    const m=woordenVan([...(q.k||[]),...(q.vb||[]),Array.isArray(q.a)?'':q.a].join(' ')),G=new Set();
+    for(let i=0;i+4<=m.length;i++)G.add(m.slice(i,i+4).join(' '));
+    let n=0,t=0;for(let i=0;i+4<=j.length;i++){t++;if(G.has(j.slice(i,i+4).join(' ')))n++}return t>0&&n/t>=0.6}
+  const KOPIE_TXT='Je antwoord is bijna woord voor woord het modelantwoord. Overschrijven telt niet als goed: daar leer je niet van, en op de toets gaat het om jouw eigen zinnen. Hij komt terug, en dan schrijf je hem in je eigen woorden. Kort en met een fout is beter dan overgeschreven.';
+  /* plakken in een antwoordvak kan niet (ChatGPT, modelantwoord). Wordt bewaard in inzet (pl) */
+  function geenPlak(q){el.querySelectorAll('textarea,input.tv-v').forEach(t=>t.addEventListener('paste',e=>{e.preventDefault();(R.plak=R.plak||{})[q.id]=1;
+    let m=t.parentNode.querySelector('.plak-m');if(!m){m=document.createElement('p');m.className='ko-err plak-m';m.setAttribute('role','alert');t.insertAdjacentElement('afterend',m)}
+    m.textContent='Plakken kan hier niet. Typ het zelf, in je eigen woorden. Kort is ook goed.'}))}
   function askOpenKO(q,it,s,ko){
     ST.koMis=ST.koMis||{};
-    const mis=ST.koMis[q.id]||[],reden=ko.some(o=>o[2]),beg=R.exam?[]:koBegrippen(q);
+    const mis=ST.koMis[q.id]||[],reden=ko.some(o=>o[2]),beg=R.exam?[]:koBegrippen(q),vrij=!!R.exam,ontl=!R.exam&&!it.retry;ST.receptN=(ST.receptN||0)+1;
     el.innerHTML=`${kop(it,q,s,false)}
-    <div class="tip stack ko-les"><b>Redeneren, niet opzeggen</b>
-      <span>Je krijgt geen punten voor wat je uit je hoofd weet, maar voor hoe je het <i>gebruikt</i>. ${reden?'Laat met begrippen en wat ze betekenen zien <b>waarom</b> iets zo is.':'Wees precies: gebruik het juiste begrip of feit uit de stof, niet iets wat er een beetje op lijkt.'}</span>
-      ${reden?'<span class="ko-schema"><b>wat</b> <i>→</i> <b>omdat</b> begrip of feit uit de stof <i>→</i> <b>dus</b> terug naar de vraag</span>':''}</div>
-    <div class="card stack">
-      <p style="margin:0">Een goed antwoord heeft <b>${ko.length} ${ko.length===1?'onderdeel':'onderdelen'}</b>.${reden?' Bij een onderdeel met <span class="ko-r">reden</span> schrijf je erbij waaróm.':''}</p>
+    <div class="tip stack ko-les"><b>${vrij?'Toets: bouw je antwoord zelf op':'Zo bouw je een antwoord op'}</b>
+      <span>${vrij?'Op de toets staan er geen vakjes en aanwijzingen. Gebruik het recept: dat mag je ook op je toets in de kantlijn zetten.':'Je krijgt geen punten voor alles wat je weet, maar voor wat de vraag vraagt. Dit recept gebruik je ook op de toets, waar geen vakjes staan.'}</span>
+      ${vrij||(ST.receptN||0)<5?RECEPT:`<details><summary>Het recept</summary>${RECEPT}</details>`}</div>
+    ${ontl?`<div class="card stack" id="ontl"><b>Eerst: ontleed de vraag</b>
+      <div class="stack"><span>1. Hoeveel stukjes heeft een goed antwoord?</span><div class="row" id="on1">${[1,2,3,4,5].map(n=>`<button class="btn ghost sm" data-n="${n}">${n}</button>`).join('')}</div><div id="on1f"></div></div>
+      <div class="stack" id="on2w" hidden><span>2. Moet je ook zeggen <b>waaróm</b>?</span><div class="row" id="on2"><button class="btn ghost sm" data-j="1">Ja, met een reden</button><button class="btn ghost sm" data-j="0">Nee, noemen of beschrijven is genoeg</button></div><div id="on2f"></div></div></div>`:''}
+    <div class="card stack" id="kodoz"${ontl?' hidden':''}>
+      ${vrij?`<p style="margin:0">Schrijf je hele antwoord in één keer, net als op papier.</p>
+        <textarea id="kovrij" class="ta ko-ta ko-vrij" placeholder="Mijn antwoord…"></textarea>`
+      :`<p style="margin:0">Een goed antwoord heeft <b>${ko.length} ${ko.length===1?'onderdeel':'onderdelen'}</b>.${reden?' Bij een onderdeel met <span class="ko-r">reden</span> schrijf je erbij waaróm.':''}</p>
       ${mis.length?`<p class="again" style="margin:0">Vorige keer miste je onderdeel ${mis.map(i=>i+1).join(' en ')}. Let daar extra op.</p>`:''}
       ${ko.map((o,i)=>`<div class="ko-d${mis.includes(i)?' ko-was':''}"><label for="ko${i}"><span class="ko-n">${i+1}</span><span>${fmt(o[0])}${o[2]?' <span class="ko-r">reden</span>':''}</span></label>
-        <textarea id="ko${i}" class="ta ko-ta" placeholder="${o[2]?'… omdat …':'Mijn antwoord…'}"></textarea></div>`).join('')}
+        <textarea id="ko${i}" class="ta ko-ta" placeholder="${o[2]?'… omdat …':'Mijn antwoord…'}"></textarea></div>`).join('')}`}
       ${beg.length?`<details class="denk"><summary>Hulp: welke begrippen kun je hier gebruiken?</summary><p class="sub" style="margin:0 0 6px">Op de toets krijg je deze hulp niet. Gebruik niet alleen het woord, maar ook wat het betekent.</p>${beg.map(b=>`<div class="rule"><b>${b[0]}</b><div class="why">${b[1]}</div></div>`).join('')}</details>`:''}
       <p class="ko-err" id="koerr" role="alert"></p>
       <button class="btn" id="see">Bekijk het modelantwoord</button></div>
     <div id="kp"></div><div id="fb"></div>`;
     el.querySelector('#stop').onclick=stopRonde;
-    const tas=[...el.querySelectorAll('.ko-ta')],err=el.querySelector('#koerr');
+    const tas=[...el.querySelectorAll('.ko-ta')],err=el.querySelector('#koerr');geenPlak(q);
     tas.forEach(t=>t.oninput=()=>{err.textContent='';t.classList.remove('ko-mist')});
+    if(ontl){const O=ST.ontleed=ST.ontleed||{g:0,t:0};let a1=null;
+      const knop=(w,sel,goed)=>{w.querySelectorAll(sel).forEach(b=>{b.disabled=true;b.classList.toggle('on',goed(b))})};
+      el.querySelectorAll('#on1 [data-n]').forEach(b=>b.onclick=()=>{const n=+b.dataset.n,ok=n===ko.length;a1=ok;knop(el.querySelector('#on1'),'[data-n]',x=>+x.dataset.n===ko.length);
+        el.querySelector('#on1f').innerHTML=ok?`<p class="sub ok-t" style="margin:0">Klopt: ${ko.length} ${ko.length===1?'stukje':'stukjes'}.</p>`
+          :`<p class="sub" style="margin:0">Het zijn er <b>${ko.length}</b>. Dat staat niet altijd letterlijk in de vraag. Tel hoeveel dingen er gevraagd worden (welke gebieden <i>én</i> waarom, twee redenen, a én b), en kijk op de toets naar het aantal punten.</p>`;
+        el.querySelector('#on2w').hidden=false});
+      el.querySelectorAll('#on2 [data-j]').forEach(b=>b.onclick=()=>{const j=b.dataset.j==='1',ok=j===reden;knop(el.querySelector('#on2'),'[data-j]',x=>(x.dataset.j==='1')===reden);
+        O.t++;if(ok&&a1)O.g++;save();
+        el.querySelector('#on2f').innerHTML=`<p class="sub" style="margin:0">${ok?'Klopt. ':''}${reden?'Ja: de vraag wil weten <b>waarom</b> (leg uit, verklaar, oorzaak of gevolg). Bij die stukjes schrijf je omdat, doordat of daardoor, met een begrip uit de stof.':'Nee: hier is noemen of beschrijven genoeg. Wees wel precies: gebruik het juiste begrip of feit uit de stof.'}</p>`;
+        const dz=el.querySelector('#kodoz');dz.hidden=false;setTimeout(()=>{dz.scrollIntoView({behavior:smooth,block:'start'});if(tas[0])tas[0].focus({preventScroll:true})},50)})}
     el.querySelector('#see').onclick=()=>{R.tRev=R.tRev||Date.now();
-      for(let i=0;i<ko.length;i++){const v=tas[i].value.trim();
+      if(vrij){const v=tas[0].value.trim();
+        if(v.length<3){err.textContent='Schrijf eerst je antwoord.';tas[0].focus();return}
+        if(reden&&!KO_REDEN.test(koNorm(v))&&!geenPoging(v,q)){err.textContent='Er ontbreekt een reden. Deze vraag wil weten waaróm: schrijf omdat, doordat, daardoor of dus.';tas[0].classList.add('ko-mist');tas[0].focus();return}}
+      else for(let i=0;i<ko.length;i++){const v=tas[i].value.trim();
         if(v.length<3){err.textContent=`Vul eerst vak ${i+1} in.`;tas[i].classList.add('ko-mist');tas[i].focus();return}
         if(ko[i][2]&&!KO_REDEN.test(koNorm(v))){err.textContent=`Bij vak ${i+1} ontbreekt de reden. Schrijf erbij waaróm: omdat, doordat, want, dus …`;tas[i].classList.add('ko-mist');tas[i].focus();return}}
       el.querySelector('#see').remove();err.remove();tas.forEach(t=>t.readOnly=true);
-      const antw=tas.map(t=>t.value.trim()),alles=koNorm(antw.join(' ')),keus=ko.map(()=>null);
+      const antw=tas.map(t=>t.value.trim()),alles=koNorm(antw.join(' ')),keus=ko.map(()=>null),jijTxt=vrij?antw[0]:antw.map((t,i)=>(i+1)+'. '+t).join('\n');
       const box=el.querySelector('#kp');
-      box.innerHTML=`<div class="tip" style="margin-bottom:10px"><b>Kijk per onderdeel na.</b> Zet jouw tekst naast het modelpunt. Goed is alleen goed als de kern én de reden erin staan.</div>
+      if(lijktModel(antw.join(' '),q)||(vrij&&geenPoging(antw[0],q))){const kop2=geenPoging(antw[0],q)?'<b>Telt als fout</b><span>Eerlijk dat je dat opschrijft. Lees het modelantwoord en schrijf het in je schrift. Hij komt terug.</span>':`<b>Overgeschreven</b><span>${KOPIE_TXT}</span>`;
+        box.innerHTML=`<div class="tip stack">${kop2}</div><div class="card stack"><b>Modelantwoord</b><ul>${q.k.map(k=>`<li>${fmt(k)}</li>`).join('')}</ul></div><div class="row" id="kb"><button class="btn" id="vrd">Verder</button></div>`;
+        box.querySelector('#vrd').onclick=()=>{R.zelf=1;box.querySelector('#kb').remove();ST.koMis[q.id]=ko.map((o,i)=>i);save();
+          finishCustom(q,it,false,'<div class="fb bad"><div class="head">Telt als fout</div>Hij komt terug bij Mijn foute vragen.</div>',jijTxt)};
+        box.scrollIntoView({behavior:smooth,block:'start'});return}
+      const alleKw=ko.flatMap(o=>koGroepen(o[1]).flat());
+      box.innerHTML=`<div class="tip" style="margin-bottom:10px"><b>Kijk per onderdeel na.</b> ${vrij?'Zoek in jouw antwoord elk onderdeel op.':'Zet jouw tekst naast het modelpunt.'} Goed is alleen goed als de kern én de reden erin staan.${vrij?' Staat er wel veel, maar niet wat het onderdeel vraagt? Dan is het mis: alles opschrijven wat je weet is geen antwoord op de vraag.':''}</div>
+        ${vrij?`<div class="card stack" style="margin-bottom:10px"><span class="sub">Jouw antwoord</span><div class="ko-jij">${koMark(antw[0],alleKw)}</div></div>`:''}
         ${q.vb?`<div class="card stack" style="margin-bottom:10px"><b>${q.vb.length>1?'Voorbeeldantwoorden (twee kanten, allebei goed)':'Voorbeeldantwoord'}</b>${q.vb.map(x=>`<p>${fmt(x)}</p>`).join('')}</div>`:''}
-        ${ko.map((o,i)=>{const gr=koGroepen(o[1]),eigen=koNorm(antw[i]);
-          const chips=gr.map(g=>{const a=g.find(x=>eigen.includes(x));if(a)return `<span class="ko-kw ok">✓ ${esc(a)}</span>`;
+        ${ko.map((o,i)=>{const gr=koGroepen(o[1]),eigen=vrij?alles:koNorm(antw[i]);
+          const chips=gr.map(g=>{const a=g.find(x=>eigen.includes(x));if(a)return `<span class="ko-kw ok">✓ ${esc(a)}</span>`;if(vrij)return `<span class="ko-kw no">✗ ${esc(g.slice(0,3).join(' / '))}</span>`;
             const j=antw.findIndex(t=>g.some(x=>koNorm(t).includes(x)));if(j>=0)return `<span class="ko-kw ok">✓ ${esc(g.find(x=>koNorm(antw[j]).includes(x)))} <small>(in vak ${j+1})</small></span>`;
             return `<span class="ko-kw no">✗ ${esc(g.slice(0,3).join(' / '))}</span>`}).join('');
           return `<div class="card stack ko-k" data-i="${i}"><b><span class="ko-n">${i+1}</span> ${fmt(o[0])}</b>
-            <div><span class="sub">Jij schreef</span><div class="ko-jij">${koMark(antw[i],gr.flat())}</div></div>
+            ${vrij?'':`<div><span class="sub">Jij schreef</span><div class="ko-jij">${koMark(antw[i],gr.flat())}</div></div>`}
             <div><span class="sub">Modelpunt</span><div class="ko-mod">${fmt(q.k[i])}</div></div>
             ${gr.length?`<div class="ko-kws"><span class="sub">Sleutelwoorden</span> ${chips}</div>`:''}
             <div class="row ko-keus"><button class="btn ghost sm" data-v="2">Goed</button><button class="btn ghost sm" data-v="1">${o[2]?'Half: wel wát, geen waarom':'Half: niet volledig'}</button><button class="btn ghost sm" data-v="0">Mis</button></div>
@@ -819,11 +869,11 @@ window.Oefen=(()=>{
       box.querySelector('#koklaar').onclick=()=>{R.zelf=1;
         const open=keus.findIndex(v=>v===null);if(open>=0){err2.textContent=`Kies eerst bij onderdeel ${open+1}: goed, half of mis.`;box.querySelector(`.ko-k[data-i="${open}"]`).scrollIntoView({behavior:smooth,block:'center'});return}
         const ok=keus.every(v=>v===2),fout=keus.map((v,i)=>v<2?i:-1).filter(i=>i>=0);
-        if(ok)delete ST.koMis[q.id];else ST.koMis[q.id]=fout;save();const nk=ok&&openNaarOuder();if(nk)openNakijk(q,antw.map((t,i)=>(i+1)+'. '+t).join('\n'));
+        if(ok)delete ST.koMis[q.id];else ST.koMis[q.id]=fout;save();const nk=ok&&openNaarOuder();if(nk)openNakijk(q,jijTxt);
         box.querySelector('#kb').remove();box.querySelectorAll('.ko-keus button,.ko-chk button').forEach(b=>b.disabled=true);
         const lijst=fout.map(i=>`onderdeel ${i+1} (${keus[i]===1?'half':'mis'})`).join(', ');
         finishCustom(q,it,ok,ok?'<div class="fb ok"><div class="head">Goed!</div>Elk onderdeel klopte, met de kern en de reden erbij.'+(nk?' Je ouder kijkt dit antwoord nog na.':'')+'</div>'
-          :`<div class="fb bad"><div class="head">Nog niet helemaal</div>Je miste ${lijst}. Lees bij die onderdelen het modelpunt nog eens: wat is de reden, en welk begrip hoort erbij? Schrijf het goede antwoord in je schrift.</div>`,antw.map((t,i)=>(i+1)+'. '+t).join('\n'))};
+          :`<div class="fb bad"><div class="head">Nog niet helemaal</div>Je miste ${lijst}. Lees bij die onderdelen het modelpunt nog eens: wat is de reden, en welk begrip hoort erbij? Schrijf het goede antwoord in je schrift.</div>`,jijTxt)};
       box.scrollIntoView({behavior:smooth,block:'start'})};
     scrollTo(0,0);
   }
@@ -835,12 +885,12 @@ window.Oefen=(()=>{
       <textarea id="ans" class="ta" placeholder="Mijn antwoord…"></textarea>
       ${stapHulp?`<details class="denk" id="osh"><summary>Lukt het niet? Stap voor stap</summary><p class="sub" style="margin:0 0 6px">Met deze hulp komt de vraag morgen nog een keer terug. Op de toets krijg je deze hulp niet.</p><div id="oshs" class="stack"></div><button class="btn ghost" id="oshn" type="button">Volgende stap</button></details>`:''}
       <button class="btn" id="see">Bekijk het modelantwoord</button><div id="kp"></div></div><div id="fb"></div>`;
-    el.querySelector('#stop').onclick=stopRonde;
+    el.querySelector('#stop').onclick=stopRonde;geenPlak(q);
     /* 22 nov: een open vraag met stappen (natuurkunde) liet alleen het korte 'Hoe pak ik dit aan?' zien; de stappen bleven weg.
        Nu kan ze ze één voor één openen. Telt als hulp (vraag komt morgen terug). */
     if(stapHulp){let n=0;const d=el.querySelector('#osh'),L=el.querySelector('#oshs'),nb=el.querySelector('#oshn');
       const toon=()=>{const x=q.st[n++],s=document.createElement('div');s.className='step';
-        s.innerHTML=`<span class="tag">Stap ${n} van ${q.st.length}</span><div>${fmt(x.t)}</div>${x.s?`<div class="why">${fmt(x.s)}</div>`:''}`;L.appendChild(s);if(n>=q.st.length)nb.remove()};
+        s.innerHTML=`<span class="tag">Stap ${n} van ${q.st.length}</span><div>${fmt(x.t)}</div>${x.s?`<div class="why">${fmt(x.s)}</div>`:''}`;L.appendChild(s);snapKnop(q,n-1,s);if(n>=q.st.length)nb.remove()};
       d.ontoggle=()=>{if(d.open&&!n){R.helped[q.id]=true;toon()}};nb.onclick=toon}
     el.querySelector('#see').onclick=()=>{R.tRev=R.tRev||Date.now();el.querySelector('#see').remove();el.querySelector('#ans').readOnly=true;
       const box=el.querySelector('#kp');
@@ -849,13 +899,15 @@ window.Oefen=(()=>{
         <ul class="kp">${(tvVak()?[...q.k,'Mijn reden zegt iets nieuws: ik herhaal niet alleen de vraag']:q.k).map((k,i)=>`<li><label><input type="checkbox" data-i="${i}"><span>${fmt(k)}</span></label></li>`).join('')}</ul></div>
         ${q.vb?`<div class="card stack"><b>${q.vb.length>1?'Voorbeeldantwoorden (twee kanten, allebei goed)':'Voorbeeldantwoord'}</b>${q.vb.map(x=>`<p>${fmt(x)}</p>`).join('')}</div>`:''}
         <div class="row" id="kb"><button class="btn" id="okb">Ik had alles</button><button class="btn ghost" id="nob">Nog niet helemaal</button></div>`;
-      const kb=[...box.querySelectorAll('input[type=checkbox]')],okb=box.querySelector('#okb'),jij=el.querySelector('#ans').value.trim(),geen=geenPoging(jij,q);
+      const kb=[...box.querySelectorAll('input[type=checkbox]')],okb=box.querySelector('#okb'),jij=el.querySelector('#ans').value.trim(),geen=geenPoging(jij,q),kopie=!geen&&lijktModel(jij,q);
       const upd=()=>{okb.disabled=!kb.every(x=>x.checked)};kb.forEach(x=>x.onchange=upd);upd();
       const klaar=ok=>{R.zelf=1;box.querySelector('#kb').remove();kb.forEach(x=>x.disabled=true);const nk=ok&&openNaarOuder();if(nk)openNakijk(q,jij);
         finishCustom(q,it,ok,ok?`<div class="fb ok"><div class="head">Goed!</div>Je had alle punten.${nk?' Je ouder kijkt dit antwoord nog na'+(jij&&!kortVertaal(jij,q)?'.':': bewaar je schrift.'):''}</div>`
           :geen?`<div class="fb bad"><div class="head">Telt als fout</div>Eerlijk dat je dat opschrijft. Zonder ${isVertaal(q)?'vertaling':'antwoord'} telt hij als fout, en hij komt terug bij Mijn foute vragen. Schrijf het voorbeeld nu over in je schrift en probeer hem straks zelf.</div>`
           :'<div class="fb bad"><div class="head">Nog niet helemaal</div>Lees het modelantwoord goed door en onthoud de punten die je miste.</div>',jij||'(op papier)')};
-      if(geen){box.querySelector('#kb').innerHTML=`<p class="sub" style="margin:0">Je schreef dat het nu niet lukt. Dan is er niets om goed te rekenen.</p><button class="btn" id="vrd">Verder</button>`;
+      if(kopie){box.querySelector('#kb').innerHTML=`<p class="ko-err" style="margin:0">${KOPIE_TXT}</p><button class="btn" id="vrd">Verder</button>`;
+        kb.forEach(x=>x.disabled=true);box.querySelector('#vrd').onclick=()=>klaar(false)}
+      else if(geen){box.querySelector('#kb').innerHTML=`<p class="sub" style="margin:0">Je schreef dat het nu niet lukt. Dan is er niets om goed te rekenen.</p><button class="btn" id="vrd">Verder</button>`;
         kb.forEach(x=>x.disabled=true);box.querySelector('#vrd').onclick=()=>klaar(false)}
       else{okb.onclick=()=>{if(!kortVertaal(jij,q))return klaar(true);
           box.querySelector('#kb').innerHTML=`<p style="margin:0">Je typte maar een paar woorden. Staat je hele vertaling in je schrift?</p><div class="row"><button class="btn ghost" id="jaS">Ja, hij staat helemaal in mijn schrift</button><button class="btn ghost" id="neeS">Nee, nog niet helemaal</button></div>`;
@@ -888,7 +940,7 @@ window.Oefen=(()=>{
     R.ik=R.ik||nu.toString(36);let r=I.find(x=>x.k===R.ik);
     if(!r){r={k:R.ik,d:dagStr(new Date(R.tStart||nu)),m:R.mode,ti:schoon(R.title||'').slice(0,120),hw:R.hw||null,n:R.total,t0:R.tStart||nu,q:[]};I.push(r)}
     const x={i:q.id,ok:ok?1:0,s:sec(nu-(R.t0||nu)),j:schoon(jij).slice(0,1000)},pn=!(it.alt||q.gen)&&plaatjeNr(q,jij);if(pn!=null&&pn!==false)x.p=pn;const f=(it.retry?'r':'')+(it.alt||q.gen?'v':'')+(R.helped[q.id]?'h':'')+(R.zelf?'z':'');
-    if(f)x.f=f;if(R.tRev)x.w=sec(R.tRev-(R.t0||nu));if(R.stepErr[q.id])x.e=R.stepErr[q.id];
+    if(f)x.f=f;if(R.tRev)x.w=sec(R.tRev-(R.t0||nu));if(R.stepErr[q.id])x.e=R.stepErr[q.id];if(R.plak&&R.plak[q.id])x.pl=1;
     if(it.alt||q.gen){x.q=schoon(q.tv||q.q).slice(0,300);x.a=schoon(goedTxt(q)).slice(0,1500)}
     r.q.push(x);r.t1=nu;
     const grens=dagStr(new Date(nu-14*864e5));ST.inzet=I.filter(x=>x.d>=grens).slice(-300);save()}
