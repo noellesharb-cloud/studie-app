@@ -1386,7 +1386,7 @@ const Q=[
    van K1 (kopieerfout), dus zelf uitgerekend. Snijpunten f-h en f-g kun je in klas 2 niet met de balans oplossen: tabel of tekening, en controleren door invullen. ===== */
 {id:'l1a',o:'hyp',nr:'Opdracht L1a',q:'Gegeven is $f: y = -2 + [[-2|-x + 2]]$.<br>Bereken de verticale asymptoot van f.',
  denk:'De VA zit waar de noemer (onder de deelstreep) 0 is.',
- st:[S('Onder de deelstreep $= 0$.','$-x + 2 = 0$ &nbsp;|$-2$|'),S('Min 2.','$-x = -2$ &nbsp;|$: -1$|'),S('Delen door $-1$.','$x = 2$'),S('Notatie.','VA: $x = 2$')],
+ st:[S('Onder de deelstreep $= 0$.','$-x + 2 = 0$ &nbsp;|$-2$|'),S('Haal de $+ 2$ weg: aan beide kanten min 2.','$-x = -2$'),S('Je wilt $x$, niet $-x$. Waar komt $-1$ vandaan? $-x$ is hetzelfde als $-1 · x$. Om alleen $x$ over te houden, deel je beide kanten door dat getal: $-1$. Min gedeeld door min is plus.','$-x = -2$ &nbsp;|$: -1$|<br>$x = 2$'),S('Notatie: een asymptoot is een lijn, dus schrijf de vergelijking.','VA: $x = 2$')],
  a:'VA: $x = 2$',f:[['VA = $2$','Fout op de toets: een asymptoot is een lijn. Schrijf de vergelijking: VA: $x = 2$.'],['VA: $x = -2$','Controle: $-(-2) + 2 = 4$, niet 0. Bij $x = 2$: $-2 + 2 = 0$ ✓'],['VA: $y = -2$','$y = -2$ is de horizontale asymptoot. Een verticale lijn schrijf je als $x = …$'],['VA: $y = 2$','Een verticale lijn schrijf je als $x = …$']]},
 {id:'l1b',o:'hyp',nr:'Opdracht L1b',q:'Gegeven is $f: y = -2 + [[-2|-x + 2]]$.<br>Bepaal de horizontale asymptoot van f.',
  denk:'Zo doet de docent het: kijk wat y doet als $x → ∞$. Wat wordt de breuk dan?',
