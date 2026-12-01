@@ -461,8 +461,8 @@ window.Oefen=(()=>{
     ${!R.exam&&!guided&&hasSt(q)?'<button class="btn ghost" id="help">Help mij stap voor stap</button>':''}
     <div id="fb"></div>`;
     el.querySelector('#stop').onclick=stopRonde;
-    const hb=el.querySelector('#help');if(hb)hb.onclick=()=>{hb.remove();R.helped[q.id]=1;guide(q,0)};
-    if(guided){R.helped[q.id]=1;guide(q,0)}
+    const hb=el.querySelector('#help');if(hb)hb.onclick=()=>{hb.remove();if(!stapZelf())R.helped[q.id]=1;guide(q,0)};
+    if(guided){if(!stapZelf())R.helped[q.id]=1;guide(q,0)}
     el.querySelectorAll('.opt[data-k]').forEach(b=>b.onclick=()=>answer(q,opts,+b.dataset.k,it));
     scrollTo(0,0);
   }
@@ -481,8 +481,8 @@ window.Oefen=(()=>{
     ${!R.exam&&!guided&&hasSt(q)?'<button class="btn ghost" id="help">Help mij stap voor stap</button>':''}
     <div id="fb"></div>`;
     el.querySelector('#stop').onclick=stopRonde;
-    const hb=el.querySelector('#help');if(hb)hb.onclick=()=>{hb.remove();R.helped[q.id]=1;guide(q,0)};
-    if(guided){R.helped[q.id]=1;guide(q,0)}else{const f=el.querySelector('#tf input');if(f)f.focus()}
+    const hb=el.querySelector('#help');if(hb)hb.onclick=()=>{hb.remove();if(!stapZelf())R.helped[q.id]=1;guide(q,0)};
+    if(guided){if(!stapZelf())R.helped[q.id]=1;guide(q,0)}else{const f=el.querySelector('#tf input');if(f)f.focus()}
     el.querySelector('#tf').onsubmit=e=>{e.preventDefault();
       const ins=[...el.querySelectorAll('#tf input')],vorm=ins.map((i,j)=>!!q.in[j].vgl&&i.value.trim()!==''&&vglLees(i.value,q.in[j].vgl)==null);
       const val=ins.map((i,j)=>q.in[j].vgl&&!vorm[j]?vglLees(i.value,q.in[j].vgl):lees(String(i.value).replace(/^\s*(va|ha)\s*[:=]?\s*/i,'')));
@@ -542,7 +542,85 @@ window.Oefen=(()=>{
           if(!x){x=Object.assign({},e);M.push(x);ST.snapNiet=M.slice(-60)}x.w=v.slice(0,300);save()}
         w.replaceWith(Object.assign(document.createElement('p'),{className:'sub snap-ok',textContent:(v?'Bewaard. ':'')+'Je ouder ziet je vraag vandaag. Je kunt hem ook aan je docent stellen. Ga nu verder met de volgende stap.'}))}};
     d.appendChild(b)}
+  /* ---------- stappen zelf invullen (afspraak 1 dec 2026) ----------
+     Bij wiskunde en natuurkunde (tvVak) kan ze een stap niet meer openen zonder iets te doen: ze typt wat ze bij die stap opschrijft,
+     en de app kijkt na. Fout: uitleg (een bekende fout uit de keuzes, of het minteken) en nog een poging; tweede keer fout: de goede stap.
+     Kan de app de stap niet nakijken (tekst, plaatje, meer dan één berekening), dan schrijft ze hem eerst op papier en zegt daarna eerlijk of ze hem goed had.
+     Een som met alle stappen zelf goed telt als zelf gekund (geen 'hulp'); dan komt hij een volgende keer in toetsvorm. */
+  const stapZelf=()=>tvVak()&&!R.exam;
+  function stapDoel(x){
+    let t=x.mc?(x.mc.find(o=>o[1]===1)||[])[0]:x.s;if(t==null)t=x.s;t=String(t??'');
+    if(!t||/<svg|<table|✓|√|≈|→/.test(t))return null;
+    const line=t.split(/<br\s*\/?>/).pop().replace(/&nbsp;\s*\|\$[^$]*\$\|/g,'').replace(/&nbsp;/g,' ').trim();
+    const segs=line.match(/\$[^$]+\$/g);if(!segs||segs.length!==1)return null;
+    const buiten=line.replace(segs[0],'').trim(),eenh=/^(°C|K|kJ|J|g|kg|cm|m|km|mm|s|min|h|N|W|L|ml|%|cm\^3|m\^3)$/.test(buiten.replace(/<\/?sup>/g,''));
+    if(buiten&&!eenh&&!/^(VA|HA|top|randpunt|punt|snijpunt)\s*:?$/i.test(buiten))return null;
+    const m=segs[0].slice(1,-1).replace(/_\{[^}]*\}/g,'').trim(),lab=buiten&&!eenh?buiten.replace(/:?$/,':'):'';
+    if(/\s(en|of)\s/.test(m)){return FM.kan(m)?{soort:'fm',a:m,toon:m,lab}:null}
+    const pm=m.match(/^\((.+?)[,;]\s*(.+)\)$/);
+    if(pm){const a=FM.fn(pm[1]),b=FM.fn(pm[2]);if(a&&b&&!a.v.length&&!b.v.length)return {soort:'punt',v:[a.f({}),b.f({})],toon:m,lab}}
+    const d=m.split('=').map(z=>z.trim());
+    if(d.length>=2){const L=d[0],Rr=d[d.length-1],fl=FM.fn(L),fr=FM.fn(Rr);if(!fl||!fr)return null;
+      if(!fl.v.length&&!fr.v.length)return {soort:'getal',v:fr.f({}),toon:m,lab,eenh:eenh?buiten:''};
+      if(eenh)return null;
+      return {soort:'vgl',L,R:Rr,toon:m,lab}}
+    const g=FM.fn(m);if(g&&!g.v.length)return {soort:'getal',v:g.f({}),toon:m,lab};
+    return null}
+  const stapGetal=t=>{const z=String(t).split('=').pop().replace(/^\s*(va|ha)\s*[:=]?\s*/i,'');const f=FM.fn(z);return f&&!f.v.length?f.f({}):NaN};
+  const gelijkG=(a,b)=>isFinite(a)&&Math.abs(a-b)<=Math.max(1e-6,Math.abs(b)*1e-6);
+  /* true = goed, 'min' = alleen het minteken anders, false = fout, null = kan ik niet lezen */
+  function stapCheck(D,t){t=String(t??'').replace(/^\s*(va|ha|top|randpunt|punt|snijpunt)\s*:\s*/i,'').trim();if(!t)return null;
+    if(D.soort==='fm'){const r=FM.check(D.a,t);return r===true?true:r===false?false:null}
+    if(D.soort==='getal'){const v=stapGetal(t.replace(/\s*(°C|kJ|kg|km|cm|mm|min|ml|[KJgmshNWL%])\s*$/,''));if(!isFinite(v))return null;return gelijkG(v,D.v)?true:gelijkG(v,-D.v)?'min':false}
+    if(D.soort==='punt'){const u=t.replace(/[()]/g,''),m=(u.includes(';')?u.split(';'):u.split(',')).map(z=>z.trim()).filter(Boolean);
+      if(m.length!==2)return null;const v=m.map(z=>stapGetal(z));if(!v.every(isFinite))return null;
+      if(gelijkG(v[0],D.v[0])&&gelijkG(v[1],D.v[1]))return true;if(gelijkG(Math.abs(v[0]),Math.abs(D.v[0]))&&gelijkG(Math.abs(v[1]),Math.abs(D.v[1])))return 'min';return false}
+    const d=t.split('=').map(z=>z.trim());
+    if(d.length<2){/* alleen een getal getypt terwijl er 'x = …' hoort */const fl=FM.fn(D.L);if(fl&&fl.v.length===1&&/^[a-zA-Z]$/.test(D.L.trim())){const v=stapGetal(t),w=FM.fn(D.R);if(!isFinite(v)||!w||w.v.length)return null;const e=w.f({});return gelijkG(v,e)?true:gelijkG(v,-e)?'min':false}return null}
+    const L=d[0],Rr=d[d.length-1];if(!FM.fn(L)||!FM.fn(Rr))return null;
+    const g1=FM.gelijk(L,D.L),g2=FM.gelijk(Rr,D.R);if(g1&&g2)return true;
+    if(FM.gelijk(L,D.R)&&FM.gelijk(Rr,D.L))return true;
+    if(g1&&FM.gelijk(Rr,'-('+D.R+')'))return 'min';
+    /* verder gerekend dan deze stap (bijv. meteen x = 3/8): goed als het de vergelijking van de stap oplost */
+    const fl=FM.fn(L),fr=FM.fn(Rr),eL=FM.fn(D.L),eR=FM.fn(D.R);
+    if(fl&&fr&&eL&&eR&&fl.v.length===1&&/^[a-zA-Z]$/.test(L)&&!fr.v.length){const vs=[...new Set([...eL.v,...eR.v])];
+      if(vs.length===1&&vs[0]===L){const E={[L]:fr.f({})};const r=eL.f(E)-eR.f(E);if(isFinite(r)&&Math.abs(r)<1e-6)return true}}
+    return false}
+  function guideZelf(q,n){
+    const box=el.querySelector('#steps');
+    if(n>=q.st.length){const w=el.querySelector('#optwrap');w.hidden=false;el.querySelector('#kies').textContent=q.in?'Alle stappen gedaan. Typ nu het antwoord':'Alle stappen gedaan. Kies nu het goede antwoord';w.scrollIntoView({behavior:smooth,block:'nearest'});return}
+    const x=q.st[n],D=stapDoel(x),d=document.createElement('div');d.className='step';
+    const fout=(k,wat)=>{R.stepErr[q.id]=(R.stepErr[q.id]||0)+1;R.helped[q.id]=1;((R.stepF=R.stepF||{})[q.id]=R.stepF[q.id]||[]).push({n:n+1,k:String(wat).slice(0,80)});if(!ST.wrong.includes(q.id)){ST.wrong.push(q.id);save()}};
+    d.innerHTML=`<span class="tag">Stap ${n+1} van ${q.st.length}</span><div>${fmt(x.t)}</div>${x.v?`<b>${fmt(x.v)}</b>`:''}`+
+      (D?`<form class="stapf row" style="flex-wrap:wrap;gap:8px;align-items:center">${D.lab?`<span>${fmt(D.lab)}</span>`:''}<input class="cell" style="width:min(100%,260px);font-size:1.1rem;text-align:left" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="Jouw stap" placeholder="${D.soort==='vgl'?'… = …':D.soort==='punt'?'(x, y)':D.soort==='fm'?'a = … en b = …':'getal'}"><button class="btn">Controleer</button></form>
+        <span class="sub" style="font-size:.85rem">Schrijf de stap op papier en typ hem hier. Een breuk typ je als 3/4, een kommagetal met een komma.</span>
+        <div class="sw"></div><button class="btn ghost wn" type="button">Ik weet het niet</button>`
+        :`<p class="sub">Schrijf deze stap eerst op papier. Kijk dan hoe het moest.</p><button class="btn ghost sh">Ik heb hem opgeschreven, laat zien</button>`);
+    box.appendChild(d);
+    const finish=(uitleg)=>{d.querySelectorAll('.wn,.sh').forEach(b=>b.remove());
+      if(x.s){const r=document.createElement('div');r.className='res';r.innerHTML=(uitleg?'<div class="sub" style="font-size:.9rem">Zo moest het:</div>':'')+fmt(x.s);d.appendChild(r)}
+      snapKnop(q,n,d);
+      const nb=document.createElement('button');nb.className='btn';nb.textContent=n+1<q.st.length?'Volgende stap':'Naar het antwoord';
+      nb.onclick=()=>{nb.remove();d.className='done-step';guideZelf(q,n+1)};d.appendChild(nb);nb.focus()};
+    if(D){let pog=0;const f=d.querySelector('.stapf'),inp=f.querySelector('input'),sw=d.querySelector('.sw');
+      f.onsubmit=e=>{e.preventDefault();const t=inp.value,r=stapCheck(D,t);
+        if(r===null){sw.innerHTML='<div class="fb bad"><div class="head">Dat kan ik niet lezen.</div>Typ de hele regel zoals in je schrift, bijvoorbeeld <b>'+(D.soort==='vgl'?'5x = 12':D.soort==='punt'?'(3, -2)':'-5')+'</b>.</div>';return}
+        if(r===true){inp.readOnly=true;inp.classList.add('ok');f.querySelector('button').remove();sw.innerHTML='<div class="fb ok"><div class="head">Goed zo!</div></div>';finish(false);return}
+        pog++;fout(n,t);inp.classList.add('bad');
+        let why='';if(x.mc)for(const o of x.mc){if(o[1]===1||!o[1])continue;const Do=stapDoel({s:o[0]});if(Do&&stapCheck(Do,t)===true){why=o[1];break}}
+        if(!why&&r==='min')why='Bijna: kijk nog eens naar het minteken. Wat je links doet, doe je rechts ook, met het teken erbij.';
+        if(pog<2){sw.innerHTML=`<div class="fb bad"><div class="head">Nog niet.</div>${why?fmt(why)+' ':''}Lees de stap hierboven nog eens en probeer het opnieuw.</div>`;inp.classList.remove('bad');inp.select();return}
+        inp.readOnly=true;f.querySelector('button').remove();
+        sw.innerHTML=`<div class="fb bad"><div class="head">Niet goed.</div>${why?fmt(why):''}</div>`;finish(true)};
+      d.querySelector('.wn').onclick=()=>{fout(n,'(weet ik niet)');inp.readOnly=true;f.querySelector('button').remove();sw.innerHTML='<div class="fb bad"><div class="head">Kijk goed hoe het moet.</div>Deze som komt later nog een keer terug.</div>';finish(true)};
+      setTimeout(()=>inp.focus(),30)}
+    else d.querySelector('.sh').onclick=e=>{e.target.remove();const r=document.createElement('div');r.className='res';r.innerHTML=fmt(x.s||'');d.appendChild(r);
+      const k=document.createElement('div');k.className='row';k.style.gap='8px';k.innerHTML='<span>Had je dit ook?</span><button class="btn" data-j="1">Ja</button><button class="btn ghost" data-j="0">Nee, iets anders</button>';d.appendChild(k);
+      k.querySelectorAll('button').forEach(b=>b.onclick=()=>{k.remove();r.remove();if(b.dataset.j!=='1')fout(n,'(zelf: anders)');finish(false)})};
+    d.scrollIntoView({behavior:smooth,block:'nearest'});
+  }
   function guide(q,n){
+    if(stapZelf())return guideZelf(q,n);
     const box=el.querySelector('#steps');
     if(n>=q.st.length){const w=el.querySelector('#optwrap');w.hidden=false;el.querySelector('#kies').textContent=q.in?'Alle stappen gedaan. Typ nu het antwoord':'Alle stappen gedaan. Kies nu het goede antwoord';w.scrollIntoView({behavior:smooth,block:'nearest'});return}
     const x=q.st[n],d=document.createElement('div');d.className='step';
@@ -617,7 +695,8 @@ window.Oefen=(()=>{
      uitgerekend voor een paar waarden van de letters. Uitkomst: true (klopt), false (klopt niet), null (kan de app niet beoordelen,
      bijvoorbeeld een afgerond kommagetal of een schrijfwijze die de app niet kent: dan kijkt ze zelf na en ziet de ouder het antwoord). */
   const FM=(()=>{
-    const prep=t=>String(t??'').replace(/\$/g,'').replace(/<[^>]+>/g,'').replace(/[−–‐]/g,'-').replace(/[·×]/g,'*').replace(/:/g,'/')
+    const UB={'½':'1/2','¼':'1/4','¾':'3/4','⅓':'1/3','⅔':'2/3','⅛':'1/8'};
+    const prep=t=>String(t??'').replace(/(\d)([½¼¾⅓⅔⅛])/g,(_,d,u)=>'('+d+'+'+UB[u]+')').replace(/[½¼¾⅓⅔⅛]/g,u=>'('+UB[u]+')').replace(/&nbsp;/g,' ').replace(/\$/g,'').replace(/<[^>]+>/g,'').replace(/[−–‐]/g,'-').replace(/[·×]/g,'*').replace(/:/g,'/')
       .replace(/(\d+)\[\[([^|\]]+)\|([^\]]+)\]\]/g,'($1+($2)/($3))').replace(/\[\[([^|\]]+)\|([^\]]+)\]\]/g,'(($1)/($2))')
       .replace(/(\d)\s+(?=\d{3}(?!\d))/g,'$1').replace(/(\d+)\s+(\d+)\s*\/\s*(\d+)/g,'($1+$2/$3)').replace(/(\d),(\d)/g,'$1.$2')
       .replace(/²/g,'^2').replace(/³/g,'^3').trim();
@@ -650,7 +729,7 @@ window.Oefen=(()=>{
           if(!x){r=false;break}const g=gelijk(d[1],x[1]);if(g===false){r=false;break}if(g===null)r=r&&null}
         if(r===true)return true;if(r===null)best=null}
       return best}
-    return {kan,check}})();
+    return {kan,check,fn,gelijk}})();
   /* Antwoord dat een tabel is (tbl() in wi.js): in de toetsvorm vult ze de y-rij in vakjes in (afspraak 16 nov: een tabel typen in een tekstvak kan niet). */
   function tabelUit(a){const S=String(a??'');if(!/<table class="tb">/.test(S))return null;
     const rows=S.match(/<tr>[\s\S]*?<\/tr>/g);if(!rows||rows.length!==2)return null;
