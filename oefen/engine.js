@@ -301,7 +301,12 @@ window.Oefen=(()=>{
   function ptoets(p){if(ttNodig(p))return ttoets(p);vers();const pick=[];V.SECS.filter(s=>s.par===p&&inT(s)).forEach(s=>{const l=shuf(V.Q.filter(q=>q.o===s.id));if(l.length)pick.push(l[0].id)});
     const rest=shuf(parIds(p).filter(id=>!pick.includes(id)&&inT(QM[id])));let no=0;
     const ids=[...pick,...rest].filter(id=>{if(QM[id].t!=='open')return true;return ++no<=3});
-    start('ptoets',shuf(ids.slice(0,10)),'Paragraaftoets '+(V.PN[p]||p),null,p)}
+    /* 1 dec 2026: V.ptOpenMin = minstens zoveel uitlegvragen (open vraag of open versie) per paragraaftoets. Geschiedenis §2.1 had
+       op 22 nov een 8,2 met alleen feitvragen; op de echte toets tellen juist de 'leg uit'-vragen. */
+    const sel=ids.slice(0,10),isOpen=id=>QM[id].t==='open'||!!QM[id].open,omin=(VF||V).ptOpenMin||0;
+    if(omin){const extra=shuf(parIds(p).filter(id=>!sel.includes(id)&&isOpen(id)&&inT(QM[id])));
+      for(let i=sel.length-1;i>=0&&sel.filter(isOpen).length<omin&&extra.length;i--)if(!isOpen(sel[i])&&!pick.includes(sel[i]))sel[i]=extra.shift()}
+    start('ptoets',shuf(sel),'Paragraaftoets '+(V.PN[p]||p),null,p)}
   const rulesHtml=s=>s.rules.map(r=>`<div class="rule"><b>${fmt(r[0])}</b>${r[1]?`<div class="res">${fmt(r[1])}</div>`:''}${r[2]?`<div class="why">${fmt(r[2])}</div>`:''}</div>`).join('');
 
   function section(id){
