@@ -105,14 +105,14 @@ window.Oefen=(()=>{
      (vraag krijgt nu:'YYYY-MM-DD' in het vakbestand), dan krijgt ze de verbeterde stap te zien en maakt ze de som opnieuw.
      Daarna krijgt de melding ok = datum. Zet nu op de dag dat je de stap verbetert; alleen meldingen van die dag of eerder tellen. ---------- */
   function nuOpen(vd){const v=vw(vd);if(!v||!v.Q)return [];const st=Oefen.ctx.state(vd),QX=Object.fromEntries(v.Q.map(q=>[q.id,q])),G={};
-    (st.snapNiet||[]).forEach(m=>{const q=QX[m.q];if(!m.ok&&q&&q.nu&&q.nu>=m.d)(G[m.q]=G[m.q]||{q,ms:[]}).ms.push(m)});return Object.values(G)}
+    (st.snapNiet||[]).forEach(m=>{const q=QX[m.q];if(!m.ok&&(!m.s||m.s==='niet'||m.s==='aanpak')&&q&&q.nu&&q.nu>=m.d)(G[m.q]=G[m.q]||{q,ms:[]}).ms.push(m)});return Object.values(G)}
   const dagNl=d=>{const x=new Date(d+'T12:00');return ['zondag','maandag','dinsdag','woensdag','donderdag','vrijdag','zaterdag'][x.getDay()]+' '+x.getDate()+'-'+(x.getMonth()+1)};
   function nuKaart(){const L=nuOpen(vid);if(!L.length)return '';
     return `<div class="card stack plan nu-k"><span class="tag">Nieuwe uitleg voor jou</span>
-      ${L.map(({q,ms})=>{const ns=[...new Set(ms.map(m=>m.n))].sort((a,b)=>a-b),w=ms.filter(m=>m.w).map(m=>m.w);
-        return `<div class="stack"><p style="margin:0">Op ${dagNl(ms[0].d)} snapte je stap ${ns.join(' en ')} niet bij <b>${esc(nrTag(q))}</b>.${w.length?` Je schreef: “${esc(w[w.length-1])}”`:''}</p>
+      ${L.map(({q,ms})=>{const ns=[...new Set(ms.map(m=>m.n))].filter(n=>n>0).sort((a,b)=>a-b),w=ms.filter(m=>m.w).map(m=>m.w);
+        return `<div class="stack"><p style="margin:0">Op ${dagNl(ms[0].d)} ${ns.length?`snapte je stap ${ns.join(' en ')} niet`:ms.some(m=>m.s==='aanpak')?'wist je niet hoe je deze vraag moest aanpakken':'snapte je deze vraag niet'} bij <b>${esc(nrTag(q))}</b>.${w.length?` Je schreef: “${esc(w[w.length-1])}”`:''}</p>
         <p style="margin:0">Je vraag is gezien en de uitleg is aangepast. Lees de stappen rustig door. De uitkomsten zitten achter een klik: bedenk ze eerst zelf.</p>
-        ${(q.st||[]).map((x,i)=>`<div class="step${ns.includes(i+1)?' nu-hier':''}"><span class="tag">Stap ${i+1}${ns.includes(i+1)?' · hier liep je vast':''}</span><div>${fmt(x.t)}</div>${x.s?`<details><summary class="sub">Laat de uitkomst van deze stap zien</summary><div class="res">${fmt(x.s)}</div></details>`:''}</div>`).join('')}
+        ${(q.st||[]).length?'':`<div class="step"><div>${fmt(q.u||q.denk||'')}</div></div>`}${(q.st||[]).map((x,i)=>`<div class="step${ns.includes(i+1)?' nu-hier':''}"><span class="tag">Stap ${i+1}${ns.includes(i+1)?' · hier liep je vast':''}</span><div>${fmt(x.t)}</div>${x.s?`<details><summary class="sub">Laat de uitkomst van deze stap zien</summary><div class="res">${fmt(x.s)}</div></details>`:''}</div>`).join('')}
         <button class="btn" data-nu="${q.id}">Maak de som nu nog een keer</button></div>`}).join('<hr>')}
       <p class="sub" style="font-size:.85rem;margin:0">Snap je het nog steeds niet? Druk dan gewoon weer op 'Deze stap snap ik niet' en schrijf erbij wat je nu niet snapt.</p></div>`}
   /* ---------- startscherm van een vak ---------- */
@@ -430,12 +430,13 @@ window.Oefen=(()=>{
     const naam=x=>x[0].toUpperCase()+x.slice(1),plek=x=>!V.bronBoek?'':/ W\d/.test(x)?' (werkboek)':/\d\.\d/.test(x)?' (Basisboek)':' (leerboek)';
     const lijst=nm.map((x,i)=>(i?x:naam(x))+plek(x)).join(', ').replace(/, ([^,]*)$/,' en $1');
     return `<div class="bron-tip">📖 <b>${lijst}</b> ${nm.length>1?'staan':'staat'} niet in de app. ${V.bronTip||'Pak je boek erbij en kijk goed naar de bron voordat je antwoordt.'}</div>`}
-  function kop(it,q,s,guided){
+  function kop(it,q,s,guided){R.curQ=q;
     return `<div class="top"><button class="link" id="stop">← Stoppen</button><span class="tag">${R.cleared.size} / ${R.total} klaar</span></div>
     <div class="bar"><i style="width:${Math.round(R.cleared.size/R.total*100)}%"></i></div>
     ${it.retry?`<div class="again">${q.gen?'Deze had je net fout. Nu dezelfde soort som met andere getallen: reken hem zelf uit.':it.alt?'Deze had je net fout. Nog een keer, nu anders gevraagd!':'Deze had je net fout. Nog een keer!'}</div>`:it.old?`<div class="again">${q.gen?'Deze soort som had je eerder fout. Nu met andere getallen: reken hem zelf uit.':it.alt?'Deze vraag had je eerder fout. Hij is nu anders gevraagd.':'Deze vraag had je eerder fout. Nog een keer!'}</div>`:''}
     <div class="row">${chip(s)}<span class="tag">${q.gen&&/^\d/.test(q.nr)?'Zoals opgave '+q.nr:nrTag(q)}</span></div>
     <div class="card q">${fmt(q.q)}</div>${bronTip(q)}
+    ${!R.exam?'<div class="vast-w"><button class="link vast-k" type="button">Ik loop vast</button></div>':''}
     ${!R.exam?`${q.denk?`<details class="denk"${guided?' open':''}><summary>Hoe pak ik dit aan?</summary>${fmt(q.denk)}</details>`:''}
     ${V.SNAP[q.o]&&V.snapInVraag!==false?`<details class="denk"><summary>Snap het: waarom werkt dit?</summary>${V.snapHtml(q.o)}</details>`:''}`:''}`}
   function stopRonde(){if(R&&R.van){done();return Oefen.ctx.home()}if(R&&R.hw&&Oefen._hw)return hwHome(Oefen._hw);R&&R.sec?section(R.sec):home()}
@@ -510,6 +511,26 @@ window.Oefen=(()=>{
   }
   /* 30 nov 2026: ze klikte door stappen die ze niet snapte ('van 5000 opeens naar 3'). Melden wat onduidelijk is;
      Claude leest ST.snapNiet in Supabase en verbetert die stappen (of de bijlesdocent neemt ze door). */
+  /* ---------- 'Ik loop vast' (afspraak 1 dec 2026): bij elke vraag in elk vak (niet in toetsen) kan ze eerlijk aangeven wat er is.
+     Niet snappen = de uitleg moet beter (taak van de app en de ouder). Moeilijk vinden = hoort bij leren. Geen zin mag ze zeggen,
+     maar geeft geen kortere weg. Opslag in ST.snapNiet met s = soort en n = 0 (hele vraag); de ouder ziet het bij Inzet. ---------- */
+  const VAST={niet:'Ik snap het niet',aanpak:'Ik weet niet hoe ik deze vraag moet aanpakken',moeilijk:'Ik vind het moeilijk',zin:'Ik heb even geen zin'};
+  function vastAanpak(q){const ko=V.KO&&V.KO[q.id];
+    if(q.t==='open'||ko){const vs=vraagSoort(q);return `<p style="margin:0"><b>Wat voor vraag is het?</b> ${VS_NAAM[vs]}.</p><p style="margin:0"><b>Zo ziet je antwoord eruit:</b> ${VORM[vs]}</p><details><summary class="sub">De 4 vragen van het recept</summary>${RECEPT}</details>`}
+    return `${q.denk?`<p style="margin:0"><b>Zo begin je:</b> ${fmt(q.denk)}</p>`:'<p style="margin:0">Lees de vraag nog een keer: wat wordt er precies gevraagd? Zoek het onderwerp op in je boek of bij de begrippen.</p>'}${hasSt(q)?'<p style="margin:0">Kom je er dan nog niet uit? Gebruik <b>Help mij stap voor stap</b>.</p>':''}`}
+  function vastPaneel(w,q){
+    w.innerHTML=`<div class="card stack vast-p"><b>Wat is er?</b><div class="stack">${Object.entries(VAST).map(([k,t])=>`<button class="btn ghost sm" data-vast="${k}">${t}</button>`).join('')}</div></div>`;
+    w.querySelectorAll('[data-vast]').forEach(b=>b.onclick=()=>{const k=b.dataset.vast,L=ST.snapNiet=ST.snapNiet||[],e={d:dagStr(new Date()),q:q.id,n:0,s:k,t:schoon(q.tv||q.q).slice(0,160)};L.push(e);ST.snapNiet=L.slice(-60);save();
+      const txt={niet:'<p style="margin:0">Genoteerd. Je krijgt niet meteen antwoord: je ouder ziet je vraag vandaag, en de uitleg in de app wordt verbeterd. Daarna krijg je hem nog een keer, met de nieuwe uitleg.</p>',
+        aanpak:vastAanpak(q)+'<p class="sub" style="margin:0">Je ouder ziet dat je hier vastliep. Als dit niet helpt, wordt de uitleg verbeterd.</p>',
+        moeilijk:'<p style="margin:0"><b>Dat mag.</b> Moeite doen is precies hoe je leert: wat je zelf moet ophalen, onthoud je. Als het makkelijk voelt, leer je minder.</p><p style="margin:0">Probeer het eerst zelf. Kort en met een fout is goed: daarna zie je hoe het moet.</p>',
+        zin:'<p style="margin:0"><b>Eerlijk dat je dat zegt.</b> Dat mag. Je ouder ziet het, dan kunnen jullie het er samen over hebben.</p><p style="margin:0">Probeer nog even door te gaan, ook als het niet perfect is.</p>'}[k];
+      w.innerHTML=`<div class="card stack vast-p"><span class="tag">${VAST[k]}</span>${txt}
+        <label class="sub" for="vastw">Wil je er iets bij schrijven? (mag ook leeg)</label><textarea id="vastw" class="snap-w" rows="2" maxlength="300" placeholder="${k==='niet'?'Bijv. wat betekent dit woord, of waarom gebeurt dit?':k==='aanpak'?'Bijv. ik weet niet wat ze willen weten':'In je eigen woorden'}"></textarea>
+        <button class="btn sm vast-st" type="button">Klaar, verder met de vraag</button></div>`;
+      w.querySelector('.vast-st').onclick=()=>{const v=w.querySelector('textarea').value.trim();if(v){e.w=v.slice(0,300);save()}
+        w.innerHTML=`<p class="sub vast-ok">${v?'Bewaard. ':''}${k==='niet'?'Je ouder ziet je vraag vandaag.':'Ga nu verder met de vraag.'}</p>`}})}
+  if(document.addEventListener)document.addEventListener('click',e=>{const b=e.target&&e.target.closest&&e.target.closest('.vast-k');if(!b||!R||!R.curQ||R.exam)return;vastPaneel(b.parentNode,R.curQ)});
   function snapKnop(q,n,d){const b=document.createElement('button');b.className='snap-niet';b.textContent='Deze stap snap ik niet';
     /* 1 dec 2026: na de klik een invulveld (mag leeg blijven): wat snap je niet? Komt als w bij de melding. */
     b.onclick=()=>{const L=ST.snapNiet=ST.snapNiet||[],e={d:dagStr(new Date()),q:q.id,n:n+1,t:schoon((q.st[n]||{}).t||'').slice(0,200)};L.push(e);ST.snapNiet=L.slice(-60);save();
@@ -1015,7 +1036,7 @@ window.Oefen=(()=>{
      Niet als een ouder in de app kijkt. ---------- */
   const dagStr=n=>`${n.getFullYear()}-${String(n.getMonth()+1).padStart(2,'0')}-${String(n.getDate()).padStart(2,'0')}`;
   function inzetRec(q,it,ok,jij){if(!R||(Oefen.ctx.ouder&&Oefen.ctx.ouder()))return;
-    if(R.nu)(ST.snapNiet||[]).forEach(m=>{if(m.q===q.id&&!m.ok&&q.nu&&q.nu>=m.d){m.ok=vandaag();m.okG=ok?1:0}});
+    if(R.nu)(ST.snapNiet||[]).forEach(m=>{if(m.q===q.id&&!m.ok&&(!m.s||m.s==='niet'||m.s==='aanpak')&&q.nu&&q.nu>=m.d){m.ok=vandaag();m.okG=ok?1:0}});
     const I=ST.inzet=ST.inzet||[],nu=Date.now(),sec=t=>Math.round(Math.max(0,Math.min(t,3600000))/1000);
     if(!(q.id in R.first))srRec(q.id,ok&&!R.helped[q.id]&&!R.stepErr[q.id]);
     R.ik=R.ik||nu.toString(36);let r=I.find(x=>x.k===R.ik);
@@ -1163,11 +1184,17 @@ window.Oefen=(()=>{
       :R.mode==='ptoets'?(c>=7?'Paragraaf gehaald! Op naar de volgende.':'Nog geen 7. Oefen je fouten en doe de paragraaftoets nog een keer.')
       :pct===100?'Alles in één keer goed!':pct>=80?'Heel goed gedaan!':pct>=55?'Goed bezig. Oefen je fouten nog even.':'Niet erg, zo leer je het. Oefen je fouten nog een keer.';
     el.innerHTML=`<span class="tag">${R.title}</span>
-    <div class="card stack"><div class="score">${good} / ${tot}</div><p>in één keer goed. ${msg}</p>${aanmoedig(good,tot,c)}${R.nk?`<p class="sub">${R.nk===1?'Eén antwoord heb':R.nk+' antwoorden heb'} je zelf goed gerekend. Je ouder kijkt ${R.nk===1?'het':'ze'} nog na, dus je cijfer kan nog veranderen.</p>`:''}${R.exam?`<p>Cijfer: <b class="count">${f1(c)}</b></p>`:''}${R.mode==='fout'?`<p class="sub">${rest?`Er staan nog ${rest} foute vragen op je stapel. Die komen een volgende keer; je hoeft ze niet allemaal vandaag te doen.`:'Je stapel foute vragen is leeg!'}</p>`:''}</div>
+    <div class="card stack"><div class="score">${good} / ${tot}</div><p>in één keer goed. ${msg}</p>${aanmoedig(good,tot,c)}${R.mode==='ptoets'&&c<7&&((ST.ttoets||{})[R.par]||0)>=7?'<p><b>Je tussentoets ging wél goed.</b> Dat betekent: je herkent de stof als je de antwoorden ziet. In de paragraaftoets moet je het zelf opschrijven, zonder keuzes. Dat is moeilijker, en precies de volgende stap. Oefen je foute vragen: daar oefen je dat zelf opschrijven.</p>':''}${R.nk?`<p class="sub">${R.nk===1?'Eén antwoord heb':R.nk+' antwoorden heb'} je zelf goed gerekend. Je ouder kijkt ${R.nk===1?'het':'ze'} nog na, dus je cijfer kan nog veranderen.</p>`:''}${R.exam?`<p>Cijfer: <b class="count">${f1(c)}</b></p>`:''}${R.mode==='fout'?`<p class="sub">${rest?`Er staan nog ${rest} foute vragen op je stapel. Die komen een volgende keer; je hoeft ze niet allemaal vandaag te doen.`:'Je stapel foute vragen is leeg!'}</p>`:''}</div>
+    ${R.exam&&R.mode!=='ttoets'?`<div class="card stack" id="tlast"><b>Hoe ging het? Wat vond je lastig?</b><span class="sub">Je ouder ziet je antwoord. Zo kan de app beter aansluiten bij wat jij nodig hebt.</span>
+      <div class="stack">${[['niet','Ik snapte sommige vragen niet'],['aanpak','Ik wist niet hoe ik moest antwoorden'],['moeilijk','Ik vond het moeilijk'],['zin','Ik had geen zin'],['goed','Het ging goed']].map(([k,t])=>`<button class="btn ghost sm" data-tl="${k}">${t}</button>`).join('')}</div></div>`:''}
     ${wrong.length?`<h2>Deze had je fout</h2><div class="wl">${wrong.map(id=>{const q=QM[id];return `<div class="card"><span class="tag">${nrTag(q)}</span><div>${fmt(q.q)}</div><div class="res">→ ${fmt(q.a??(q.k||[]).join(' '))}</div></div>`}).join('')}</div>`:''}
     <div class="stack">${wrong.length&&!R.tb?'<button class="btn" id="fo">Oefen alleen je fouten</button>':''}
       ${R.mode==='fout'&&!rest?'':`<button class="btn ${wrong.length?'ghost':''}" id="nw">${R.tb?'Door naar de herhaalronde':R.mode==='ttoets'?(c>=7?'Door naar de paragraaftoets':'Tussentoets opnieuw'):R.mode==='ptoets'?'Paragraaftoets opnieuw':R.mode==='fout'?'Nog '+Math.min(FOUT_MAX,rest)+' foute vragen':'Nieuwe ronde'}</button>`}
       <button class="btn ghost" id="hm">${R.hw?'Terug naar je huiswerk':'Terug naar '+V.naam}</button></div>`;
+    const tl=el.querySelector('#tlast');if(tl){const RR=R;tl.querySelectorAll('[data-tl]').forEach(b=>b.onclick=()=>{const k=b.dataset.tl,L=ST.snapNiet=ST.snapNiet||[],e={d:dagStr(new Date()),q:'toets:'+(RR.par||'proef'),n:0,s:k,ti:schoon(RR.title||'').slice(0,80),c};L.push(e);ST.snapNiet=L.slice(-60);save();
+      tl.innerHTML=`<b>${b.textContent}</b><label class="sub" for="tlw">${k==='goed'?'Wat hielp je?':'Wat precies? Schrijf het in je eigen woorden'} (mag ook leeg)</label><textarea id="tlw" class="snap-w" rows="3" maxlength="400"></textarea><button class="btn sm" id="tlok" type="button">Bewaar</button>`;
+      tl.querySelector('#tlok').onclick=()=>{const v=tl.querySelector('textarea').value.trim();if(v){e.w=v.slice(0,400);save()}
+        tl.innerHTML=`<p class="sub" style="margin:0">${v?'Bewaard. ':''}${k==='moeilijk'?'Moeilijk is niet erg: daar leer je van.':k==='goed'?'Fijn!':'Je ouder ziet het vandaag.'}</p>`}})}
     const fo=el.querySelector('#fo');if(fo)fo.onclick=()=>start('fout',shuf(wrong),R.title+' · fouten',R.sec);
     const nwb=el.querySelector('#nw');if(nwb)nwb.onclick=()=>R.tb?start('oefen',herhaalIds(R.par),'Herhaalronde · '+(V.PN[R.par]||R.par)):R.mode==='fout'?start('fout',foutIds(R.sec),R.title,R.sec):R.mode==='ptoets'||R.mode==='ttoets'?ptoets(R.par):R.mode==='toets'?start('toets',toetsIds(),'Proeftoets'):R.title==='Korte ronde'?start('oefen',kortIds(),'Korte ronde'):R.title==='Rekenregels van vandaag'?start('oefen',dagIds(R.par),R.title,null,R.par):R.mode==='tvorm'&&R.par?start('tvorm',tvParIds(R.par),R.title,null,R.par):start(R.mode,R.hw?R.ids:shuf(R.ids),R.title,R.sec,null,R.hw);
     el.querySelector('#hm').onclick=R.van?()=>{done();Oefen.ctx.home()}:R.hw&&Oefen._hw?()=>hwHome(Oefen._hw):home;if(R.van)el.querySelector('#hm').textContent='Naar vandaag';scrollTo(0,0);
@@ -1283,7 +1310,7 @@ window.Oefen=(()=>{
     const rs=(st.inzet||[]).filter(r=>r.d===dag).sort((a,b)=>a.t0-b.t0);
     const xs=rs.flatMap(r=>r.q.map(x=>({x,Q:QX[x.i]}))).filter(o=>o.Q),eerst=xs.filter(o=>!(o.x.f||'').includes('r'));
     return {id,D,st,QX,rs,n:eerst.length,goed:eerst.filter(o=>o.x.ok).length,snel:xs.filter(o=>snelX(D,o.Q,o.x)).length,
-      zelf:xs.filter(o=>nietTeZien(o.x)).length,kaart:rs.filter(r=>r.m==='kaart').reduce((a,r)=>a+r.q.filter(x=>!(x.f||'').includes('r')).length,0),ga:xs.filter(o=>geenAntw(o.Q,o.x)).length,goed:eerst.filter(o=>o.x.ok&&!geenAntw(o.Q,o.x)).length,sec:xs.reduce((a,o)=>a+o.x.s,0)}}).filter(v=>v.rs.length)}
+      zelf:xs.filter(o=>nietTeZien(o.x)).length,kaart:rs.filter(r=>r.m==='kaart').reduce((a,r)=>a+r.q.filter(x=>!(x.f||'').includes('r')).length,0),ga:xs.filter(o=>geenAntw(o.Q,o.x)).length,goed:eerst.filter(o=>o.x.ok&&!geenAntw(o.Q,o.x)).length,sec:xs.reduce((a,o)=>a+o.x.s,0)}}).filter(v=>v.rs.length||(v.st.snapNiet||[]).some(m=>m.d===dag))}
   const tijd=t=>{const d=new Date(t);return d.getHours()+':'+String(d.getMinutes()).padStart(2,'0')};
   const secTxt=s=>s<60?s+' s':s<3600?Math.floor(s/60)+' min'+(s%60?' '+s%60+' s':''):'meer dan een uur';
   const MODEN={stap:'Huiswerk',tvorm:'Huiswerk, zelf op papier',oefen:'Oefenen',ptoets:'Paragraaftoets',ttoets:'Tussentoets',toets:'Proeftoets',fout:'Foute vragen',opwarm:'Opwarmen',diag:'Instaptoets'};
@@ -1292,7 +1319,8 @@ window.Oefen=(()=>{
       if(!A||!Object.keys(A).length||(st.inzet||[]).some(r=>r.hw===h.id&&r.d===dag))return null;return {h,D,A,QX:Object.fromEntries(D.Q.map(q=>[q.id,q]))}}).filter(Boolean);
     const vraagTxt=(Q,x)=>x.q?esc(x.q):fmt(String(Q.tv||Q.q).replace(/<button[\s\S]*?<\/button>/g,''));
     const snapVan=(D,id)=>(Oefen.ctx.state(D.id).snapNiet||[]).filter(m=>m.d===dag&&(!id||m.q===id));
-    const snapHtml=l=>l.map(m=>`<div class="iz-snap"><b>Snapte stap ${m.n} niet</b>${m.t?`: <span class="sub">${fmt(esc(m.t))}</span>`:''}${m.w?`<div>Zij schreef: “${esc(m.w)}”</div>`:''}${m.ok?`<div class="sub">Nieuwe uitleg gezien en opnieuw gemaakt op ${esc(m.ok)}: ${m.okG?'goed':'nog fout'}.</div>`:''}</div>`).join('');
+    const VLAB={niet:'Snapte het niet',aanpak:'Wist niet hoe ze het moest aanpakken',moeilijk:'Vond het moeilijk',zin:'Had even geen zin',goed:'Vond dat het goed ging'};
+    const snapHtml=l=>l.map(m=>`<div class="iz-snap"><b>${m.s?VLAB[m.s]||m.s:'Snapte stap '+m.n+' niet'}</b>${m.ti?` · ${esc(m.ti)}${m.c!=null?' (cijfer '+f1(m.c)+')':''}`:''}${m.t&&!m.s?`: <span class="sub">${fmt(esc(m.t))}</span>`:''}${m.w?`<div>Zij schreef: “${esc(m.w)}”</div>`:''}${m.ok?`<div class="sub">Nieuwe uitleg gezien en opnieuw gemaakt op ${esc(m.ok)}: ${m.okG?'goed':'nog fout'}.</div>`:''}</div>`).join('');
     const kaart=(D,Q,x)=>{const sn=snelX(D,Q,x),f=x.f||'',nz=nietTeZien(x),ga=geenAntw(Q,x),goed=goedVol(Q,x),sp=snapVan(D,x.i);
       const extra=[f.includes('r')?'herkansing':'',f.includes('v')?'in andere woorden of met andere getallen':'',f.includes('h')?'met stap-voor-stap-hulp':'',
         x.e?x.e+(x.e===1?' stap':' stappen')+' eerst fout':'',f.includes('z')?'zelf nagekeken':''].filter(Boolean);
@@ -1326,7 +1354,7 @@ window.Oefen=(()=>{
     ${V2.length?`<div class="card stack"><span class="tag">Samen</span><p style="margin:0">${tot} ${tot===1?'vraag':'vragen'} beantwoord, ${V2.reduce((a,v)=>a+v.goed,0)} in één keer goed.${totS?` <span class="iz-snel">${totS} snel beantwoord.</span>`:' Niets opvallend snel.'}${totZ?` ${totZ} zelf goed gerekend zonder iets in te typen.`:''}${(t=>t?` <span class="iz-snel">${t} zelf goed gerekend zonder volledig antwoord; die tellen hier niet als goed.</span>`:'')(V2.reduce((a,v)=>a+v.ga,0))}</p></div>`:''}
     ${V2.map(v=>`<h3 style="margin:16px 0 6px">${esc(v.D.naam)}</h3>
       <p class="sub" style="margin:0 0 8px;font-size:.9rem">${o.min&&o.min[v.id]?`${Math.round(o.min[v.id])} min actief in de app · `:''}${v.n} ${v.n===1?'vraag':'vragen'}, ${v.goed} in één keer goed${v.kaart?` · ${v.kaart} begrippen-kaartjes`:''}${v.snel?` · <span class="iz-snel">${v.snel} snel</span>`:''}</p>
-      ${(l=>l.length?`<div class="card stack iz-snapk"><b>Deze stappen snapte ze niet (${l.length})</b>${l.map(m=>{const Q=v.QX[m.q];return `<div><span class="sub">${Q?esc(nrTag(Q))+' · ':''}${Q?fmt(esc(schoon(Q.tv||Q.q).slice(0,200))):''}</span>${snapHtml([m])}</div>`}).join('')}<p class="sub" style="margin:0;font-size:.85rem">Bespreek ze met haar, of geef ze door aan Claude: dan wordt die stap duidelijker gemaakt.</p></div>`:'')(snapVan(v.D))}
+      ${(l=>l.length?`<div class="card stack iz-snapk"><b>Hier liep ze vast (${l.length})</b>${l.map(m=>{const Q=v.QX[m.q];return `<div><span class="sub">${Q?esc(nrTag(Q))+' · ':''}${Q?fmt(esc(schoon(Q.tv||Q.q).slice(0,200))):''}</span>${snapHtml([m])}</div>`}).join('')}<p class="sub" style="margin:0;font-size:.85rem">Bespreek ze met haar, of geef ze door aan Claude: dan wordt die stap duidelijker gemaakt.</p></div>`:'')(snapVan(v.D))}
       <div class="stack">${v.rs.map(r=>ronde(v,r)).join('')}</div>`).join('')}
     ${hwOud.length?`<h3 style="margin:16px 0 6px">Huiswerk, nog zonder tijden</h3><p class="sub" style="font-size:.9rem;margin:0 0 8px">Tijden bewaart de app pas sinds 12 november. Hier zie je wel haar eerste antwoord op elke vraag.</p>
       ${hwOud.map(({h,D,A,QX})=>{const ids=Object.keys(A).filter(i=>QX[i]),g=ids.filter(i=>A[i].ok).length;
@@ -1341,7 +1369,7 @@ window.Oefen=(()=>{
   return {ctx:null,cur:null,
     /* inzet voor de ouder: samenvatting van een dag, en de hele pagina */
     nieuweUitleg(vd){return nuOpen(vd).length},
-    inzetSamen(dag){const V2=inzetDag(dag);return {vakken:V2.map(v=>({id:v.id,naam:v.D.naam,n:v.n,goed:v.goed,snel:v.snel,zelf:v.zelf,ga:v.ga})),ga:V2.reduce((a,v)=>a+v.ga,0),n:V2.reduce((a,v)=>a+v.n,0),goed:V2.reduce((a,v)=>a+v.goed,0),snel:V2.reduce((a,v)=>a+v.snel,0),zelf:V2.reduce((a,v)=>a+v.zelf,0),snap:V2.reduce((a,v)=>a+(v.st.snapNiet||[]).filter(m=>m.d===dag).length,0)}},
+    inzetSamen(dag){const V2=inzetDag(dag);return {vakken:V2.map(v=>({id:v.id,naam:v.D.naam,n:v.n,goed:v.goed,snel:v.snel,zelf:v.zelf,ga:v.ga})),ga:V2.reduce((a,v)=>a+v.ga,0),n:V2.reduce((a,v)=>a+v.n,0),goed:V2.reduce((a,v)=>a+v.goed,0),snel:V2.reduce((a,v)=>a+v.snel,0),zelf:V2.reduce((a,v)=>a+v.zelf,0),snap:V2.reduce((a,v)=>a+(v.st.snapNiet||[]).filter(m=>m.d===dag&&m.s!=='goed').length,0)}},
     inzet:inzetView,
     /* t = de toets waarvoor ze oefent (alleen bij mode 'toets'): {naam, stof:[par], norm:75} */
     vakHome(target,id,par,mode,t){el=target;load(id);focusPar=par||null;focusMode=mode||null;
