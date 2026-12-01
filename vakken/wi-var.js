@@ -31,6 +31,25 @@ G.vgl=()=>{const a=pick([2,3,4,5,-2,-3,-4,0.5,-0.5]),x=a===0.5||a===-0.5?2*R(-8,
   return {q:`Los op: $${co(a,'x')}${pl(b)} = ${num(c)}$.`,a:`$x = ${num(x)}$`,in:[{lab:'x',v:x}],
     st:[S(`${b>0?'Haal':'Tel'} aan beide kanten ${num(Math.abs(b))} ${b>0?'eraf':'erbij'}.`,`$${co(a,'x')} = ${num(c)}${pl(-b)} = ${num(c-b)}$`),
         S(`Deel door ${num(a)}.`,`$x = ${num(c-b)} : ${par(a)} = ${num(x)}$`)]}};
+/* balansmethode met breuken en mintekens (1 dec 2026): zoals bij de VA (noemer = 0) en het randpunt (onder de wortel = 0)
+   op de oefentoets. Achter elke regel staat wat ze aan beide kanten doet, zoals de docent het noteert. */
+const fq=x=>{if(isInt(x))return num(Math.round(x));for(const d of [2,3,4,6,8,9,12,16])if(isInt(x*d))return br(Math.round(x*d),d);return num(x)};
+const fqP=x=>x<0?`(${fq(x)})`:fq(x);
+const coq=(a,v)=>a===1?v:a===-1?'-'+v:fq(a)+v;
+const plq=b=>b===0?'':b<0?' - '+fq(-b):' + '+fq(b);
+const bk=v=>` &nbsp;|$${v}$|<br>`;
+G.vglbr=()=>{const soort=pick(['va','va','rand','rand','d']);let m,n,d=0,x,lhs;
+  if(soort==='va'){m=pick([-2,-3,-4,2,3,4,-1,-5]);n=pick([1,-1])*pick([1/4,1/2,3/4,1/3,2/3]);x=-n/m;lhs=`${coq(m,'x')}${plq(n)}`}
+  else{m=pick([-1/3,-1/2,-1/4,1/3,1/2,-2/3,2/3,-3/4]);x=nz(-6,6);if(Math.abs(m)===2/3||m===-3/4)x=(m===-3/4?4:3)*nz(-2,2);
+    if(soort==='d'){d=nz(-6,6);n=d-m*x;lhs=`${fq(n)}${m<0?' - ':' + '}${coq(Math.abs(m),'x')}`}
+    else{n=-m*x;if(n===0)n=0;lhs=n===0?coq(m,'x'):`${fq(n)}${m<0?' - ':' + '}${coq(Math.abs(m),'x')}`}}
+  const r=d-n,st=[];
+  if(n!==0)st.push(S(`Beide kanten $${n>0?'-':'+'} ${fq(Math.abs(n))}$.`,`$${lhs} = ${fq(d)}$`+bk((n>0?'-':'+')+fq(Math.abs(n)))+`$${coq(m,'x')} = ${fq(r)}$`));
+  const keer=!isInt(m)?` Delen door een breuk is keer het omgekeerde: keer $${fq(1/m)}$.`:m===-1?' $-x$ is $-1 · x$. Min gedeeld door min is plus.':!isInt(r)?` Een breuk delen door ${num(Math.abs(m))}: de noemer keer ${num(Math.abs(m))}.`:'';
+  st.push(S(`Beide kanten delen door $${fq(m)}$.${keer}`,`$${coq(m,'x')} = ${fq(r)}$`+bk(': '+fqP(m))+`$x = ${fq(x)}$`));
+  const fx=[[-x,'Let op het minteken.'],[r,`Je vergat nog te delen door $${fq(m)}$.`],[r*m,`Delen door $${fq(m)}$ is niet hetzelfde als keer $${fq(m)}$.`]].filter((e,i,a)=>Math.abs(e[0]-x)>1e-9&&a.findIndex(f=>Math.abs(f[0]-e[0])<1e-9)===i);
+  return {q:`Los op met de balansmethode: $${lhs} = ${fq(d)}$. Een breuk als antwoord mag (typ 3/8).`,denk:'Eerst het losse getal weg aan beide kanten, dan delen door het getal vóór x. Schrijf achter elke regel wat je doet.',
+    a:`$x = ${fq(x)}$`,in:[{lab:'x',v:x,fx}],st}};
 const lin=()=>{const a=pick([1,2,3,-1,-2,-3,0.5,-0.5,4]),b=nz(-9,9);return {a,b,f:`y = ${co(a,'x')}${pl(b)}`}};
 G.liny=()=>{const L=lin(),x=Math.abs(L.a)===0.5?2*nz(-4,4):nz(-5,5),y=L.a*x+L.b;
   return {q:`Gegeven is $${L.f}$. Bereken y bij $x = ${num(x)}$.`,a:`$y = ${num(y)}$`,in:[{lab:'y',v:y}],
@@ -131,7 +150,7 @@ G.rand=()=>{const k=pick([1,1,1,2,3,-1]),m=R(-9,9),a=pick([1,2,3,-1,-2,0.5]),q=R
 
 /* ---------- koppelen aan de vragen van het boek ---------- */
 const MAP={
- vgl:['vk2a','vk2f','vk2b','vk2c','vk2d'],liny:['graf4'],snijy:['graf2','graf6'],snijx:['graf3','graf5'],tab:['tab1','tab2','tab3','tab4'],
+ vgl:['vk2a','vk2f','vk2b','vk2c','vk2d'],vglbr:['vk2g','vk2h','vk2i','vk2j','vk2k','vk2l'],liny:['graf4'],snijy:['graf2','graf6'],snijx:['graf3','graf5'],tab:['tab1','tab2','tab3','tab4'],
  'rev.f':['rev1','tv5'],'rev.y':['rev2','rev7'],'rev.x':['rev8'],
  'verh.prijs':['verh3','verh4','verh7'],'verh.aantal':['verh8'],'verh.afstand':['verh1','verh9'],'verh.tijd':['verh10'],
  kwin:['kw6','kw7'],top:['top3','top4','top5','top6','top7','top8','top9','top10','snij3','tv12'],symas:['top12','tv8','vorm12','vorm13','vorm14'],

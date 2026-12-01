@@ -27,6 +27,10 @@ const dec=(x,n)=>Math.abs(x*10**n-Math.round(x*10**n))<1e-7;
 /* breuk als tekst: −⅓ → -[[1|3]] */
 const fr=a=>{if(dec(a,0))return nf(Math.round(a));for(const d of [2,3,4,5,6,8,9,10,12])if(dec(a*d,0)){const n=Math.round(Math.abs(a)*d);return `${a<0?'-':''}[[${n}|${d}]]`}return nf(a)};
 const plf=b=>b===0?'':b<0?` - ${fr(-b)}`:` + ${fr(b)}`;
+const UF=[[1/2,'½'],[1/4,'¼'],[3/4,'¾'],[1/3,'⅓'],[2/3,'⅔']];
+const U=x=>{const sg=x<0?'-':'';x=Math.abs(x);const w=Math.floor(x+1e-9),r=x-w;if(r<1e-9)return sg+w;const u=UF.find(e=>Math.abs(e[0]-r)<1e-9);return u?sg+(w||'')+u[1]:sg+nf(x)};
+const coU=(a,v)=>a===1?v:a===-1?'-'+v:U(a)+v;
+const bk=v=>` &nbsp;|$${v}$|<br>`;
 const co=(a,v)=>a===1?v:a===-1?'-'+v:fr(a)+v;
 const MIN=x=>x<0?'−'+nf(-x):nf(x);
 const xp=p=>p===0?'x':`(x${pl(-p)})`;   /* (x − p) of x */
@@ -56,11 +60,13 @@ const SECS=[
  {id:'ot4',par:'ot',nr:'O4',name:'Hyperbool met een breuk in de noemer',c:'--c5',sub:'VA, HA en punten berekenen',
   rules:[
    ['VA: de noemer is 0 (delen door nul is flauwekul)','$[[1|3]]x + 2 = 0$ → $[[1|3]]x = -2$ → $x = -2 · 3 = -6$','Delen door $[[1|3]]$ is keer 3.'],
+   ['Ook met een breuk als los getal: balansmethode, en schrijf erachter wat je doet','$-4x + [[1|2]] = 0$ &nbsp;|$-[[1|2]]$|<br>$-4x = -[[1|2]]$ &nbsp;|$: -4$|<br>$x = [[1|8]]$','De VA mag een breuk zijn: VA: $x = [[1|8]]$.'],
    ['HA: bij een heel grote x wordt de breuk bijna 0','$y = -2 + [[-4|[[1|3]]x + 2]]$: de breuk wordt bijna 0, dus $y = -2$','Laat het zien: vul bijvoorbeeld $x = 100 000$ in.'],
    ['Punten rechts van de VA: kies x groter dan de VA','Handig: kies x zo dat de noemer een deler van de teller is. Dan krijg je hele getallen','']]},
  {id:'ot5',par:'ot',nr:'O5',name:'Wortelgrafiek',c:'--c6',sub:'Randpunt, roosterpunten, welke kant op',
   rules:[
    ['Randpunt: onder de wortel 0','$y = -1 - √{4 - x}$: $4 - x = 0$, $x = 4$, $y = -1 - 0 = -1$. Randpunt $(4, -1)$',''],
+   ['Breuken onder de wortel: dezelfde balansmethode','$-1 - ½x = 0$ &nbsp;|$+1$|<br>$-½x = 1$ &nbsp;|$: -½$| (keer $-2$)<br>$x = -2$','Delen door een breuk is keer het omgekeerde.'],
    ['Welke kant op? Probeer een x: komt er een negatief getal onder de wortel, dan kan het niet','$√{4 - x}$ met $x = 10$: $√{-6}$ bestaat niet. De grafiek gaat naar links',''],
    ['Roosterpunten: kies x zo dat onder de wortel 1, 4 of 9 staat','$4 - x = 4$ bij $x = 0$: $y = -1 - 2 = -3$','Eerst de wortel, dan het minteken ervoor.']]},
  {id:'ot6',par:'ot',nr:'O6',name:'Verhaalsom met schets',c:'--c1',sub:'Tip van je docent: maak eerst een grote schets',
@@ -167,19 +173,27 @@ const G3={
 
 /* ---------- O4 hyperbool ---------- */
 const MS=[[1,3],[1,2],[1,4],[2,1],[3,1],[3,2],[2,3]];
+function hypb(){const m=pick([-2,-3,-4,2,3,4,-1]),n=pick([1,-1])*pick([1/4,1/2,3/4,1/3,2/3]),x0=-n/m;
+ const k=pick([-1,1])*pick([1,2,3,4,6]),c=R(-5,5)||-1,mt=m===1?'':m===-1?'-':String(m);
+ const noem=`${mt}x${n<0?' - ':' + '}${U(Math.abs(n))}`;
+ return {m,n,x0,k,c,mt,noem,tex:`y = ${c} + [[${k}|${noem}]]`,f:x=>c+k/(m*x+n),br:1}}
+/* bij VA en HA: twee op de drie keer de versie met breuken (zoals op de oefentoets) */
+const hypvb=()=>Math.random()<2/3?hypb():hypv();
 function hypv(){for(let t=0;t<200;t++){const [mn,md]=pick(MS),m=mn/md,x0=R(-9,9);if(!x0)continue;const n=-m*x0;if(!dec(n,0))continue;
  const k=pick([-4,4,-6,6,8,-8,12,-12]),c=R(-5,5)||-2;/* breuk vóór x in de noemer als ⅓ (een breuk in een breuk kan fmt niet tekenen) */
  const mt=md===1?(mn===1?'':mn):({'1/3':'⅓','1/2':'½','1/4':'¼','3/2':'1½','2/3':'⅔'})[mn+'/'+md];
  const noem=`${mt}x${pl(n)}`,tex=`y = ${c} + [[${k}|${noem}]]`;
  return {m,n,x0,k,c,mt,noem,tex,f:x=>c+k/(m*x+n)}}}
 const G4={
- va:()=>{const h=hypv();
-  return {q:`Gegeven is $h: ${h.tex}$. Bepaal met een berekening de vergelijking van de verticale asymptoot.`,denk:'Delen door nul is flauwekul: de noemer is 0. Los op. Delen door een breuk is keer het omgekeerde.',
-   st:[S('Noemer = 0.',`$${h.noem} = 0$`),S(`$${nf(h.n)}$ naar de andere kant.`,`$${h.mt}x = ${nf(-h.n)}$`),S(`Delen door $${fr(h.m)}$.`,`$x = ${nf(-h.n)} : ${fr(h.m)} = ${h.x0}$`),S('VA.',`$x = ${h.x0}$`)],
-   a:`VA: $x = ${h.x0}$`,in:[{lab:'VA:',vgl:'x',v:h.x0,fx:[[-h.x0,'Let op het minteken: '+(h.n>0?'$'+nf(h.n)+'$ eraf geeft $'+nf(-h.n)+'$.':'$'+nf(-h.n)+'$ erbij.')],[-h.n,`Je vergat te delen door $${fr(h.m)}$.`],[-h.n*h.m,`Delen door $${fr(h.m)}$ is keer $${fr(1/h.m)}$, niet keer $${fr(h.m)}$.`]].filter(e=>Math.abs(e[0]-h.x0)>1e-9)}]}},
- ha:()=>{const h=hypv();
+ va:()=>{const h=hypvb(),mP=h.m<0?`(${fr(h.m)})`:fr(h.m),X=fr(h.x0),n=h.n,st=[S('Noemer = 0.',`$${h.noem} = 0$`)];
+  st.push(S(`Haal het losse getal weg: aan beide kanten $${n>0?'-':'+'} ${U(Math.abs(n))}$.`,`$${h.noem} = 0$`+bk((n>0?'-':'+')+U(Math.abs(n)))+`$${h.mt}x = ${U(-n)}$`));
+  st.push(S(`Beide kanten delen door $${fr(h.m)}$.`+(h.m===-1?' $-x$ is $-1 · x$. Min gedeeld door min is plus.':!dec(h.m,0)?` Delen door een breuk is keer het omgekeerde: keer $${fr(1/h.m)}$.`:!dec(h.x0,0)?` Een breuk delen door ${Math.abs(h.m)}: de noemer keer ${Math.abs(h.m)}.`:''),`$${h.mt}x = ${U(-n)}$`+bk(': '+mP)+`$x = ${X}$`));
+  st.push(S('Notatie: een asymptoot is een lijn.',`VA: $x = ${X}$`));
+  return {q:`Gegeven is $h: ${h.tex}$. Bepaal met een berekening de vergelijking van de verticale asymptoot.${h.br?' (een breuk typ je als 1/8)':''}`,denk:'Delen door nul is flauwekul: de noemer is 0. Los op met de balansmethode en schrijf achter elke regel wat je aan beide kanten doet.',
+   st,a:`VA: $x = ${X}$`,in:[{lab:'VA:',vgl:'x',v:h.x0,fx:[[-h.x0,'Let op het minteken: '+(n>0?'$'+U(n)+'$ eraf geeft $'+U(-n)+'$.':'$'+U(-n)+'$ erbij.')+(h.m<0?' En min gedeeld door min is plus.':'')],[-n,`Je vergat te delen door $${fr(h.m)}$.`],[-n*h.m,`Delen door $${fr(h.m)}$ is niet hetzelfde als keer $${fr(h.m)}$.`]].filter((e,i,a)=>Math.abs(e[0]-h.x0)>1e-9&&a.findIndex(f=>Math.abs(f[0]-e[0])<1e-9)===i)}]}},
+ ha:()=>{const h=hypvb();
   return {q:`Gegeven is $h: ${h.tex}$. Geef de vergelijking van de horizontale asymptoot. Laat zien hoe je aan je antwoord komt.`,denk:'Wat gebeurt er met de breuk als x heel groot wordt? Vul bijvoorbeeld x = 100 000 in.',
-   st:[S('x heel groot, bijv. $x = 100 000$.',`noemer $${h.mt}x${pl(h.n)}$ wordt heel groot`),S(`$${h.k}$ gedeeld door een heel groot getal is bijna 0.`,`$y ≈ ${h.c} + 0$`),S('HA.',`$y = ${h.c}$`)],
+   st:[S('x heel groot, bijv. $x = 100 000$.',`noemer $${h.noem}$ wordt heel groot`),S(`$${h.k}$ gedeeld door een heel groot getal is bijna 0.`,`$y ≈ ${h.c} + 0$`),S('HA.',`$y = ${h.c}$`)],
    a:`HA: $y = ${h.c}$`,in:[{lab:'HA:',vgl:'y',v:h.c,fx:[[h.k,'De teller bepaalt de HA niet: de breuk wordt bijna 0. Wat overblijft is het losse getal.'],[0,'Bij $y = [[k|x]]$ is de HA $y = 0$, maar hier staat er nog een los getal bij.']].filter(e=>e[0]!==h.c)}]}},
  punt:()=>{let h,kies=[];for(let t=0;t<60&&kies.length<2;t++){h=hypv();const ds=[1,2,3,4,6,8,12].filter(d=>Math.abs(h.k)%d===0),xs=[];
   ds.forEach(d=>{const x=(d-h.n)/h.m;if(dec(x,0)&&x>h.x0&&!xs.includes(x))xs.push(x)});
@@ -190,25 +204,33 @@ const G4={
 };
 
 /* ---------- O5 wortel ---------- */
-function wv(){const s=pick([1,-1,-1,2,-2]),dir=pick([-1,-1,1]),t=R(-6,6),q=R(-5,5);
- const inner=dir<0?(t?`${t} - x`:'-x'):`x${pl(-t)}`,coef=Math.abs(s)===1?'':Math.abs(s);
+/* inner = A + Bx; randpunt t = -A/B; dir = teken van B (−: grafiek naar links). Twee op de drie keer met breuken (zoals op de oefentoets). */
+function wv(){const s=pick([1,-1,-1,2,-2]),q=R(-5,5),brk=Math.random()<2/3;let B,t,inner,sub;
+ if(brk){B=pick([-1/3,-1/3,-1/2,-1/4,1/3,1/2]);t=R(-6,6);if(t===0)t=-2}else{B=pick([-1,-1,1]);t=R(-6,6)}
+ const A=t===0?0:-B*t;
+ if(brk){const bx=coU(B,'x');inner=A===0?bx:`${U(A)}${B<0?' - ':' + '}${coU(Math.abs(B),'x')}`;
+  sub=x=>A===0?`${U(B)} · ${P(x)}`:`${U(A)}${B<0?' - ':' + '}${U(Math.abs(B))} · ${P(x)}`}
+ else{inner=B<0?(t?`${t} - x`:'-x'):`x${pl(-t)}`;sub=x=>B<0?(t?`${t} - ${P(x)}`:`-${P(x)}`):`${P(x)}${pl(-t)}`}
+ const val=x=>+(A+B*x).toFixed(9),coef=Math.abs(s)===1?'':Math.abs(s);
  const tex=q?`y = ${q}${s>0?' + ':' - '}${coef}√{${inner}}`:`y = ${s<0?'-':''}${coef}√{${inner}}`;
- return {s,dir,t,q,inner,tex,f:x=>q+s*Math.sqrt(dir<0?t-x:x-t),xr:w=>dir<0?t-w:t+w}}
+ return {s,dir:B<0?-1:1,t,q,A,B,inner,tex,sub,val,brk,f:x=>+(q+s*Math.sqrt(val(x))).toFixed(9),xr:w=>Math.round(t+w/B)}}
 const G5={
- rand:()=>{const w=wv();
-  return {q:`Gegeven is $j: ${w.tex}$. Bereken de coördinaten van het randpunt.`,denk:'Onder de wortel is 0. Controleer door je x in te vullen.',
-   st:[S('Onder de wortel 0.',`$${w.inner} = 0$ → $x = ${w.t}$`),S('Controle.',`$${w.dir<0?(w.t?w.t+' - '+P(w.t):'-'+P(w.t)):P(w.t)+pl(-w.t)} = 0$ ✓`),S('y uitrekenen.',`$y = ${w.q}${w.s>0?' + ':' - '}${Math.abs(w.s)===1?'':Math.abs(w.s)+' · '}√{0} = ${w.q}$`),S('Randpunt.',`$(${w.t}, ${w.q})$`)],
-   a:`$(${w.t}, ${w.q})$`,in:[{lab:'x',v:w.t,fx:w.t?[[-w.t,`Vul $x = ${-w.t}$ in: dan staat er geen 0 onder de wortel.`]]:[]},{lab:'y',v:w.q}]}},
+ rand:()=>{const w=wv(),st=[S('Onder de wortel = 0.',`$${w.inner} = 0$`)],Bx=coU(w.B,'x');
+  if(w.A!==0)st.push(S(`Beide kanten $${w.A>0?'-':'+'} ${U(Math.abs(w.A))}$.`,`$${w.inner} = 0$`+bk((w.A>0?'-':'+')+U(Math.abs(w.A)))+`$${Bx} = ${U(-w.A)}$`));
+  if(w.B!==1)st.push(S(`Beide kanten delen door $${fr(w.B)}$.`+(w.B===-1?' $-x$ is $-1 · x$. Min gedeeld door min is plus.':!dec(w.B,0)?` Delen door een breuk is keer het omgekeerde: keer $${fr(1/w.B)}$.`:''),`$${Bx} = ${U(-w.A)}$`+bk(': '+(w.B<0?`(${fr(w.B)})`:fr(w.B)))+`$x = ${w.t}$`));
+  st.push(S('Controle: vul x in onder de wortel.',`$${w.sub(w.t)} = 0$ ✓`),S('y uitrekenen.',`$y = ${w.q}${w.s>0?' + ':' - '}${Math.abs(w.s)===1?'':Math.abs(w.s)+' · '}√{0} = ${w.q}$`),S('Randpunt.',`$(${w.t}, ${w.q})$`));
+  return {q:`Gegeven is $j: ${w.tex}$. Bereken de coördinaten van het randpunt.`,denk:'Onder de wortel is 0. Los op met de balansmethode en schrijf achter elke regel wat je aan beide kanten doet. Controleer door je x in te vullen.',
+   st,a:`$(${w.t}, ${w.q})$`,in:[{lab:'x',v:w.t,fx:[[-w.t,`Vul $x = ${-w.t}$ in: dan staat er geen 0 onder de wortel. Let op het minteken.`],[-w.A,`Je vergat nog te delen door $${fr(w.B)}$.`],[-w.A*w.B,`Delen door $${fr(w.B)}$ is niet hetzelfde als keer $${fr(w.B)}$.`]].filter((e,i,a)=>e[0]!==w.t&&a.findIndex(f=>Math.abs(f[0]-e[0])<1e-9)===i)},{lab:'y',v:w.q}]}},
  rooster:()=>{const w=wv(),x1=w.xr(4),x2=w.xr(9),y1=w.f(x1),y2=w.f(x2);
   return {q:`Gegeven is $j: ${w.tex}$, met randpunt $(${w.t}, ${w.q})$. Bereken de y bij $x = ${x1}$ en bij $x = ${x2}$. Dat zijn roosterpunten voor je tabel.`,denk:'Reken eerst uit wat onder de wortel staat (met haakjes om een negatieve x), dan de wortel, dan het getal ervoor met het teken.',
-   st:[x1,x2].map(x=>S(`$x = ${x}$`,`onder de wortel $${w.dir<0?w.t+' - '+P(x):P(x)+pl(-w.t)} = ${w.dir<0?w.t-x:x-w.t}$, $√{${w.dir<0?w.t-x:x-w.t}} = ${Math.sqrt(w.dir<0?w.t-x:x-w.t)}$, $y = ${w.q}${w.s>0?' + ':' - '}${Math.abs(w.s)===1?'':Math.abs(w.s)+' · '}${Math.sqrt(w.dir<0?w.t-x:x-w.t)} = ${w.f(x)}$`)),
+   st:[x1,x2].map(x=>S(`$x = ${x}$`,`onder de wortel $${w.sub(x)} = ${nf(w.val(x))}$, $√{${nf(w.val(x))}} = ${Math.sqrt(w.val(x))}$, $y = ${w.q}${w.s>0?' + ':' - '}${Math.abs(w.s)===1?'':Math.abs(w.s)+' · '}${Math.sqrt(w.val(x))} = ${w.f(x)}$`)),
    a:`$(${x1}, ${y1})$ en $(${x2}, ${y2})$`,in:[{lab:`x = ${MIN(x1)}: y =`,v:y1,fx:[[w.q-w.s*2,'Let op het teken vóór de wortel: eerst de wortel, dan dat teken.']].filter(e=>e[0]!==y1)},{lab:`x = ${MIN(x2)}: y =`,v:y2,fx:[[w.q-w.s*3,'Let op het teken vóór de wortel.']].filter(e=>e[0]!==y2)}]}},
- kant:()=>{const w=wv(),xf=w.dir<0?w.t+R(2,6):w.t-R(2,6),un=w.dir<0?w.t-xf:xf-w.t;
+ kant:()=>{const w=wv(),xf=w.dir<0?w.t+R(2,6):w.t-R(2,6),un=U(w.val(xf)),ex=w.sub(xf);
   return {q:`Gegeven is $j: ${w.tex}$. Kun je $x = ${xf}$ invullen? Gaat de grafiek vanaf het randpunt naar links of naar rechts?`,mc:1,
    a:`Nee: onder de wortel komt $${un}$, en de wortel van een negatief getal bestaat niet. De grafiek gaat naar ${w.dir<0?'links':'rechts'}.`,
-   f:[[`Ja, dat kan. De grafiek gaat naar ${w.dir<0?'rechts':'links'}.`,`Reken uit wat onder de wortel staat: $${w.dir<0?w.t+' - '+P(xf):P(xf)+pl(-w.t)} = ${un}$. Dat is negatief.`],
+   f:[[`Ja, dat kan. De grafiek gaat naar ${w.dir<0?'rechts':'links'}.`,`Reken uit wat onder de wortel staat: $${ex} = ${un}$. Dat is negatief.`],
       [`Nee: onder de wortel komt $${un}$. De grafiek gaat naar ${w.dir<0?'rechts':'links'}.`,`Bij $x = ${xf}$ kan het niet, dus de grafiek gaat juist de andere kant op: naar ${w.dir<0?'links':'rechts'}.`]],
-   st:[S(`Vul $x = ${xf}$ in onder de wortel.`,`$${w.dir<0?w.t+' - '+P(xf):P(xf)+pl(-w.t)} = ${un}$`),S('Negatief onder de wortel kan niet.',`De grafiek gaat vanaf $x = ${w.t}$ naar ${w.dir<0?'links':'rechts'}`)]}}
+   st:[S(`Vul $x = ${xf}$ in onder de wortel.`,`$${ex} = ${un}$`),S('Negatief onder de wortel kan niet.',`De grafiek gaat vanaf $x = ${w.t}$ naar ${w.dir<0?'links':'rechts'}`)]}}
 };
 
 /* ---------- O6 verhaalsom met schets ---------- */
@@ -284,12 +306,12 @@ V.leer=[...(V.leer||[]).filter(p=>p!=='ot'),'ot'];
 /* nieuwe getallen voor elke toets (de engine roept dit aan vóór een paragraaftoets en proeftoets; de print ook) */
 /* printen (oefen/print.js): alleen deze oefentoets, 16 vragen, plus twee tekenopdrachten zoals op de toets (tekenen kan niet in de app) */
 V.printPar='ot';V.printN=16;
-V.printExtra=()=>{const h=hypv(),w=wv(),a=h.x0-10,b=h.x0+14,xs=[];
+V.printExtra=()=>{const h=hypvb(),w=wv(),a=Math.floor(h.x0)-10,b=Math.floor(h.x0)+14,xs=[];
  for(let x=a;x<=b;x+=2)if(x!==h.x0&&dec(h.f(x),2))xs.push(x);
  const wx=[0,1,4,9,16].map(k=>w.xr(k)),lo=Math.min(...wx,w.t)-2,hi=Math.max(...wx,w.t)+2;
  const rij=(X,f)=>`<div class="tw"><table class="tb"><tr><th>x</th>${X.map(x=>`<td>${MIN(x)}</td>`).join('')}</tr><tr><th>y</th>${X.map(x=>`<td>${MIN(+f(x).toFixed(2))}</td>`).join('')}</tr></table></div>`;
  return [{q:`Teken de grafiek van $h: ${h.tex}$ in het gebied $x = ${a}$ tot en met $x = ${b}$. Teken ook de asymptoten (stippellijn). Kies zelf een handige stapgrootte voor x.`,soort:'teken',par:'ot',
-   ant:`VA $x = ${h.x0}$, HA $y = ${h.c}$. Bijvoorbeeld deze punten:${rij(xs.slice(0,9),h.f)}<small>Links en rechts van de VA ligt een tak; de grafiek komt steeds dichter bij de asymptoten maar raakt ze nooit.</small>`},
+   ant:`VA $x = ${fr(h.x0)}$, HA $y = ${h.c}$. Bijvoorbeeld deze punten:${rij(xs.slice(0,9),h.f)}<small>Links en rechts van de VA ligt een tak; de grafiek komt steeds dichter bij de asymptoten maar raakt ze nooit.</small>`},
   {q:`Teken de grafiek van $j: ${w.tex}$ in het gebied $x = ${lo}$ tot en met $x = ${hi}$. Begin bij het randpunt en kies x zo dat onder de wortel 0, 1, 4, 9 of 16 staat.`,soort:'teken',par:'ot',
    ant:`Randpunt $(${w.t}, ${w.q})$. Roosterpunten:${rij(wx.slice().sort((a,b)=>a-b),w.f)}<small>Vanaf het randpunt gaat de grafiek naar ${w.dir<0?'links':'rechts'}.</small>`}]};
 V.vers=()=>{Q.forEach(q=>{const f=FN[q.id.replace(/\d+$/,'')];if(f)vul(q,f)})};
