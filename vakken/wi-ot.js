@@ -292,9 +292,13 @@ const SOORT=[['ot1','tr',()=>TAB(false)],['ot1','to',()=>TAB(true)],
  ['ot5','rp',G5.rand],['ot5','ro',G5.rooster],['ot5','kt',G5.kant],
  ['ot6','top',G6.top],['ot6','wd',G6.wegdek],['ot6','bv',G6.boven],['ot6','len',G6.lengte],['ot6','tun',G6.tunnel]];
 const LEEG={q:'',a:'',st:null,in:null,f:null,mc:null,denk:'',u:null};
-const vul=(q,f)=>Object.assign(q,LEEG,f(),{gen:1});
+/* tip bij breuken (afspraak 1 dec 2026: ze schrikt van 'al die cijfertjes'; geen extra som, wel één zin) */
+const BTIP='Schrik je van de breuk? Doe alsof er een gewoon getal staat: de stappen zijn hetzelfde. De breuk reken je uit met je rekenmachine.';
+const BT=r=>{if(!r||!/\[\[-?\d+\|\d+\]\]|[½¼¾⅓⅔]/.test(String(r.q||''))||String(r.denk||'').includes('Schrik je'))return r;
+ r.denk=BTIP+(r.denk?' '+r.denk:'');if(r.st&&r.st[0])r.st=[Object.assign({},r.st[0],{t:r.st[0].t+' <i>(Breuk? Zelfde stappen als met een gewoon getal. Rekenmachine mag.)</i>'}),...r.st.slice(1)];return r};
+const vul=(q,f)=>BT(Object.assign(q,LEEG,f(),{gen:1}));
 const Q=[];
-SOORT.forEach(([o,s,f])=>{for(let i=1;i<=3;i++){const q={id:`${o}${s}${i}`,o,nr:VN,v:()=>Object.assign({gen:1,f:null,mc:null,in:null},f())};vul(q,f);Q.push(q)}});
+SOORT.forEach(([o,s,f])=>{for(let i=1;i<=3;i++){const q={id:`${o}${s}${i}`,o,nr:VN,v:()=>BT(Object.assign({gen:1,f:null,mc:null,in:null},f()))};vul(q,f);Q.push(q)}});
 const FN=Object.fromEntries(SOORT.map(([o,s,f])=>[o+s,f]));
 
 V.SECS.splice((i=>i<0?V.SECS.length:i)(V.SECS.findIndex(s=>s.par==='tv')),0,...SECS);
@@ -315,6 +319,8 @@ V.printExtra=()=>{const h=hypvb(),w=wv(),a=Math.floor(h.x0)-10,b=Math.floor(h.x0
   {q:`Teken de grafiek van $j: ${w.tex}$ in het gebied $x = ${lo}$ tot en met $x = ${hi}$. Begin bij het randpunt en kies x zo dat onder de wortel 0, 1, 4, 9 of 16 staat.`,soort:'teken',par:'ot',
    ant:`Randpunt $(${w.t}, ${w.q})$. Roosterpunten:${rij(wx.slice().sort((a,b)=>a-b),w.f)}<small>Vanaf het randpunt gaat de grafiek naar ${w.dir<0?'links':'rechts'}.</small>`}]};
 V.vers=()=>{Q.forEach(q=>{const f=FN[q.id.replace(/\d+$/,'')];if(f)vul(q,f)})};
+/* breuktip ook bij de sommen en varianten van V1, §3.4 en §3.5 */
+V.Q.forEach(q=>{if(!['vk2','hyp','rand','wort'].includes(q.o))return;BT(q);if(typeof q.v==='function'){const v0=q.v;q.v=()=>BT(v0())}});
 /* tip van de docent bij de bestaande verhaalsommen (bruggen) */
 V.Q.forEach(q=>{if(q.o!=='ot6'&&/Bridge|brug|boog/i.test(String(q.q))&&!/GROTE schets/.test(q.denk||''))q.denk=SCHETS+(q.denk?' '+q.denk:'')});
 })();
