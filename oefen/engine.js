@@ -781,6 +781,28 @@ window.Oefen=(()=>{
      Alleen goed als élk onderdeel goed is. Wat ze miste staat in ST.koMis en wordt bij de volgende keer genoemd. ---------- */
   const koNorm=x=>String(x??'').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/[−–]/g,'-');
   const KO_REDEN=/(^|[^a-z])(omdat|doordat|want|dus|daardoor|waardoor|hierdoor|zodat|daarom|vanwege|dankzij|door)([^a-z]|$)/;
+  /* ---------- soort vraag (afspraak 1 dec 2026): de reden-check ('schrijf omdat of doordat') hoort alleen bij vragen die om een
+     reden of argument vragen. Eerder hing hij aan losse vlaggen per onderdeel, waardoor 'Wat gebeurde er in 610?' een reden eiste
+     en 'Waarom heten de plichten zuilen?' niet. Dat sprak het recept tegen. Nu bepaalt het vraagwoord de soort (q.vs overschrijft),
+     en per soort krijgt ze een eigen vorm voor haar antwoord. Een ontbrekend redenwoord blokkeert niet meer: ze bevestigt zelf. ---------- */
+  const VS_NAAM={noem:'Noemen',begrip:'Begrip uitleggen',beschrijf:'Beschrijven',uitleg:'Uitleggen: waarom of hoe',vergelijk:'Vergelijken',arg:'Mening of argument'};
+  const VORM={noem:'Kort en precies, met het begrip of feit uit het boek. Een reden hoeft niet.',
+    begrip:'Het begrip, plus wat het betekent in je eigen woorden. Een voorbeeld erbij maakt het sterker.',
+    beschrijf:'Wat is er, of wat zie je, en waar? Bij een bron: noem een gegeven, zoals een getal, een plaats of een kleur op de kaart. Een reden hoeft niet.',
+    uitleg:'Oorzaak en gevolg: “…, doordat …” of “…, daardoor …”. Na “omdat” moet iets staan wat nog niet in de vraag stond.',
+    vergelijk:'Wat hetzelfde is én wat anders is: “Allebei …, maar …”.',
+    arg:'Kies een kant en geef een argument uit de stof: “Ik vind …, want …”. Bij voor en tegen: per kant één argument.'};
+  const VS_REDEN=new Set(['uitleg','arg']);
+  function vraagSoort(q){if(q.vs)return q.vs;
+    const t=koNorm(String(q.tv||q.q||'').replace(/<[^>]+>/g,' ')).replace(/\s+/g,' ');
+    if(/stelling|wat vind j|vind je|aan welke kant|jouw mening|je mening|eens of oneens|beste oplossing|argument|welke kritiek|voorspel/.test(t))return 'arg';
+    if(/^(noem|geef|welke) /.test(t)&&!/waarom|leg uit|verklaar|hoe komt/.test(t))return 'noem';
+    if(/(^|[^a-z])vergelijk([^a-z]|$)|overeenkomst|verschil tussen|verschillen tussen/.test(t))return 'vergelijk';
+    if(/leg (dit |dat |je antwoord |het )?uit|verklaar|verklaring|waarom|waardoor|hoe komt|oorzaak|gevolg|verband|bewijs|bedenk hoe|hoe kan/.test(t))return 'uitleg';
+    if(/beschrijf|wat zie je|hoe zie je|laat .* zien|lees .* af/.test(t))return 'beschrijf';
+    if((/^wat (is|zijn) /.test(t)&&t.length<45&&!/voordeel|nadeel|gevolg|verschil|reden/.test(t))||/wat betekent|wat bedoel|wat wordt bedoeld/.test(t))return 'begrip';
+    return 'noem'}
+  const ontlKeus=vs=>vs==='begrip'||vs==='beschrijf'?'noem':vs;
   const koGroepen=w=>(w||'').split('|').filter(Boolean).map(g=>g.split('/').map(a=>a.trim()).filter(Boolean));
   function koMark(raw,alts){
     const map=[];let n='';for(let i=0;i<raw.length;i++){for(const ch of koNorm(raw[i])){n+=ch;map.push(i)}}
@@ -795,17 +817,28 @@ window.Oefen=(()=>{
      Vast recept dat ze ook op de toets zelf kan toepassen; bij oefenen eerst de vraag ontleden (hoeveel stukjes, moet er een reden bij),
      in een toets (R.exam) géén vakjes met aanwijzingen meer: één leeg vak, zoals op papier, en daarna per onderdeel nakijken. ---------- */
   const RECEPT=`<ol class="recept">
-    <li><b>Wat moet ik doen?</b> Kijk naar het eerste woord van de vraag.
-      <ul><li><b>Noem / geef / welke</b>: alleen opschrijven, geen uitleg. Staat er óók <i>waarom</i> in de vraag? Dan ook een reden.</li>
-      <li><b>Leg uit / verklaar / waarom</b>: geef een reden. Schrijf <i>omdat</i> of <i>daardoor</i>.</li>
-      <li><b>Vergelijk</b>: schrijf wat hetzelfde is én wat anders is.</li></ul></li>
+    <li><b>Wat voor vraag is het?</b> Het vraagwoord zegt hoe je antwoord eruitziet.
+      <ul><li><b>Noem / geef / welke</b>: kort en precies, met het begrip uit het boek. Geen reden nodig.</li>
+      <li><b>Wat is …? / Wat betekent …?</b>: het begrip, plus wat het betekent. Voorbeeld erbij is sterker.</li>
+      <li><b>Beschrijf / wat zie je</b>: wat is er en waar. Bij een bron: noem een gegeven (getal, plaats).</li>
+      <li><b>Leg uit / verklaar / waarom</b>: oorzaak en gevolg, met <i>doordat</i> of <i>daardoor</i>.</li>
+      <li><b>Vergelijk</b>: wat hetzelfde is én wat anders is.</li>
+      <li><b>Stelling / wat vind jij / voor en tegen</b>: kies een kant, met <i>want</i> en een argument uit de stof.</li></ul>
+      Staan er twee vraagwoorden in (welke … en waarom)? Dan doe je allebei.</li>
     <li><b>Hoeveel moet ik opschrijven?</b> Op de toets: kijk naar de punten. 2 punten = 2 dingen.</li>
     <li><b>Welk woord uit het boek hoort erbij?</b> Gebruik dat begrip, niet een woord dat er een beetje op lijkt.</li>
     <li><b>Over wie of wat ging de vraag?</b> Noem dat land, die stad of die bron in je antwoord.</li></ol>
     <details class="recept-vb"><summary>Voorbeeld</summary>
       <p><b>Vraag:</b> Leg uit waarom veel mensen in Egypte langs de Nijl wonen. (2p)</p>
       <p><b>1.</b> Leg uit, dus een reden. <b>2.</b> 2 punten, dus 2 dingen. <b>3.</b> Begrip: rivieroase. <b>4.</b> Het gaat over Egypte en de Nijl.</p>
-      <p><b>Antwoord:</b> Langs de Nijl is een <u>rivieroase</u>: er is water in de woestijn. <u>Daardoor</u> kunnen boeren er gewassen verbouwen, en dus kunnen er in Egypte veel mensen wonen.</p></details>`;
+      <p class="ko-zwak"><b>Zwak (1 van 2 punten):</b> Omdat daar water is.<br><span class="sub">Er staat geen begrip, en niet wat het water mogelijk maakt.</span></p>
+      <p><b>Sterk:</b> Langs de Nijl is een <u>rivieroase</u>: er is water in de woestijn. <u>Daardoor</u> kunnen boeren er gewassen verbouwen, en dus kunnen er in Egypte veel mensen wonen.</p>
+      <hr><p><b>Vraag:</b> Stelling: “Dubai is een goede plek voor een klimaatconferentie.” Geef je mening. (2p)</p>
+      <p><b>1.</b> Stelling, dus een kant kiezen met een argument. <b>2.</b> 2 punten: je kant en je argument. <b>3.</b> Begrip: greenwashing of duurzaamheid. <b>4.</b> Het gaat over Dubai.</p>
+      <p class="ko-zwak"><b>Zwak (0 of 1 punt):</b> Ik ben het eens, want het is goed voor het klimaat.<br><span class="sub">Het argument komt niet uit de stof en zegt niets over Dubai.</span></p>
+      <p><b>Sterk:</b> Ik ben het oneens, <u>want</u> een inwoner van Dubai verbruikt drie keer zoveel energie als iemand in Nederland. Een conferentie daar lijkt dan op <u>greenwashing</u>.</p>
+      <hr><p><b>Vraag:</b> Wat is een rivieroase? (1p)</p>
+      <p><b>Geen reden nodig.</b> Begrip + betekenis: Een rivieroase is een plek in de woestijn waar water is doordat er een rivier uit een natter gebied doorheen stroomt, zoals de Nijl.</p></details>`;
   /* letterlijk het modelantwoord overgenomen (zag ze bij een eerdere poging): telt niet als goed */
   const woordenVan=x=>koNorm(String(x??'').replace(/<[^>]+>/g,' ')).replace(/[^a-z0-9]+/g,' ').trim().split(' ').filter(Boolean);
   function lijktModel(jij,q){const j=woordenVan(jij);if(j.length<10)return false;
@@ -818,22 +851,22 @@ window.Oefen=(()=>{
     let m=t.parentNode.querySelector('.plak-m');if(!m){m=document.createElement('p');m.className='ko-err plak-m';m.setAttribute('role','alert');t.insertAdjacentElement('afterend',m)}
     m.textContent='Plakken kan hier niet. Typ het zelf, in je eigen woorden. Kort is ook goed.'}))}
   function askOpenKO(q,it,s,ko){
-    ST.koMis=ST.koMis||{};
-    const mis=ST.koMis[q.id]||[],reden=ko.some(o=>o[2]),beg=R.exam?[]:koBegrippen(q),vrij=!!R.exam,ontl=!R.exam&&!it.retry;ST.receptN=(ST.receptN||0)+1;
+    ST.koMis=ST.koMis||{};delete R.redenOk;
+    const mis=ST.koMis[q.id]||[],vs=vraagSoort(q),redenVraag=VS_REDEN.has(vs),rd=o=>!!o[2]&&redenVraag,reden=ko.some(rd),beg=R.exam?[]:koBegrippen(q),vrij=!!R.exam,ontl=!R.exam&&!it.retry;ST.receptN=(ST.receptN||0)+1;
     el.innerHTML=`${kop(it,q,s,false)}
     <div class="tip stack ko-les"><b>Zo schrijf je een antwoord: stel jezelf 4 vragen</b>
       <span>${vrij?'Dit is een toets, dus er staan geen hulpvakjes. Op de echte toets ook niet. Stel jezelf deze 4 vragen en schrijf dan je antwoord.':'Je krijgt geen punten voor alles wat je weet, maar alleen voor wat de vraag vraagt. Op de toets zijn er geen hulpvakjes, dus leer jezelf deze 4 vragen aan.'}</span>
       ${vrij||(ST.receptN||0)<5?RECEPT:`<details><summary>De 4 vragen</summary>${RECEPT}</details>`}</div>
     ${ontl?`<div class="card stack" id="ontl"><b>Eerst: ontleed de vraag</b>
       <div class="stack"><span>1. Hoeveel stukjes heeft een goed antwoord?</span><div class="row" id="on1">${[1,2,3,4,5].map(n=>`<button class="btn ghost sm" data-n="${n}">${n}</button>`).join('')}</div><div id="on1f"></div></div>
-      <div class="stack" id="on2w" hidden><span>2. Moet je ook zeggen <b>waaróm</b>?</span><div class="row" id="on2"><button class="btn ghost sm" data-j="1">Ja, met een reden</button><button class="btn ghost sm" data-j="0">Nee, noemen of beschrijven is genoeg</button></div><div id="on2f"></div></div></div>`:''}
+      <div class="stack" id="on2w" hidden><span>2. Wat voor vraag is het? Kijk naar het vraagwoord.</span><div class="row" id="on2">${['noem','uitleg','vergelijk','arg'].map(k=>`<button class="btn ghost sm" data-j="${k}">${k==='noem'?'Noemen of beschrijven':VS_NAAM[k]}</button>`).join('')}</div><div id="on2f"></div></div></div>`:''}
     <div class="card stack" id="kodoz"${ontl?' hidden':''}>
       ${vrij?`<p style="margin:0">Schrijf je hele antwoord in één keer, net als op papier.</p>
         <textarea id="kovrij" class="ta ko-ta ko-vrij" placeholder="Mijn antwoord…"></textarea>`
-      :`<p style="margin:0">Een goed antwoord heeft <b>${ko.length} ${ko.length===1?'onderdeel':'onderdelen'}</b>.${reden?' Bij een onderdeel met <span class="ko-r">reden</span> schrijf je erbij waaróm.':''}</p>
+      :`<p style="margin:0">Een goed antwoord heeft <b>${ko.length} ${ko.length===1?'onderdeel':'onderdelen'}</b>.${reden?(vs==='arg'?' Bij een onderdeel met <span class="ko-r">argument</span> schrijf je erbij waaróm je dat vindt.':' Bij een onderdeel met <span class="ko-r">reden</span> schrijf je erbij waaróm.'):''}</p>
       ${mis.length?`<p class="again" style="margin:0">Vorige keer miste je onderdeel ${mis.map(i=>i+1).join(' en ')}. Let daar extra op.</p>`:''}
-      ${ko.map((o,i)=>`<div class="ko-d${mis.includes(i)?' ko-was':''}"><label for="ko${i}"><span class="ko-n">${i+1}</span><span>${fmt(o[0])}${o[2]?' <span class="ko-r">reden</span>':''}</span></label>
-        <textarea id="ko${i}" class="ta ko-ta" placeholder="${o[2]?'… omdat …':'Mijn antwoord…'}"></textarea></div>`).join('')}`}
+      ${ko.map((o,i)=>`<div class="ko-d${mis.includes(i)?' ko-was':''}"><label for="ko${i}"><span class="ko-n">${i+1}</span><span>${fmt(o[0])}${rd(o)?` <span class="ko-r">${vs==='arg'?'argument':'reden'}</span>`:''}</span></label>
+        <textarea id="ko${i}" class="ta ko-ta" placeholder="${rd(o)?(vs==='arg'?'… want …':'… doordat …'):'Mijn antwoord…'}"></textarea></div>`).join('')}`}
       ${beg.length?`<details class="denk"><summary>Hulp: welke begrippen kun je hier gebruiken?</summary><p class="sub" style="margin:0 0 6px">Op de toets krijg je deze hulp niet. Gebruik niet alleen het woord, maar ook wat het betekent.</p>${beg.map(b=>`<div class="rule"><b>${b[0]}</b><div class="why">${b[1]}</div></div>`).join('')}</details>`:''}
       <p class="ko-err" id="koerr" role="alert"></p>
       <button class="btn" id="see">Bekijk het modelantwoord</button></div>
@@ -847,18 +880,21 @@ window.Oefen=(()=>{
         el.querySelector('#on1f').innerHTML=ok?`<p class="sub ok-t" style="margin:0">Klopt: ${ko.length} ${ko.length===1?'stukje':'stukjes'}.</p>`
           :`<p class="sub" style="margin:0">Het zijn er <b>${ko.length}</b>. Dat staat niet altijd letterlijk in de vraag. Tel hoeveel dingen er gevraagd worden (welke gebieden <i>én</i> waarom, twee redenen, a én b), en kijk op de toets naar het aantal punten.</p>`;
         el.querySelector('#on2w').hidden=false});
-      el.querySelectorAll('#on2 [data-j]').forEach(b=>b.onclick=()=>{const j=b.dataset.j==='1',ok=j===reden;knop(el.querySelector('#on2'),'[data-j]',x=>(x.dataset.j==='1')===reden);
+      const goedK=ontlKeus(vs);
+      el.querySelectorAll('#on2 [data-j]').forEach(b=>b.onclick=()=>{const ok=b.dataset.j===goedK;knop(el.querySelector('#on2'),'[data-j]',x=>x.dataset.j===goedK);
         O.t++;if(ok&&a1)O.g++;save();
-        el.querySelector('#on2f').innerHTML=`<p class="sub" style="margin:0">${ok?'Klopt. ':''}${reden?'Ja: de vraag wil weten <b>waarom</b> (leg uit, verklaar, oorzaak of gevolg). Bij die stukjes schrijf je omdat, doordat of daardoor, met een begrip uit de stof.':'Nee: hier is noemen of beschrijven genoeg. Wees wel precies: gebruik het juiste begrip of feit uit de stof.'}</p>`;
+        el.querySelector('#on2f').innerHTML=`<div class="tip stack" style="margin:0"><span>${ok?'Klopt: ':'Het is: '}<b>${VS_NAAM[vs]}</b>.</span><span><b>Zo ziet je antwoord eruit:</b> ${VORM[vs]}</span></div>`;
         const dz=el.querySelector('#kodoz');dz.hidden=false;setTimeout(()=>{dz.scrollIntoView({behavior:smooth,block:'start'});if(tas[0])tas[0].focus({preventScroll:true})},50)})}
     el.querySelector('#see').onclick=()=>{R.tRev=R.tRev||Date.now();
       if(vrij){const v=tas[0].value.trim();
         if(v.length<3){err.textContent='Schrijf eerst je antwoord.';tas[0].focus();return}
-        if(reden&&!KO_REDEN.test(koNorm(v))&&!geenPoging(v,q)){err.textContent='Er ontbreekt een reden. Deze vraag wil weten waaróm: schrijf omdat, doordat, daardoor of dus.';tas[0].classList.add('ko-mist');tas[0].focus();return}}
-      else for(let i=0;i<ko.length;i++){const v=tas[i].value.trim();
+        if(redenVraag&&!R.redenOk&&!KO_REDEN.test(koNorm(v))&&!geenPoging(v,q)){R.redenOk=1;err.textContent=vs==='arg'?'Staat je argument erin? Deze vraag wil weten waaróm je dat vindt (want …). Staat het er in andere woorden, klik dan nog een keer.':'Staat de reden erin? Deze vraag wil weten waaróm (doordat, daardoor …). Staat het er in andere woorden, klik dan nog een keer.';tas[0].focus();return}}
+      const mist=[];
+      if(!vrij)for(let i=0;i<ko.length;i++){const v=tas[i].value.trim();
         if(v.length<3){err.textContent=`Vul eerst vak ${i+1} in.`;tas[i].classList.add('ko-mist');tas[i].focus();return}
-        if(ko[i][2]&&!KO_REDEN.test(koNorm(v))){err.textContent=`Bij vak ${i+1} ontbreekt de reden. Schrijf erbij waaróm: omdat, doordat, want, dus …`;tas[i].classList.add('ko-mist');tas[i].focus();return}}
-      el.querySelector('#see').remove();err.remove();tas.forEach(t=>t.readOnly=true);
+        if(rd(ko[i])&&!KO_REDEN.test(koNorm(v)))mist.push(i)}
+      if(!vrij&&mist.length&&!R.redenOk){R.redenOk=1;err.textContent=`Staat in vak ${mist.map(i=>i+1).join(' en ')} ${vs==='arg'?'je argument':'de reden'}? Schrijf erbij waaróm (${vs==='arg'?'want':'doordat, daardoor'} …). Staat het er in andere woorden, klik dan nog een keer.`;tas[mist[0]].focus();return}
+      delete R.redenOk;el.querySelector('#see').remove();err.remove();tas.forEach(t=>t.readOnly=true);
       const antw=tas.map(t=>t.value.trim()),alles=koNorm(antw.join(' ')),keus=ko.map(()=>null),jijTxt=vrij?antw[0]:antw.map((t,i)=>(i+1)+'. '+t).join('\n');
       const box=el.querySelector('#kp');
       if(lijktModel(antw.join(' '),q)||(vrij&&geenPoging(antw[0],q))){const kop2=geenPoging(antw[0],q)?'<b>Telt als fout</b><span>Eerlijk dat je dat opschrijft. Lees het modelantwoord en schrijf het in je schrift. Hij komt terug.</span>':`<b>Overgeschreven</b><span>${KOPIE_TXT}</span>`;
@@ -867,7 +903,7 @@ window.Oefen=(()=>{
           finishCustom(q,it,false,'<div class="fb bad"><div class="head">Telt als fout</div>Hij komt terug bij Mijn foute vragen.</div>',jijTxt)};
         box.scrollIntoView({behavior:smooth,block:'start'});return}
       const alleKw=ko.flatMap(o=>koGroepen(o[1]).flat());
-      box.innerHTML=`<div class="tip" style="margin-bottom:10px"><b>Kijk per onderdeel na.</b> ${vrij?'Zoek in jouw antwoord elk onderdeel op.':'Zet jouw tekst naast het modelpunt.'} Goed is alleen goed als de kern én de reden erin staan.${vrij?' Staat er wel veel, maar niet wat het onderdeel vraagt? Dan is het mis: alles opschrijven wat je weet is geen antwoord op de vraag.':''}</div>
+      box.innerHTML=`<div class="tip" style="margin-bottom:10px"><b>Kijk per onderdeel na.</b> ${vrij?'Zoek in jouw antwoord elk onderdeel op.':'Zet jouw tekst naast het modelpunt.'} Goed is alleen goed als ${reden?'de kern én '+(vs==='arg'?'het argument':'de reden'):'de kern'} erin ${reden?'staan':'staat'}.${vrij?' Staat er wel veel, maar niet wat het onderdeel vraagt? Dan is het mis: alles opschrijven wat je weet is geen antwoord op de vraag.':''}</div>
         ${vrij?`<div class="card stack" style="margin-bottom:10px"><span class="sub">Jouw antwoord</span><div class="ko-jij">${koMark(antw[0],alleKw)}</div></div>`:''}
         ${q.vb?`<div class="card stack" style="margin-bottom:10px"><b>${q.vb.length>1?'Voorbeeldantwoorden (twee kanten, allebei goed)':'Voorbeeldantwoord'}</b>${q.vb.map(x=>`<p>${fmt(x)}</p>`).join('')}</div>`:''}
         ${ko.map((o,i)=>{const gr=koGroepen(o[1]),eigen=vrij?alles:koNorm(antw[i]);
@@ -878,7 +914,7 @@ window.Oefen=(()=>{
             ${vrij?'':`<div><span class="sub">Jij schreef</span><div class="ko-jij">${koMark(antw[i],gr.flat())}</div></div>`}
             <div><span class="sub">Modelpunt</span><div class="ko-mod">${fmt(q.k[i])}</div></div>
             ${gr.length?`<div class="ko-kws"><span class="sub">Sleutelwoorden</span> ${chips}</div>`:''}
-            <div class="row ko-keus"><button class="btn ghost sm" data-v="2">Goed</button><button class="btn ghost sm" data-v="1">${o[2]?'Half: wel wát, geen waarom':'Half: niet volledig'}</button><button class="btn ghost sm" data-v="0">Mis</button></div>
+            <div class="row ko-keus"><button class="btn ghost sm" data-v="2">Goed</button><button class="btn ghost sm" data-v="1">${rd(o)?(vs==='arg'?'Half: wel een kant, geen argument':'Half: wel wát, geen waarom'):'Half: niet volledig'}</button><button class="btn ghost sm" data-v="0">Mis</button></div>
             <div class="ko-chk"></div></div>`}).join('')}
         <p class="ko-err" id="koerr2" role="alert"></p>
         <div class="row" id="kb"><button class="btn" id="koklaar">Klaar met nakijken</button></div>`;
