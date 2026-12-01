@@ -133,8 +133,11 @@ window.HUISWERK=[
      ma 7 dec: Duits 9:00, aardrijkskunde 10:30 · di 8 dec: Engels 9:00, geschiedenis 10:30
      wo 9 dec: natuurkunde 9:00, Nederlands 10:30 · do 10 dec: Grieks 9:00 · vr 11 dec: wiskunde 9:00, levensbeschouwing 10:30 */
   /* donderdag 10 december (toetsweek 2): Repetitie Grieks TW2 (grote toets). Toetsdatum hoort in Cijfers, niet hier.
-     Stof: alle woorden t/m les 11 (nadruk les 9 en 11) · alle grammatica t/m les 11 (nadruk les 11, ook grammatica Thema 2 herhalen)
-     · cultuur: proloog Thema 3 en les 11 (TB p. 54 en 56) · Griekse tekst les 11.
+     Stof AANGEPAST (meneer Rooijers, Teams 1 dec 2026, alleen 2D/2E: lessen uitgevallen): woorden t/m les 11 (les 9 en 11 goed leren,
+     de rest herhalen; alleen Grieks → Nederlands) · grammatica t/m les 11 (nadruk op de nieuwste) · cultuur les 9 en 10 (TB p. 46 en 48)
+     · Griekse tekst les 9. NIET meer: tekst 11, proloog Thema 3, cultuur les 11, epiloog. Vinkjes in Cijfers op 1 dec bijgewerkt.
+     Checklist woorden: verbuigingsgroep van elk zelfstandig naamwoord les 2–11 en genitivus ev van groep 3 → gr6.js (onderdeel vg).
+     Cultuur les 9 en 10 zit alleen in de HB-opdrachten (hb9, hb10); aparte vragen wachten op foto's van TB p. 46 en 48.
      In de app (gr.js t/m gr4.js): woorden les 2, 3, 4, 6, 8, 9, 11 · persoonlijk vnw · tekst 8, 9, 11 · HB-opdrachten les 8–11, epiloog, proloog Thema 3
      · grammatica les 11 (HB p. 112–115, ERGA 1–7).
      Les 1, 5, 7 en 10 hebben geen woordenlijst (ouder, 23 nov). Grammatica Thema 2 (HB p. 97–109) staat in gr5.js. Les 10, epiloog, proloog en les 11 gaan pas open

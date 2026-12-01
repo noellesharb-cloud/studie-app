@@ -24,7 +24,7 @@ function woorden(lijst,les,parW,cL,cO){
   sec('w'+les+'o',parW,les+'+','Overige woorden les '+les,cO,'Niet vet, wel nodig voor de tekst',lijst.filter(w=>!w[2]).map(w=>[w[0],w[1]]));
   lijst.forEach((w,i)=>{const pool=lijst.filter(x=>x!==w),id='l'+les+'w'+i;
     Q.push({id,o:'w'+les+(w[2]?'l':'o'),nr:(w[2]?'Leerwoord':'Woord')+' les '+les,q:`Wat betekent ${G(w[0])}?`,a:w[1],f:pick(pool.map(x=>x[1]),3,w[1]),u:`${G(w[0])} = ${w[1]}.`,
-      v:{q:`Hoe zeg je in het Grieks: <b>${w[1]}</b>?`,a:G(w[0]),f:pick(pool.map(x=>G(x[0])),3,G(w[0]))}});
+      v:{q:`Nog een keer: wat betekent ${G(w[0])}?`,a:w[1],f:pick(pool.map(x=>x[1]),3,w[1])}});
     BEG.push([G(w[0]),w[1],parW]);if(w[2])WOORD.push([w[0],w[1],id])})}
 /* tekst: regels en per zin vertalen. zinnen: [van, tot, Grieks, vertaling, kernpunten[], tip] */
 function tekst(T,Z,delen,les,par,naam){

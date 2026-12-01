@@ -182,7 +182,7 @@ const Q=[];
 W.forEach((w,i)=>{const pool=W.filter(x=>x!==w);const o=w[2]?'w9l':'w9o';
   Q.push({id:'w'+i,o,nr:w[2]?'Leerwoord':'Woord',q:`Wat betekent ${G(w[0])}?`,a:w[1],f:pick(pool.map(x=>x[1]),3,w[1]),
     u:`${G(w[0])} = ${w[1]}${w[3]?' ('+w[3]+')':''}.`,
-    v:{q:`Hoe zeg je in het Grieks: <b>${w[1]}</b>?`,a:G(w[0]),f:pick(pool.map(x=>G(x[0])),3,G(w[0]))}})});
+    v:{q:`Nog een keer: wat betekent ${G(w[0])}?`,a:w[1],f:pick(pool.map(x=>x[1]),3,w[1])}})});
 /* persoonlijk voornaamwoord: vorm → betekenis, variant: betekenis → vorm */
 PV.forEach((p,i)=>{const pool=PV.filter(x=>x!==p);const o=p[1].startsWith('3')?'pv3':'pv12';
   Q.push({id:'pv'+i,o,nr:'HB p. 106',q:`Wat is ${G(p[0])}?`,a:`${p[1]}: ${p[2]}`,f:pick(pool.map(x=>`${x[1]}: ${x[2]}`),3),
@@ -344,7 +344,7 @@ const W8=[
     {id:'w8o',par:'8w',nr:'8+',name:'Overige woorden les 8',c:'--c6',sub:'Niet vet, wel in de tekst',rules:W8.filter(w=>!w[2]).map(w=>[G(w[0]),w[1],''])});
   W8.forEach((w,i)=>{const pool=W8.filter(x=>x!==w),o=w[2]?'w8l':'w8o';
     Q.push({id:'l8w'+i,o,nr:w[2]?'Leerwoord les 8':'Woord les 8',q:`Wat betekent ${G(w[0])}?`,a:w[1],f:pick(pool.map(x=>x[1]),3,w[1]),u:`${G(w[0])} = ${w[1]}.`,
-      v:{q:`Hoe zeg je in het Grieks: <b>${w[1]}</b>?`,a:G(w[0]),f:pick(pool.map(x=>G(x[0])),3,G(w[0]))}})});
+      v:{q:`Nog een keer: wat betekent ${G(w[0])}?`,a:w[1],f:pick(pool.map(x=>x[1]),3,w[1])}})});
 }
 
 return {woorden:{taal:'Grieks',alle:W.map((w,i)=>[w[0],w[1],'w'+i]).filter((x,i)=>W[i][2]).concat(W8.map((w,i)=>[w[0],w[1],'l8w'+i]).filter((x,i)=>W8[i][2])),get lijst(){const b=window.Gate?Gate.beh('gr'):null;return this.alle.filter(x=>!b||b.has(x[2])).map(x=>[x[0],x[1]])}},gate:true,id:'gr',naam:'Grieks',afk:'GR',kop:'Les 9 Argonautentocht',SECS,SNAP,BEG:W.map(w=>[w[0],w[1],'9w']).concat(W8.map(w=>[w[0],w[1],'8w'])),Q,snapHtml,

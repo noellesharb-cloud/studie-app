@@ -260,7 +260,7 @@ LES.forEach(([les,naam,p,lijst,cL,cO])=>{
  SECS.push({id:'w'+les+'o',par:'ow',nr:les+'+',name:`Overige woorden les ${les} ${naam}`,c:cO,sub:`${p} · niet vet, wel in de tekst`,rules:lijst.filter(w=>!w[2]).map(w=>[G(w[0]),w[1],''])});
  lijst.forEach((w,i)=>{const pool=lijst.filter(x=>x!==w&&x[1]!==w[1]),id='l'+les+'w'+i;
   Q.push({id,o:'w'+les+(w[2]?'l':'o'),nr:(w[2]?'Leerwoord':'Woord')+' les '+les,q:`Wat betekent ${G(w[0])}?`,a:w[1],f:pick(pool.map(x=>x[1]),3,w[1]),u:`${G(w[0])} = ${w[1]}.`,
-   v:{q:`Hoe zeg je in het Grieks: <b>${w[1]}</b>?`,a:G(w[0]),f:pick(pool.map(x=>G(x[0])),3,G(w[0]))}});
+   v:{q:`Nog een keer: wat betekent ${G(w[0])}?`,a:w[1],f:pick(pool.map(x=>x[1]),3,w[1])}});
   BEG.push([G(w[0]),w[1],'ow']);if(w[2])WOORD.push([w[0],w[1],id])})});
 
 /* =================== samenvoegen =================== */
