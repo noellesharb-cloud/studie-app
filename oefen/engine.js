@@ -498,12 +498,12 @@ window.Oefen=(()=>{
     /* 1 dec 2026: na de klik een invulveld (mag leeg blijven): wat snap je niet? Komt als w bij de melding. */
     b.onclick=()=>{const L=ST.snapNiet=ST.snapNiet||[],e={d:dagStr(new Date()),q:q.id,n:n+1,t:schoon((q.st[n]||{}).t||'').slice(0,200)};L.push(e);ST.snapNiet=L.slice(-60);save();
       const w=document.createElement('div');w.className='snap-box';
-      w.innerHTML='<p class="sub snap-ok">Genoteerd. Deze stap wordt duidelijker gemaakt.</p><label class="sub snap-ok" for="snapw">Wat snap je niet? Schrijf het in je eigen woorden (mag ook leeg).</label><textarea id="snapw" class="snap-w" rows="2" maxlength="300" placeholder="Bijv. waarom deel je hier door 2?"></textarea><button class="btn ghost snap-st">Opslaan</button>';
+      w.innerHTML='<p class="sub snap-ok">Genoteerd. Je krijgt niet meteen antwoord: je ouder ziet je vraag vandaag, en de uitleg in de app wordt verbeterd.</p><label class="sub snap-ok" for="snapw">Wat snap je niet? Schrijf het in je eigen woorden (mag ook leeg).</label><textarea id="snapw" class="snap-w" rows="2" maxlength="300" placeholder="Bijv. waarom deel je hier door 2?"></textarea><button class="btn ghost snap-st">Opslaan</button>';
       b.replaceWith(w);
       w.querySelector('.snap-st').onclick=()=>{const v=w.querySelector('textarea').value.trim();
         if(v){const M=ST.snapNiet||[];let x=null;for(let i=M.length-1;i>=0;i--){const m=M[i];if(m.d===e.d&&m.q===e.q&&m.n===e.n&&!m.w){x=m;break}}
           if(!x){x=Object.assign({},e);M.push(x);ST.snapNiet=M.slice(-60)}x.w=v.slice(0,300);save()}
-        w.replaceWith(Object.assign(document.createElement('p'),{className:'sub snap-ok',textContent:(v?'Bewaard. ':'')+'Vraag deze stap ook aan je docent of bijlesdocent. Ga nu gewoon verder.'}))}};
+        w.replaceWith(Object.assign(document.createElement('p'),{className:'sub snap-ok',textContent:(v?'Bewaard. ':'')+'Je ouder ziet je vraag vandaag. Je kunt hem ook aan je docent stellen. Ga nu verder met de volgende stap.'}))}};
     d.appendChild(b)}
   function guide(q,n){
     const box=el.querySelector('#steps');
