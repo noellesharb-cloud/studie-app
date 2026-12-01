@@ -1384,7 +1384,7 @@ const Q=[
  a:'$y = 0,02x²$',f:[['$y = 0,005x²$','Je hebt $x = 60$ ingevuld. 60 cm is de hele afstand AB; A ligt bij $x = 30$.'],['$y = 0,6x²$','Je bent het kwadraat vergeten: $18 = a · 30²$, dus delen door 900, niet door 30.'],['$y = 50x²$','Je hebt $900 : 18$ gedaan. Het is andersom: $a = 18 : 900 = 0,02$.']]},
 /* ===== Opdracht L1 (Teams, huiswerk wo 2 dec, 'bespreken oefentoets 2'): f hyperbool, g parabool, h wortel. Op het blad stonden de antwoorden
    van K1 (kopieerfout), dus zelf uitgerekend. Snijpunten f-h en f-g kun je in klas 2 niet met de balans oplossen: tabel of tekening, en controleren door invullen. ===== */
-{id:'l1a',o:'hyp',nr:'Opdracht L1a',q:'Gegeven is $f: y = -2 + [[-2|-x + 2]]$.<br>Bereken de verticale asymptoot van f.',
+{id:'l1a',nu:'2026-12-01',o:'hyp',nr:'Opdracht L1a',q:'Gegeven is $f: y = -2 + [[-2|-x + 2]]$.<br>Bereken de verticale asymptoot van f.',
  denk:'De VA zit waar de noemer (onder de deelstreep) 0 is.',
  st:[S('Onder de deelstreep $= 0$.','$-x + 2 = 0$ &nbsp;|$-2$|'),S('Haal de $+ 2$ weg: aan beide kanten min 2.','$-x = -2$'),S('Je wilt $x$, niet $-x$. Waar komt $-1$ vandaan? $-x$ is hetzelfde als $-1 · x$. Om alleen $x$ over te houden, deel je beide kanten door dat getal: $-1$. Min gedeeld door min is plus.','$-x = -2$ &nbsp;|$: -1$|<br>$x = 2$'),S('Notatie: een asymptoot is een lijn, dus schrijf de vergelijking.','VA: $x = 2$')],
  a:'VA: $x = 2$',f:[['VA = $2$','Fout op de toets: een asymptoot is een lijn. Schrijf de vergelijking: VA: $x = 2$.'],['VA: $x = -2$','Controle: $-(-2) + 2 = 4$, niet 0. Bij $x = 2$: $-2 + 2 = 0$ ✓'],['VA: $y = -2$','$y = -2$ is de horizontale asymptoot. Een verticale lijn schrijf je als $x = …$'],['VA: $y = 2$','Een verticale lijn schrijf je als $x = …$']]},

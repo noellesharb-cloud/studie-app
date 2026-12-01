@@ -101,6 +101,20 @@ window.Oefen=(()=>{
       goed:schoon(goedTxt(q)).slice(0,800)})}
   function done(){Oefen.cur=null}
 
+  /* ---------- nieuwe uitleg (afspraak 1 dec 2026): drukte ze op 'Deze stap snap ik niet' en is die stap daarna verbeterd
+     (vraag krijgt nu:'YYYY-MM-DD' in het vakbestand), dan krijgt ze de verbeterde stap te zien en maakt ze de som opnieuw.
+     Daarna krijgt de melding ok = datum. Zet nu op de dag dat je de stap verbetert; alleen meldingen van die dag of eerder tellen. ---------- */
+  function nuOpen(vd){const v=vw(vd);if(!v||!v.Q)return [];const st=Oefen.ctx.state(vd),QX=Object.fromEntries(v.Q.map(q=>[q.id,q])),G={};
+    (st.snapNiet||[]).forEach(m=>{const q=QX[m.q];if(!m.ok&&q&&q.nu&&q.nu>=m.d)(G[m.q]=G[m.q]||{q,ms:[]}).ms.push(m)});return Object.values(G)}
+  const dagNl=d=>{const x=new Date(d+'T12:00');return ['zondag','maandag','dinsdag','woensdag','donderdag','vrijdag','zaterdag'][x.getDay()]+' '+x.getDate()+'-'+(x.getMonth()+1)};
+  function nuKaart(){const L=nuOpen(vid);if(!L.length)return '';
+    return `<div class="card stack plan nu-k"><span class="tag">Nieuwe uitleg voor jou</span>
+      ${L.map(({q,ms})=>{const ns=[...new Set(ms.map(m=>m.n))].sort((a,b)=>a-b),w=ms.filter(m=>m.w).map(m=>m.w);
+        return `<div class="stack"><p style="margin:0">Op ${dagNl(ms[0].d)} snapte je stap ${ns.join(' en ')} niet bij <b>${esc(nrTag(q))}</b>.${w.length?` Je schreef: “${esc(w[w.length-1])}”`:''}</p>
+        <p style="margin:0">Je vraag is gezien en de uitleg is aangepast. Lees de stappen rustig door. De uitkomsten zitten achter een klik: bedenk ze eerst zelf.</p>
+        ${(q.st||[]).map((x,i)=>`<div class="step${ns.includes(i+1)?' nu-hier':''}"><span class="tag">Stap ${i+1}${ns.includes(i+1)?' · hier liep je vast':''}</span><div>${fmt(x.t)}</div>${x.s?`<details><summary class="sub">Laat de uitkomst van deze stap zien</summary><div class="res">${fmt(x.s)}</div></details>`:''}</div>`).join('')}
+        <button class="btn" data-nu="${q.id}">Maak de som nu nog een keer</button></div>`}).join('<hr>')}
+      <p class="sub" style="font-size:.85rem;margin:0">Snap je het nog steeds niet? Druk dan gewoon weer op 'Deze stap snap ik niet' en schrijf erbij wat je nu niet snapt.</p></div>`}
   /* ---------- startscherm van een vak ---------- */
   function home(){
     Oefen.cur=vid;
@@ -127,6 +141,7 @@ window.Oefen=(()=>{
     el.innerHTML=`
     ${top('Alle vakken',V.kop)}
     <h2>${V.naam}</h2>
+    ${nuKaart()}
     ${bh?`<div class="card stack plan"><span class="tag">Bijhouden · ${V.PN[focusPar]||focusPar}</span>
       <p>Dit heb je net in de les en als huiswerk gehad. Zo blijft het hangen:</p>
       ${tbAan?(tbKlaar?`<p class="sub" style="font-size:.9rem;margin:0">✓ Terugblik van vandaag gedaan.</p>`:tbIds.length?`<button class="btn" id="bh-tb">1. Terugblik: oude stof (${tbIds.length} ${tbN()===5?'sommen':'vragen'}, ongeveer ${V.openTerug?8:5} min)</button>`:`<p class="sub" style="font-size:.9rem;margin:0">Terugblik: vandaag niets. Wat je eerder leerde, zit nog vers.</p>`):''}
@@ -163,6 +178,7 @@ window.Oefen=(()=>{
     el.querySelectorAll('[data-pt]').forEach(b=>b.onclick=()=>ptoets(b.dataset.pt));
     el.querySelectorAll('[data-tt]').forEach(b=>b.onclick=()=>ttoets(b.dataset.tt));
     el.querySelector('#kort').onclick=()=>start('oefen',kortIds(),'Korte ronde');
+    el.querySelectorAll('[data-nu]').forEach(b=>b.onclick=()=>{start('oefen',[b.dataset.nu],'Nieuwe uitleg · nog een keer');R.nu=1});
     const ka=el.querySelector('#kaart');if(ka)ka.onclick=kaartMenu;
     el.querySelectorAll('[data-bp]').forEach(b=>b.onclick=()=>kStart(shuf(begVan(b.dataset.bp)),false));
     const q=x=>el.querySelector(x);
@@ -999,6 +1015,7 @@ window.Oefen=(()=>{
      Niet als een ouder in de app kijkt. ---------- */
   const dagStr=n=>`${n.getFullYear()}-${String(n.getMonth()+1).padStart(2,'0')}-${String(n.getDate()).padStart(2,'0')}`;
   function inzetRec(q,it,ok,jij){if(!R||(Oefen.ctx.ouder&&Oefen.ctx.ouder()))return;
+    if(R.nu)(ST.snapNiet||[]).forEach(m=>{if(m.q===q.id&&!m.ok&&q.nu&&q.nu>=m.d){m.ok=vandaag();m.okG=ok?1:0}});
     const I=ST.inzet=ST.inzet||[],nu=Date.now(),sec=t=>Math.round(Math.max(0,Math.min(t,3600000))/1000);
     if(!(q.id in R.first))srRec(q.id,ok&&!R.helped[q.id]&&!R.stepErr[q.id]);
     R.ik=R.ik||nu.toString(36);let r=I.find(x=>x.k===R.ik);
@@ -1275,7 +1292,7 @@ window.Oefen=(()=>{
       if(!A||!Object.keys(A).length||(st.inzet||[]).some(r=>r.hw===h.id&&r.d===dag))return null;return {h,D,A,QX:Object.fromEntries(D.Q.map(q=>[q.id,q]))}}).filter(Boolean);
     const vraagTxt=(Q,x)=>x.q?esc(x.q):fmt(String(Q.tv||Q.q).replace(/<button[\s\S]*?<\/button>/g,''));
     const snapVan=(D,id)=>(Oefen.ctx.state(D.id).snapNiet||[]).filter(m=>m.d===dag&&(!id||m.q===id));
-    const snapHtml=l=>l.map(m=>`<div class="iz-snap"><b>Snapte stap ${m.n} niet</b>${m.t?`: <span class="sub">${fmt(esc(m.t))}</span>`:''}${m.w?`<div>Zij schreef: “${esc(m.w)}”</div>`:''}</div>`).join('');
+    const snapHtml=l=>l.map(m=>`<div class="iz-snap"><b>Snapte stap ${m.n} niet</b>${m.t?`: <span class="sub">${fmt(esc(m.t))}</span>`:''}${m.w?`<div>Zij schreef: “${esc(m.w)}”</div>`:''}${m.ok?`<div class="sub">Nieuwe uitleg gezien en opnieuw gemaakt op ${esc(m.ok)}: ${m.okG?'goed':'nog fout'}.</div>`:''}</div>`).join('');
     const kaart=(D,Q,x)=>{const sn=snelX(D,Q,x),f=x.f||'',nz=nietTeZien(x),ga=geenAntw(Q,x),goed=goedVol(Q,x),sp=snapVan(D,x.i);
       const extra=[f.includes('r')?'herkansing':'',f.includes('v')?'in andere woorden of met andere getallen':'',f.includes('h')?'met stap-voor-stap-hulp':'',
         x.e?x.e+(x.e===1?' stap':' stappen')+' eerst fout':'',f.includes('z')?'zelf nagekeken':''].filter(Boolean);
@@ -1323,6 +1340,7 @@ window.Oefen=(()=>{
     el.querySelector('#back').onclick=terug;el.querySelector('#izterug').onclick=terug;scrollTo(0,0)}
   return {ctx:null,cur:null,
     /* inzet voor de ouder: samenvatting van een dag, en de hele pagina */
+    nieuweUitleg(vd){return nuOpen(vd).length},
     inzetSamen(dag){const V2=inzetDag(dag);return {vakken:V2.map(v=>({id:v.id,naam:v.D.naam,n:v.n,goed:v.goed,snel:v.snel,zelf:v.zelf,ga:v.ga})),ga:V2.reduce((a,v)=>a+v.ga,0),n:V2.reduce((a,v)=>a+v.n,0),goed:V2.reduce((a,v)=>a+v.goed,0),snel:V2.reduce((a,v)=>a+v.snel,0),zelf:V2.reduce((a,v)=>a+v.zelf,0),snap:V2.reduce((a,v)=>a+(v.st.snapNiet||[]).filter(m=>m.d===dag).length,0)}},
     inzet:inzetView,
     /* t = de toets waarvoor ze oefent (alleen bij mode 'toets'): {naam, stof:[par], norm:75} */
