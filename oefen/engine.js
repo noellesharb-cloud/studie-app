@@ -449,6 +449,7 @@ window.Oefen=(()=>{
     /* vakken met open toetsen (levensbeschouwing): meerkeuzevraag met open versie wordt open gesteld, behalve bij opwarmen en herkansing */
     if(QM[it.id].open&&R.mode!=='opwarm'&&R.mode!=='stap'&&R.mode!=='ttoets'&&!it.retry){const b=QM[it.id],o=b.open;return askOpen(Object.assign({},b,{t:'open',q:o.q||b.q,k:o.k,vb:o.vb}),Object.assign({},it,{alt:false}),s)}
     if(q.t==='open')return askOpen(q,it,s);
+    if(tekenZelf(q))return askTekenZelf(q,it,s);
     if(q.in)return askTyped(q,it,s);
     if(tvorm(q,it))return askToets(q,it,s);
     const opts=shuf([[q.a,1],...q.f.map(x=>Array.isArray(x)?x:[x,''])]),guided=(R.mode==='stap'||(R.hw&&it.retry))&&hasSt(q),two=opts.some(o=>o[0].includes('<svg'));
@@ -542,6 +543,28 @@ window.Oefen=(()=>{
           if(!x){x=Object.assign({},e);M.push(x);ST.snapNiet=M.slice(-60)}x.w=v.slice(0,300);save()}
         w.replaceWith(Object.assign(document.createElement('p'),{className:'sub snap-ok',textContent:(v?'Bewaard. ':'')+'Je ouder ziet je vraag vandaag. Je kunt hem ook aan je docent stellen. Ga nu verder met de volgende stap.'}))}};
     d.appendChild(b)}
+  /* ---------- tekenen in je schrift (afspraak 1 dec 2026) ----------
+     Eerst kies ze uit vier bijna gelijke plaatjes 'welke lijkt op de jouwe'. Op 1 dec tekende ze L1g helemaal goed en klikte
+     ze het verkeerde plaatje aan: dan meet de app het kiezen, niet het tekenen. Nu: eerst tekenen, dan de goede tekening zien,
+     zelf vergelijken met een lijstje controlepunten; bij 'nee' de bekende fouten (de uitleg van de foute plaatjes). */
+  const tekenZelf=q=>tvVak()&&/^\s*Teken in je schrift/i.test(String(q.q||''))&&String(q.a||'').includes('<svg');
+  function askTekenZelf(q,it,s){
+    q=Object.assign({},q,{q:String(q.q).replace(/(<br>\s*)?Welke [^?]*(lijkt|hoort)[^?]*\?\s*$/i,'').trim(),denk:String(q.denk||'').replace(/Schrik je van de breuk\?.*?rekenmachine\.\s*/,'')});
+    el.innerHTML=`${kop(it,q,s,false)}
+    <div class="card stack" id="tz"><p>Teken het eerst helemaal in je schrift, met je tabel erbij. Klaar? Dan vergelijk je met de goede tekening.</p>
+      <button class="btn" id="tzk">Ik ben klaar, laat de goede tekening zien</button></div><div id="fb"></div>`;
+    el.querySelector('#stop').onclick=stopRonde;
+    el.querySelector('#tzk').onclick=()=>{const fouten=(q.f||[]).map(x=>Array.isArray(x)?x[1]:'').filter(Boolean);
+      el.querySelector('#tz').innerHTML=`<span class="tag">Zo hoort het</span><div class="res">${fmt(q.a)}</div>
+        ${q.denk?`<div class="sub"><b>Controleer:</b> ${fmt(q.denk)}</div>`:''}
+        <p><b>Lijkt jouw tekening hierop?</b> Kijk naar de asymptoten of het randpunt, de punten en welke kant de grafiek op gaat. Een beetje scheef getekend is niet erg.</p>
+        <div class="row" style="gap:8px;flex-wrap:wrap"><button class="btn" id="tzj">Ja, mijn tekening klopt</button><button class="btn ghost" id="tzn">Nee, er zit een verschil in</button></div>`;
+      el.querySelector('#tzj').onclick=()=>{el.querySelector('#tz').querySelectorAll('button').forEach(b=>b.remove());
+        finishCustom(q,it,true,'<div class="fb ok"><div class="head">Goed getekend!</div></div>','(tekening klopt, zelf vergeleken)')};
+      el.querySelector('#tzn').onclick=()=>{el.querySelector('#tz').querySelectorAll('button').forEach(b=>b.remove());
+        finishCustom(q,it,false,`<div class="fb bad"><div class="head">Goed dat je het ziet.</div>${fouten.length?'<div>Veel gemaakte fouten bij deze tekening:</div><ul>'+fouten.map(f=>'<li>'+fmt(f)+'</li>').join('')+'</ul>':''}<div>Verbeter je tekening in je schrift met de goede tekening ernaast.</div></div>`,'(tekening anders, zelf vergeleken)')}};
+    scrollTo(0,0);
+  }
   /* ---------- stappen zelf invullen (afspraak 1 dec 2026) ----------
      Bij wiskunde en natuurkunde (tvVak) kan ze een stap niet meer openen zonder iets te doen: ze typt wat ze bij die stap opschrijft,
      en de app kijkt na. Fout: uitleg (een bekende fout uit de keuzes, of het minteken) en nog een poging; tweede keer fout: de goede stap.
