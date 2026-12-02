@@ -288,6 +288,8 @@ const i=V.SECS.findIndex(s=>s.par==='tv');V.SECS.splice(i<0?V.SECS.length:i,0,..
 V.Q.push(...Q);
 Object.assign(V.SNAP,SNAP);
 V.PN.tg='Oefenblok: tabellen en snijpunten';
+/* app rekende 'VA: X=8' en 'x=3en y=4' fout in de paragraaftoets §3.4 van 2 dec (zie herstelGoed in engine.js) */
+V.herstel=(V.herstel||[]).concat([{k:'2dec-va',goed:['h52d','h57b'],rid:'mx6eak4v'}]);
 V.leer=['tg',...(V.leer||[]).filter(p=>p!=='tg')];
 V.custom=Object.assign(V.custom||{},{snij:drawSnij});
 V.GENT={K,G,SN,TB,FE,SQ};

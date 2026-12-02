@@ -72,7 +72,7 @@ window.Oefen=(()=>{
      extra = het huiswerk dat nu open staat: dat is meteen aan de beurt. */
   const vw=(id,extra)=>window.Gate?Gate.view(id,extra):VAKDATA[id];
   function load(id,extra){vid=id;VF=VAKDATA[id];ST=Oefen.ctx.state(id);V=vw(id,extra);QM=Object.fromEntries(VF.Q.map(q=>[q.id,q]));
-    ST.best=ST.best||{};ST.wrong=(ST.wrong||[]).filter(x=>QM[x]);ST.wrongB=ST.wrongB||[];ST.ptoets=ST.ptoets||{};NORM=null;TSTOF=null;PTOT=null;ST.hw=ST.hw||{};if(ST.sr)Object.keys(ST.sr).forEach(k=>{if(!QM[k])delete ST.sr[k]});geenPogingHerstel();}
+    ST.best=ST.best||{};ST.wrong=(ST.wrong||[]).filter(x=>QM[x]);ST.wrongB=ST.wrongB||[];ST.ptoets=ST.ptoets||{};NORM=null;TSTOF=null;PTOT=null;ST.hw=ST.hw||{};if(ST.sr)Object.keys(ST.sr).forEach(k=>{if(!QM[k])delete ST.sr[k]});geenPogingHerstel();herstelGoed();}
   /* geen poging (afspraak 14 nov): 'ik kan nu niet vertalen' werd zelf goed gerekend. Zo'n antwoord telt altijd als fout.
      Alleen korte antwoorden die over de vraag zelf gaan (kan niet, weet niet, lukt niet, later, ?), zodat een echte vertaling
      als 'ik kan niet zwemmen' niet wordt afgekeurd. */
@@ -91,6 +91,16 @@ window.Oefen=(()=>{
     (ST.inzet||[]).forEach(r=>(r.q||[]).forEach(x=>{const Q=QM[x.i];if(!Q||!x.ok||!(x.f||'').includes('z')||!geenPoging(x.j,Q))return;
       x.ok=0;x.ga=1;n++;if(!ST.wrong.includes(x.i))ST.wrong.push(x.i);if(ST.sr)delete ST.sr[x.i];
       const a=r.hw&&ST.hwAns&&ST.hwAns[r.hw]&&ST.hwAns[r.hw][x.i];if(a)a.ok=false}));
+    if(n)save()}
+  /* antwoord dat de app ten onrechte fout rekende, achteraf goed zetten (2 dec 2026). Draait op HAAR apparaat bij het laden,
+     want een wijziging rechtstreeks in Supabase overschrijft haar open pagina weer. V.herstel = [{k, goed:[vraag-id's], rid?}];
+     elke k één keer (ST.herstel). rid = ronde in inzet (die vragen daar ok:1); van een paragraaftoets met die rid ook g+1. */
+  function herstelGoed(){if(Oefen.ctx.ouder&&Oefen.ctx.ouder())return;const L=V.herstel||[];if(!L.length)return;ST.herstel=ST.herstel||[];let n=0;
+    L.forEach(h=>{if(ST.herstel.includes(h.k))return;ST.herstel.push(h.k);n++;
+      ST.wrong=(ST.wrong||[]).filter(x=>!h.goed.includes(x));
+      h.goed.forEach(id=>{ST.sr=ST.sr||{};ST.sr[id]=[1,dagStr(new Date(Date.now()+3*864e5))];});
+      let g=0;(ST.inzet||[]).forEach(r=>{if(h.rid&&r.k!==h.rid)return;(r.q||[]).forEach(x=>{if(h.goed.includes(x.i)&&!x.ok&&!(x.f||'').includes('r')){x.ok=1;x.hersteld=vandaag();g++}})});
+      if(h.rid)Object.values(ST.ptoets||{}).forEach(p=>(p.rondes||[]).forEach(rd=>{if(rd.rid===h.rid&&g){rd.g=Math.min(rd.t,rd.g+g);rd.c=Math.round((1+9*rd.g/rd.t)*10)/10;p.laatst=rd.c;p.best=Math.max(p.best||0,rd.c)}}))});
     if(n)save()}
   /* open vragen en vertalingen (afspraak 14 nov): wat ze in een toets zelf goed rekent, gaat naar de ouder om na te kijken */
   const openNaarOuder=()=>!!(R.exam&&R.rid&&Oefen.ctx.nakijk);
