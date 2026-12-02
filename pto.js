@@ -20,7 +20,7 @@ window.PTO={
    {t:'Woordenlijst: werkwoorden met vaste voorzetsels, woorden 1 t/m 80'},
    {t:'Cursus 4 Taal §5 Beeldspraak (blz. 98-99 + hand-out en PowerPoint)'},
    {t:'Cursus 5 Grammatica zinsdelen §3 en §5 (blz. 210-211 en 214-215)'},
-   {t:'Cursus 5 Grammatica woordsoorten §6 (blz. 212-213 en 216-217)',app:'Blz. 212-213, wederkerig en wederkerend voornaamwoord, staat in de app'},
+   {t:'Cursus 5 Grammatica woordsoorten §6 (blz. 212-213 en 216-217)',app:'Staat in de app: blz. 212-213 (wederkerig en wederkerend voornaamwoord) en blz. 216-217 (aanwijzend, vragend en onbepaald voornaamwoord)'},
    {t:'Cursus 7 Spelling §4 Koppelteken en weglatingsstreepje (blz. 254-255)'},
    {t:'Cursus 7 Spelling werkwoorden §11 Engelse werkwoorden (blz. 262-263)'}]},
   {p:3,k:/schrijf|recensie/i,kop:'Schrijfvaardigheid',stof:[

@@ -230,7 +230,7 @@ V.SECS.filter(s=>V.nietInToets.includes(s.id)).forEach(s=>s.sub+=' · pas voor d
 
 /* Proeftoets zoals de repetitie: vaste verdeling over de onderdelen (20 vragen).
    Per paragraaf eerst een vraag uit de docentonderdelen (D), daarna uit het boek. Open vragen niet (zelf opschrijven kan wel). */
-const VERD=[['4',3],['z3',2],['z5',4],['vz',2],['b5',5],['s4',2],['s11',2]];
+const VERD=[['4',3],['6',2],['z3',2],['z5',3],['vz',2],['b5',4],['s4',2],['s11',2]];
 const DOC={b5:3,z5:1,'4':1,s4:1,s11:1};
 V.proefIds=function(shuf){
  const W=this&&this.SECS?this:V,uit=[];   /* this = vak zoals de engine hem geeft (bij een toets alleen de aangevinkte toetsstof) */
