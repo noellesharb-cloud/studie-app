@@ -1314,7 +1314,7 @@ function sucBind(root){
   root.querySelectorAll('[data-sucweg]').forEach(b=>b.onclick=()=>{const S=OEF.successen;if(!S)return;S.lijst=(S.lijst||[]).filter(s=>s.id!==b.dataset.sucweg);sucSave();render()})}
 function rVandaag(){
   awCheck();
-  const B=blokStatus(dag),L=logDag(dag),open=B.filter(b=>!b.done&&!b.later);
+  const B=volgSort(blokStatus(dag),dag),L=logDag(dag),open=B.filter(b=>!b.done&&!b.later);
   /* toch gedaan wat de ouder had doorgeschoven: dan hoeft het niet meer ingehaald te worden */
   if(canWrite&&db&&B.some(b=>b.schuifWeg)){B.filter(b=>b.schuifWeg).forEach(b=>delLog(dag,'schuif-'+b.key,true));SCHED=null}
   const zelf=B.filter(b=>!b.auto&&b.done&&!b.ok&&(b.hwt?hwLog(b.hwt.id)&&!b.hwt.klaar:L.some(e=>e.key===b.key)));
@@ -1365,6 +1365,7 @@ function rVandaag(){
   ${isOuder()&&canWrite&&!vrijDag(dag)&&dag>=today()&&!stempel(dag)?`<details class="note" id="vrij-f"><summary style="cursor:pointer"><b>Kan ze ${dag===today()?'vandaag':'deze dag'} niets doen?</b></summary><span>Ziek, een optreden, iets anders dat voorgaat: maak er een vrije dag van. Dan staat er niets op het plan en blijft haar reeks staan. Toetsvoorbereiding verdeelt de app opnieuw over de dagen die er nog zijn; inhaalblokken gaan naar de eerstvolgende vrijdag of zaterdag met ruimte. Meer tijd geven op een vrijdag, zaterdag of zondag kan bij Week → Leertijd per dag.</span>
     <span class="row" style="margin-top:6px"><input class="nm" id="vrij-r" placeholder="Reden (bijv. optreden)" style="flex:1;min-width:0"><button class="btn" id="vrij-ok">Vrije dag maken</button></span></details>`:''}
   ${extraForm(B)}
+  ${volgForm(B)}
   <div class="stack">${B.map((b,i)=>(b.later&&!(B[i-1]||{}).later?`<div class="note"><b>Bijgekomen nadat je dag al af was</b><span>Je had alles van ${dag===today()?'vandaag':'deze dag'} al gedaan toen dit erbij kwam. Het hoeft ${dag===today()?'vandaag':'die dag'} niet meer en je reeks blijft staan. Doe je het toch, dan telt het als extra.</span></div>`:'')+(b=>{if(b.schuif)return schuifRij(b);const v=vakOf(b.vak),gk=goedkeur(b)+schuifKnop(b);
     if(b.auto==='opwarm')return `<div class="blk${b.done?' done':''}"><span class="ck">${b.done?'✓':''}</span><span class="tx">${esc(b.titel)}<small>${esc(b.uit)}</small>
       <span class="row" style="margin-top:8px"><button class="btn${b.rs?' ghost':''}" data-sprint="reken">${b.rs?'✓ ':''}Rekensprint</button>${RR()?`<button class="btn${b.rr?' ghost':''}" data-rr="1">${b.rr?'✓ ':''}Rekenregels van vandaag</button>`:''}</span>${gk}</span><span class="mn">${b.min} min</span></div>`;
@@ -1418,6 +1419,9 @@ function rVandaag(){
   const hwt=$('#hwaf-terug');if(hwt)hwt.onclick=()=>zetDag(volgendeSchooldag(dag),{hwAf:0});
   const eok=$('#ext-ok');if(eok)eok.onclick=()=>{const vid=$('#ext-vak').value,m=+$('#ext-min').value,ex=((dagSet(dag)||{}).extra||[]).filter(x=>x.vid!==vid);EXT_OPEN=true;zetDag(dag,{extra:[...ex,{vid,min:m}]})};
   document.querySelectorAll('[data-extdel]').forEach(b=>b.onclick=()=>{const ex=((dagSet(dag)||{}).extra||[]).slice();ex.splice(+b.dataset.extdel,1);EXT_OPEN=true;zetDag(dag,{extra:ex})});
+  document.querySelectorAll('[data-vo]').forEach(b=>b.onclick=()=>{const G=[];B.filter(x=>!x.later).forEach(x=>{const g=volgGrp(x);if(!G.includes(g))G.push(g)});
+    const i=+b.dataset.vo,j=i+(+b.dataset.dir);if(j<0||j>=G.length)return;[G[i],G[j]]=[G[j],G[i]];VO_OPEN=true;zetDag(dag,{volg:G})});
+  const vor=$('#vo-reset');if(vor)vor.onclick=()=>{VO_OPEN=true;zetDag(dag,{volg:null})};
   const vok=$('#vrij-ok');if(vok)vok.onclick=()=>zetDag(dag,{vrij:1,reden:($('#vrij-r').value||'').trim()||'Vrije dag'});
   const vwg=$('#vrijweg');if(vwg)vwg.onclick=()=>zetDag(dag,{vrij:0});
   document.querySelectorAll('[data-ontschuif]').forEach(x=>x.onclick=ev=>{ev.stopPropagation();SCHED=null;delLog(dag,'schuif-'+x.dataset.ontschuif)});
@@ -1626,11 +1630,28 @@ function extraForm(B){if(!isOuder()||!canWrite||vrijDag(dag)||dag<today()||stemp
     <span class="row" style="margin-top:6px;gap:8px"><select class="sel" id="ext-vak" aria-label="Vak">${V.map(x=>`<option value="${x.v.id}">${esc(x.v.naam)} (toets ${esc(nice(x.t.datum))})</option>`).join('')}</select>
     <select class="sel" id="ext-min" aria-label="Minuten">${[20,30,45,60].map(m=>`<option value="${m}"${m===30?' selected':''}>${m} min</option>`).join('')}</select><button class="btn" id="ext-ok">Toevoegen</button></span></details>`}
 let EXT_OPEN=false;
+/* volgorde van de blokken zelf kiezen (afspraak 2 dec 2026): de ouder zet per dag de vakken in een volgorde, zodat ze begint met wat
+   het belangrijkst is (bijv. geschiedenis vóór levensbeschouwing). Wat onderaan staat, is wat het minst erg is als het niet lukt.
+   Opslag SET.dagen[d].volg = [groep,...]; groep = vak-id (opwarmen voor een vak hoort bij dat vak), of opwarm / hw / sprint.
+   Alleen de weergave verandert: tijd tellen per vak, reeks en plan blijven hetzelfde. Blokken binnen een vak houden hun volgorde. */
+const volgGrp=b=>b.cv||b.vak||b.soort||b.key;
+function volgSort(B,d){const V=(dagSet(d)||{}).volg;if(!Array.isArray(V)||!V.length)return B;const ix=g=>{const i=V.indexOf(g);return i<0?V.length:i};
+  return B.map((b,i)=>({b,i})).sort((x,y)=>(x.b.later?1:0)-(y.b.later?1:0)||ix(volgGrp(x.b))-ix(volgGrp(y.b))||x.i-y.i).map(x=>x.b)}
+const volgNaam=g=>g==='opwarm'?'Opwarmen: rekenen':g==='hw'?'Huiswerk uit SOMtoday':g==='sprint'?'Sprint':(vakOf(g)?.naam||VAKDATA[g]?.naam||g);
+let VO_OPEN=false;
+function volgForm(B){if(!isOuder()||!canWrite||vrijDag(dag)||dag<today()||stempel(dag))return '';
+  const G=[];B.filter(b=>!b.later).forEach(b=>{const g=volgGrp(b);if(!G.includes(g))G.push(g)});if(G.length<2)return '';
+  const eigen=Array.isArray((dagSet(dag)||{}).volg);
+  return `<details class="note" id="vo-f"${VO_OPEN?' open':''}><summary style="cursor:pointer"><b>Volgorde van de blokken</b>${eigen?' <span class="sub">(door jou gekozen)</span>':''}</summary>
+    <span>Zet bovenaan waar ze mee begint. Onderaan staat wat het minst erg is als het ${dag===today()?'vandaag':'die dag'} niet lukt. Geldt alleen voor ${dag===today()?'vandaag':esc(nice(dag))}; de tijd en het plan blijven hetzelfde.</span>
+    ${G.map((g,i)=>`<span class="row" style="justify-content:space-between;margin-top:4px;flex-wrap:nowrap"><span><b>${i+1}.</b> ${esc(volgNaam(g))}</span><span class="row" style="gap:6px;flex-wrap:nowrap">
+      <button class="btn ghost" data-vo="${i}" data-dir="-1" aria-label="Omhoog"${i?'':' disabled'}>↑</button><button class="btn ghost" data-vo="${i}" data-dir="1" aria-label="Omlaag"${i<G.length-1?'':' disabled'}>↓</button></span></span>`).join('')}
+    ${eigen?'<button class="link" id="vo-reset" style="align-self:flex-start;margin-top:4px">Terug naar de volgorde van de app</button>':''}</details>`}
 /* ---------- tab: week ---------- */
 /* leertijd per dag (afspraak 20 nov): vrijdag, zaterdag en zondag van de komende weken */
 let DG_OPEN=false;
 function zetDag(d,x){const D=SET.dagen=JSON.parse(JSON.stringify(SET.dagen||{})),o=Object.assign({},D[d]||{},x);
-  if(o.min==null)delete o.min;if(!o.vrij){delete o.vrij;delete o.reden}if(!o.hwAf)delete o.hwAf;if(!Array.isArray(o.extra)||!o.extra.length)delete o.extra;
+  if(o.min==null)delete o.min;if(!o.vrij){delete o.vrij;delete o.reden}if(!o.hwAf)delete o.hwAf;if(!Array.isArray(o.extra)||!o.extra.length)delete o.extra;if(!Array.isArray(o.volg)||!o.volg.length)delete o.volg;
   Object.keys(D).forEach(k=>{if(k<addDays(today(),-60))delete D[k]});
   if(Object.keys(o).length)D[d]=o;else delete D[d];SCHED=null;INH=null;saveSet(['dagen']);render()}
 function dagenKaart(dis){const R=[];for(let d=today(),k=0;k<42;d=addDays(d,1),k++){const g=pd(d).getDay();if((g===5||g===6||g===0)&&!(vakantieVan(d)&&!eigenVrij(d)&&vrijDag(d)))R.push(d)}
