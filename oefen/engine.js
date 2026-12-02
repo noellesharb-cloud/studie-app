@@ -711,6 +711,8 @@ window.Oefen=(()=>{
     const m=t.match(/^(-?\d[\d.]*(?:,\d+)?)\s*[a-zA-Z°%³²µ\/^\d .]*$/);if(!m)return null;
     let x=m[1];if(x.includes(','))x=x.replace(/\./g,'').replace(',','.');else if(/^\-?\d{1,3}(\.\d{3})+$/.test(x))x=x.replace(/\./g,'');
     const n=Number(x);return isFinite(n)?n:null};
+  /* label voor het antwoord weglaten (2 dec: 'VA: X=8' werd fout gerekend terwijl het antwoord x = 8 was). Ook 'dus …' en 'antwoord: …'. */
+  const zonderLabel=t=>String(t??'').replace(/^\s*(?:dus|antw(?:oord)?\.?)\s+(?=\S)/i,'').replace(/^\s*[A-Za-z][A-Za-z .]{0,14}:\s*(?=\S)/,'').replace(/^\s*(?:dus)\s+(?=\S)/i,'');
   const tvVak=()=>V.reken!==false;
   /* kiezen hoort bij de vraag (welke tabel, welke grafiek lijkt op de jouwe): dan blijven de keuzes, ook in de toetsvorm (16 nov) */
   const kiesVraag=q=>q.mc||String(q.a??'').includes('<svg')||/^(bij )?welke (tabel|grafiek)/i.test(String(q.q??'').trim());
@@ -774,7 +776,7 @@ window.Oefen=(()=>{
     /* soort antwoord: een getal (de app kijkt na), een formule (de app kijkt na), of iets anders (zelf nakijken).
        Afspraak 12 nov: ze typt altijd eerst haar eindantwoord, ook als de app het niet kan nakijken. Zo kan ze niet doorklikken
        en ziet de ouder in het overzicht wat ze opschreef. */
-    const TB=tabelUit(q.a),g=TB?null:eindGetal(q.a),fm=!TB&&g==null&&FM.kan(q.a),soort=TB?'tabel':g!=null?'getal':fm?'formule':'tekst';
+    const qa=zonderLabel(q.a),TB=tabelUit(q.a),g=TB?null:eindGetal(qa),fm=!TB&&g==null&&FM.kan(qa),soort=TB?'tabel':g!=null?'getal':fm?'formule':'tekst';
     el.innerHTML=`${kop(it,q,s,false)}
     <div class="card stack"><span class="tag">Toetsvorm</span><p>${soort==='tabel'?'Maak de tabel eerst op papier, zoals op de toets. Neem hem daarna over in de vakjes hieronder.':soort!=='tekst'?'Werk de vraag helemaal uit op papier, zoals op de toets: met formule, invullen, uitkomst en eenheid.':'Schrijf je antwoord op papier, zoals op de toets: in hele zinnen, met de reden erbij.'}${R.mode==='tvorm'?'':R.exam?' Zo gaat het ook op de echte toets.':' Deze had je eerder al goed, dus nu zonder hulp.'}</p>
       ${soort==='tabel'?`<label class="sub">Vul de tabel in zoals in je schrift. Een breuk typ je als 3/4 of 2 1/2, een kommagetal met een komma. Bestaat een waarde niet, typ dan een streepje (-).</label>
@@ -795,8 +797,8 @@ window.Oefen=(()=>{
       else if(!typed){el.querySelector('#taerr').textContent='Typ eerst je eindantwoord. Daarna zie je de uitwerking en kun je kijken of het klopte.';ti.focus();return}
       R.tRev=R.tRev||Date.now();
       let goed=null;
-      if(soort==='getal'){const tn=eindGetal(typed),tl=lees(typed);goed=isFinite(tl)?zelfde(tl,g):tn!=null?zelfde(tn,g):FM.check(q.a,typed)===true}
-      else if(soort==='formule')goed=FM.check(q.a,typed);
+      if(soort==='getal'){const tz=zonderLabel(typed),tn=eindGetal(tz),tl=lees(tz);goed=isFinite(tl)?zelfde(tl,g):tn!=null?zelfde(tn,g):FM.check(qa,tz)===true}
+      else if(soort==='formule')goed=FM.check(qa,zonderLabel(typed));
       else if(soort==='tabel'){let alle=true,twijfel=false;tcs.forEach((c,i)=>{const w=celWaarde(TB.y[i+1]),j=celWaarde(c.value);c.readOnly=true;
           let ok=null;if(w==='–')ok=j==='–';else if(typeof w==='number'&&isFinite(w))ok=typeof j==='number'&&zelfde(j,w);
           if(ok===null)twijfel=true;else{c.classList.add(ok?'ok':'bad');if(!ok)alle=false}});
