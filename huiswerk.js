@@ -128,6 +128,8 @@ window.HUISWERK=[
   {id:'2026-12-02-wi',d:'2026-12-02',vak:'wiskunde',t:'Bespreken oefentoets 2: extra opdracht L1',wat:['Maken extra opdracht L1 (zie linkje in SOMtoday)','Oefenen en vragen stellen doe je in je toetsvoorbereiding in de app, niet hier.','# In de app','L1 staat in de app: asymptoten van f, snijpunten van g met de x-as, het randpunt van h, en de snijpunten van f met h en van f met g.','Tip: maak eerst g) (de tekening) of een tabel. De snijpunten van f met h en g vind je met een tabel, en je controleert ze door in te vullen. Bij f en g zijn het er drie!','Let op: op het antwoordenblad staan per ongeluk de antwoorden van K1. Gebruik de uitwerking in de app.'],min:35,app:'wi',par:'3.4',leer:[{titel:'Maken: Opdracht L1',ids:['l1a','l1b','l1c','l1d','l1e','l1f','l1g']}]},
   /* donderdag 3 december: Nederlands oefentoets in de les. Alleen 'leer de stof voor de toetsweek': geen huiswerkblok
      (afspraak ouder 29 nov), de toetsvoorbereiding van de app doet dat. */
+  /* donderdag 3 december: Duits (ouder, 2 dec): hand-out van de les van 2 dec afmaken. Inhoud nog onbekend, staat (nog) niet in de app. */
+  {id:'2026-12-03-du',d:'2026-12-03',vak:'duits',t:'Hand-out van vandaag afmaken',wat:['# Maken','Maak de hand-out af die je woensdag 2 december in de les kreeg.','Leren voor de toets van maandag doe je in je toetsvoorbereiding in de app.'],min:30},
   {id:'2026-12-04-fa',d:'2026-12-04',vak:'frans',t:'Exercices digitaal via Noordhoff',wat:['Maak digitaal via Noordhoff:','Exercice 20c','Exercice 24b','Exercice 24c'],min:20},
   /* Toetsweek 2 (7-11 december), rooster SOMtoday. Toetsdata horen in Cijfers, niet hier.
      ma 7 dec: Duits 9:00, aardrijkskunde 10:30 · di 8 dec: Engels 9:00, geschiedenis 10:30
