@@ -504,6 +504,9 @@ body.pv-aan{overflow:hidden}
 @keyframes awwiebel{0%,100%{transform:rotate(0)}10%{transform:rotate(-5deg)}20%{transform:rotate(5deg)}30%{transform:rotate(0)}}
 .aw-verz{display:flex;flex-wrap:wrap;gap:6px}.aw-verz svg{border-radius:6px;display:block}
 .aw-leeg{width:44px;height:44px;border-radius:6px;border:2px dashed var(--line);display:grid;place-items:center;color:var(--soft);font-weight:800}
+.aw-leeg.zeld{border-color:#f5b91c;color:#f5b91c}.aw.zeld.groot{background:linear-gradient(135deg,#fff6cf,#ffe3ec)}
+.kat-th{display:flex;flex-wrap:wrap;gap:6px}.kat-th span{position:relative}.kat-th img{width:64px;height:64px;object-fit:cover;border-radius:8px;display:block}
+.kat-th button{position:absolute;top:-6px;right:-6px;background:var(--card,#fff);border-radius:50%;width:22px;height:22px;line-height:18px;padding:0;box-shadow:0 1px 3px rgba(0,0,0,.3)}
 </style>
 
 </head>
@@ -529,7 +532,7 @@ body.pv-aan{overflow:hidden}
 <script src="pto.js?v=202612021240"></script>
 <script src="oefen/gate.js?v=202612011820"></script>
 <script src="oefen/engine.js?v=202612012115"></script>
-<script src="oefen/award-art.js?v=202612011820"></script>
+<script src="oefen/award-art.js?v=202612021310"></script>
 <script src="oefen/reken.js?v=202612011820"></script>
 <script src="oefen/woord.js?v=202612011820"></script>
 <script src="oefen/print.js?v=202612011820"></script>
@@ -1276,31 +1279,81 @@ function awPars(id){const V=window.VAKDATA&&VAKDATA[id];if(!V||!Oefen.allePars)r
 function awStand(id){const ps=awPars(id),pt=(OEF[id]||{}).ptoets||{},ok=ps.filter(p=>pt[p]&&pt[p].best>=AW_GRENS);return {ps,ok,nog:ps.filter(p=>!ok.includes(p))}}
 const awLijst=()=>((((OEF.awards||{}).lijst)||[]).slice()).sort((a,b)=>a.d<b.d?1:a.d>b.d?-1:(b.t||0)-(a.t||0));
 function awSave(){if(isOuder()||!db||!GELADEN.oefen)return;const body=JSON.parse(JSON.stringify(OEF.awards));write(()=>db.collection('oefen').doc('awards').set(body))}
+/* 2 dec 2026 (ouder): zeldzame awards. 'kaizen' = bij hetzelfde vak opnieuw alles groen (er kwam stof bij).
+   Kattenawards (soort 'kat') met een foto van hun eigen kat: sub 'negen' = alle paragraaftoetsen van de toetsstof 9+,
+   'proef' = proeftoets 7+ in deze periode, 'alles' = alle paragraaftoetsen van alle vakken met een toets gehaald.
+   De foto's staan in Supabase (collectie 'kat'), niet in de openbare repo; de ouder voegt ze toe bij Cijfers. */
+const awGewoon=a=>!a.soort||a.soort==='kaizen';
+function awPeriodeStart(){const d=today(),w=TOETSWEKEN.filter(x=>x[1]<d).pop();return w?new Date(w[1]+'T23:59:59').getTime():0}
+function awProef(id){const o=(OEF[id]||{}).toetsR;if(!o||!o.rondes)return null;const van=awPeriodeStart();
+  const cs=o.rondes.filter(r=>r.rid&&parseInt(r.rid,36)>=van&&r.p!=null).map(r=>Math.round((1+9*r.p/100)*10)/10);return cs.length?Math.max(...cs):null}
 function awCheck(){if(isOuder()||!canWrite||!db||!GELADEN.oefen||!window.VAKDATA)return;const A=OEF.awards=OEF.awards||{lijst:[]};A.lijst=A.lijst||[];let nieuw=0;
-  APPS().forEach(id=>{const s=awStand(id);if(s.ps.length<2||s.nog.length)return;const key=id+':'+s.ps.slice().sort().join(',');if(A.lijst.some(a=>a.key===key))return;
-    const V=VAKDATA[id],pt=OEF[id].ptoets;A.lijst.push({key,id:'a-'+Date.now().toString(36)+'-'+id,vak:id,kop:V.kop,d:today(),t:Date.now(),pars:s.ps.map(p=>({p,naam:(V.PN||{})[p]||p,c:pt[p].best})),gezien:false,dicht:true,art:window.awKies?awKies(A.lijst.map(a=>a.art).filter(Boolean)):null});nieuw++});
-  if(window.awKies)A.lijst.forEach(a=>{if(!a.art){a.art=awKies(A.lijst.map(x=>x.art).filter(Boolean));a.dicht=true;a.gezien=false;nieuw++}});
+  const heeft=k=>A.lijst.some(a=>a.key===k),artGewoon=()=>A.lijst.filter(a=>!a.soort).map(a=>a.art).filter(Boolean);
+  const kat=(key,sub,vak,pars)=>{if(heeft(key)||!KAT_IDS.length)return; /* pas met foto's: de verrassing is de kat */A.lijst.push({key,id:'a-'+Date.now().toString(36)+'-'+sub+'-'+(vak||'x'),soort:'kat',sub,vak,d:today(),t:Date.now(),pars,gezien:false,dicht:true,foto:katKies()});nieuw++};
+  const stand={};
+  APPS().forEach(id=>{const s=stand[id]=awStand(id);if(s.ps.length<2||s.nog.length)return;const V=VAKDATA[id],pt=OEF[id].ptoets,key=id+':'+s.ps.slice().sort().join(','),
+    pars=s.ps.map(p=>({p,naam:(V.PN||{})[p]||p,c:pt[p].best}));
+    if(!heeft(key)){const eerder=A.lijst.some(a=>a.vak===id&&awGewoon(a));
+      A.lijst.push({key,id:'a-'+Date.now().toString(36)+'-'+id,vak:id,kop:V.kop,d:today(),t:Date.now(),pars,gezien:false,dicht:true,soort:eerder?'kaizen':undefined,
+        art:eerder?'kaizen':window.awKies?awKies(artGewoon()):null});nieuw++}
+    if(pars.every(x=>x.c>=9))kat('negen:'+key,'negen',id,pars)});
+  APPS().forEach(id=>{const t=toetsVan(id,today());if(!t||!appDekt(id,t))return;const c=awProef(id);if(c!=null&&c>=7)kat('proef:'+id+':'+t.id,'proef',id,[{p:'proef',naam:'Proeftoets',c}])});
+  const vk=Object.entries(stand).filter(([,s])=>s.ps.length);
+  if(vk.length>=2&&vk.every(([,s])=>!s.nog.length))kat('alles:'+vk.map(([id,s])=>id+'='+s.ps.slice().sort().join('+')).join(','),'alles',null,
+    vk.map(([id,s])=>{const pt=OEF[id].ptoets;return {p:id,naam:vakOf(id)?.naam||id,c:Math.round(s.ps.reduce((x,p)=>x+pt[p].best,0)/s.ps.length*10)/10}}));
+  if(window.awKies)A.lijst.forEach(a=>{if(!a.soort&&!a.art){a.art=awKies(artGewoon());a.dicht=true;a.gezien=false;nieuw++}});
+  A.lijst.forEach(a=>{if(a.soort==='kat'&&!a.foto&&KAT_IDS.length){a.foto=katKies();nieuw++}});
   if(nieuw)awSave()}
+/* kattenfoto's: één keer ophalen (niet in de gewone verversing: ze zijn groot) */
+let KAT={},KAT_IDS=[],KAT_GELADEN=false;
+function katKies(){if(!KAT_IDS.length)return null;const al=((OEF.awards||{}).lijst||[]).filter(a=>a.soort==='kat').map(a=>a.foto);
+  const n=KAT_IDS.filter(k=>!al.includes(k));const r=n.length?n:KAT_IDS;return r[Math.floor(Math.random()*r.length)]}
+async function katLaad(opnieuw){if(window.DEMO||!SB||KAT_GELADEN&&!opnieuw)return;KAT_GELADEN=true;
+  try{const {data,error}=await SB.from('docs').select('id,data').eq('coll','kat');if(error)throw error;
+    KAT=Object.fromEntries(data.filter(r=>r.data&&r.data.img).map(r=>[r.id,r.data.img]));KAT_IDS=Object.keys(KAT).sort();
+    if(KAT_IDS.length||opnieuw){awCheck();render()}}catch(e){KAT_GELADEN=false}}
+/* foto verkleinen in de browser: vierkant uit het midden, 560 px. Een nieuwe JPEG uit een canvas heeft geen EXIF (geen locatie of datum). */
+async function katFotoMaak(file){const u=URL.createObjectURL(file),bm=new Image();bm.src=u;await bm.decode();URL.revokeObjectURL(u); /* een <img> draait de foto al goed (EXIF-stand) */
+  const z=Math.min(bm.width,bm.height),N=560,c=document.createElement('canvas');
+  c.width=c.height=N;c.getContext('2d').drawImage(bm,(bm.width-z)/2,(bm.height-z)/2,z,z,0,0,N,N);return c.toDataURL('image/jpeg',0.82)}
+function katBeheer(){if(!isOuder())return '';return `<details class="kat-b"><summary class="sub" style="cursor:pointer">Foto's van jullie kat voor de zeldzame awards: <b>${KAT_IDS.length}</b></summary>
+  <div class="stack" style="gap:8px;margin-top:8px"><span class="sub">Ze krijgt een kattenaward bij: alle paragraaftoetsen van een vak een 9 of hoger (Tensai), de proeftoets gehaald (Hanamaru) en alle paragraaftoetsen van alle vakken gehaald (Densetsu). Elke kattenaward krijgt een foto die ze nog niet had. De foto's staan alleen in jullie eigen database, niet online. De app maakt ze vierkant (het midden) en haalt locatie en datum eruit.</span>
+  <div class="kat-th">${KAT_IDS.map(k=>`<span><img src="${KAT[k]}" alt=""><button class="link" data-katweg="${esc(k)}" title="Weghalen">×</button></span>`).join('')}</div>
+  <label class="btn ghost" style="align-self:flex-start">Foto's toevoegen<input type="file" accept="image/*" multiple data-katadd hidden></label><span class="sub" id="kat-st"></span></div></details>`}
+let KAT_WEG=0;const confirmWeg=()=>{const n=Date.now();if(n-KAT_WEG<4000)return true;KAT_WEG=n;const st=document.querySelector('#kat-st');if(st)st.textContent='Tik nog een keer op × om de foto weg te halen.';return false};
+function katBind(root){const inp=root.querySelector('[data-katadd]');if(inp)inp.onchange=async()=>{const st=root.querySelector('#kat-st');let n=0;
+    for(const f of inp.files){try{st.textContent=`Bezig met foto ${n+1} van ${inp.files.length}…`;const img=await katFotoMaak(f);
+      await db.collection('kat').doc('k'+Date.now().toString(36)+n).set({img,d:today()});n++}catch(e){st.textContent='Een foto lukte niet: '+(e.message||e)}}
+    if(n){st.textContent=`${n} foto${n>1?"'s":''} toegevoegd.`;await katLaad(true)}};
+  root.querySelectorAll('[data-katweg]').forEach(b=>b.onclick=async()=>{if(!confirmWeg())return;const {error}=await SB.from('docs').delete().eq('coll','kat').eq('id',b.dataset.katweg);if(!error)katLaad(true)})}
 /* mangastijl (30 nov 2026): elke award een ander eigen ontwerp uit oefen/award-art.js (a.art). Nieuw = dicht (a.dicht): zij tikt hem zelf open. */
 let AW_POP=null;
-const awSvg=(a,px)=>{const A=window.awArt&&a.art?awArt(a.art):null;return A?A.svg().replace('<svg ',`<svg width="${px}" height="${px}" role="img" aria-label="${esc(A.naam)}" `):TROFEE};
-function awKaart(a,groot){const v=vakOf(a.vak),cs=a.pars.map(x=>x.c),gem=cs.reduce((x,y)=>x+y,0)/cs.length,hoog=a.pars.slice().sort((x,y)=>y.c-x.c)[0],ou=isOuder(),A=window.awArt&&a.art?awArt(a.art):null;
+const awSvg=(a,px)=>{if(a.soort==='kat'&&window.awKatSvg)return awKatSvg(a.sub,KAT[a.foto]||'',a.id).replace('<svg ',`<svg width="${px}" height="${px}" role="img" `);const A=window.awArt&&a.art?awArt(a.art):null;return A?A.svg().replace('<svg ',`<svg width="${px}" height="${px}" role="img" aria-label="${esc(A.naam)}" `):TROFEE};
+function awTekst(a,groot,gem,ou){const J=ou?'Ze haalde':'Je haalde',n=a.pars.length;
+  if(a.sub==='negen')return groot?`Alle blokjes groen, en allemaal een <b>9 of hoger</b>! ${J} alle ${n} paragraaftoetsen met gemiddeld een <b>${f1(gem)}</b>.`:`Alle ${n} paragraaftoetsen een 9 of hoger, gemiddeld ${f1(gem)}.`;
+  if(a.sub==='proef')return groot?`${J} de <b>proeftoets</b> met een <b>${f1(gem)}</b>. Twintig vragen door elkaar, zonder hulp, zoals op de echte toets.`:`Proeftoets gehaald met een ${f1(gem)}.`;
+  if(a.sub==='alles')return groot?`${J} <b>alle paragraaftoetsen van alle ${n} vakken</b> met een 7 of hoger. Elk blokje van elk vak is groen.`:`Alle paragraaftoetsen van alle ${n} vakken gehaald.`;
+  const kz=a.soort==='kaizen'&&!groot?' (opnieuw)':'';
+  return groot?`Alle blokjes groen! ${J} <b>alle ${n} paragraaftoetsen</b> met een 7 of hoger, gemiddeld een <b>${f1(gem)}</b>. Allemaal zonder hulp, zoals op een echte toets.${kz}`:`Alle ${n} paragraaftoetsen gehaald, gemiddeld ${f1(gem)}.${kz}`}
+function awKaart(a,groot){const v=vakOf(a.vak),cs=a.pars.map(x=>x.c),gem=cs.reduce((x,y)=>x+y,0)/cs.length,hoog=a.pars.slice().sort((x,y)=>y.c-x.c)[0],ou=isOuder(),K=a.soort==='kat'&&window.AW_KAT?AW_KAT[a.sub]:null,A=K||(window.awArt&&a.art?awArt(a.art):null),vn=a.vak?(v?.naam||a.vak):'alle vakken';
   if(groot&&a.dicht&&!ou&&window.AW_DICHT)return `<div class="aw groot dicht"><div class="aw-art">${AW_DICHT().replace('<svg ','<svg width="150" height="150" ')}</div><div class="stack" style="gap:6px;flex:1;min-width:0">
-    <div><b>Nieuwe award: ${esc(v?.naam||a.vak)}!</b></div><div>Elke award is anders. Welke wordt het deze keer?</div>
+    <div><b>${a.soort?'Zeldzame award':'Nieuwe award'}: ${esc(vn)}!</b></div><div>${a.soort?'Deze krijg je niet zomaar. Wat zou het zijn?':'Elke award is anders. Welke wordt het deze keer?'}</div>
     <div><button class="btn" data-awopen="${esc(a.id)}">Openen</button></div></div></div>`;
-  return `<div class="aw${groot?' groot':''}${AW_POP===a.id?' pop':''}"><div class="aw-art">${awSvg(a,groot?150:64)}</div><div class="stack" style="gap:4px;flex:1;min-width:0">
-    <div><b>${A?esc(A.naam)+' · ':''}Award ${esc(v?.naam||a.vak)}</b> <span class="sub">${nice(a.d)}</span></div>
+  return `<div class="aw${groot?' groot':''}${a.soort?' zeld':''}${AW_POP===a.id?' pop':''}"><div class="aw-art">${awSvg(a,groot?150:64)}</div><div class="stack" style="gap:4px;flex:1;min-width:0">
+    <div><b>${A?esc(A.naam)+' · ':''}${a.soort?'Zeldzame award':'Award'} ${esc(vn)}</b> <span class="sub">${nice(a.d)}</span></div>
     ${groot&&A?`<div class="sub">${esc(A.uitleg)}</div>`:''}
-    <div>${groot?`Alle blokjes groen! ${ou?'Ze haalde':'Je haalde'} <b>alle ${a.pars.length} paragraaftoetsen</b> met een 7 of hoger, gemiddeld een <b>${f1(gem)}</b>. Allemaal zonder hulp, zoals op een echte toets.`
-      :`Alle ${a.pars.length} paragraaftoetsen gehaald, gemiddeld ${f1(gem)}.`}</div>
-    ${groot&&hoog?`<div class="sub">Hoogste: ${f1(hoog.c)} bij ${esc(hoog.naam)}.</div>`:''}
+    <div>${awTekst(a,groot,gem,ou)}</div>
+    ${groot&&hoog&&a.sub!=='proef'?`<div class="sub">Hoogste: ${f1(hoog.c)} bij ${esc(hoog.naam)}.</div>`:''}
     ${ou&&a.dicht?'<div class="sub"><i>Ze heeft hem nog niet geopend.</i></div>':''}
     <details><summary class="sub" style="cursor:pointer">Alle cijfers</summary><div class="stack" style="gap:2px;margin-top:6px;font-size:.92rem">${a.pars.map(x=>`<span class="row" style="justify-content:space-between;flex-wrap:nowrap;gap:8px"><span>${esc(x.naam)}</span><b style="color:var(--ok)">${f1(x.c)}</b></span>`).join('')}</div></details>
     ${groot&&!ou&&canWrite?`<div><button class="btn" data-awok="${esc(a.id)}">Yes!</button></div>`:''}
   </div></div>`}
-function awVerzameling(){if(!window.AW_ART)return '';const L=awLijst(),heb=new Set(L.filter(a=>!a.dicht||isOuder()).map(a=>a.art));
+function awVerzameling(){if(!window.AW_ART)return '';const L=awLijst().filter(a=>!a.dicht||isOuder()),heb=new Set(L.filter(a=>!a.soort).map(a=>a.art));
+  const zeld=[['kaizen',L.some(a=>a.soort==='kaizen'),window.AW_SPEC?AW_SPEC[0].svg():''],...['negen','proef','alles'].map(s=>[s,L.some(a=>a.sub===s),window.awKatSvg?awKatSvg(s,'','v'+s):''])],nz=zeld.filter(z=>z[1]).length;
   return `<div class="stack" style="gap:6px"><span class="sub">Verzameling: <b>${heb.size} van ${AW_ART.length}</b> ontdekt${heb.size<AW_ART.length?'. Elke nieuwe award is er één die je nog niet hebt.':'. Allemaal! Nieuwe awards beginnen weer bij het begin.'}</span>
-    <div class="aw-verz">${AW_ART.map(x=>heb.has(x.id)?`<span title="${esc(x.naam)}">${x.svg().replace('<svg ','<svg width="44" height="44" ')}</span>`:'<span class="aw-leeg">?</span>').join('')}</div></div>`}
+    <div class="aw-verz">${AW_ART.map(x=>heb.has(x.id)?`<span title="${esc(x.naam)}">${x.svg().replace('<svg ','<svg width="44" height="44" ')}</span>`:'<span class="aw-leeg">?</span>').join('')}</div>
+    <span class="sub">Zeldzaam: <b>${nz} van ${zeld.length}</b>${nz<zeld.length?'. Die krijg je alleen voor iets heel bijzonders.':'. Allemaal!'}</span>
+    <div class="aw-verz">${zeld.map(([s,h,svg])=>h?`<span>${svg.replace('<svg ','<svg width="44" height="44" ')}</span>`:'<span class="aw-leeg zeld">★</span>').join('')}</div></div>`}
 function awBind(root){root.querySelectorAll('[data-awok]').forEach(b=>b.onclick=()=>{const a=awLijst().find(x=>x.id===b.dataset.awok);if(!a)return;a.gezien=true;AW_POP=null;awSave();render()});
   root.querySelectorAll('[data-awopen]').forEach(b=>b.onclick=()=>{const a=(OEF.awards.lijst||[]).find(x=>x.id===b.dataset.awopen);if(!a)return;a.dicht=false;AW_POP=a.id;awSave();render()})}
 function sucBind(root){
@@ -1581,7 +1634,7 @@ function rCijfers(){
     <div class="stat"><b>${onv} / ${allG.length}</b><span>cijfers onder de 5,5</span></div>
     <div class="stat"><b>${risk}</b><span>${risk===1?'vak moet':'vakken moeten'} hoger dan je doel</span></div></div>`:''}
   ${(()=>{const L=sucLijst();if(!L.length&&isOuder())return '';return `<div class="card stack"><span class="tag">${isOuder()?'Wat ze al kon':'Wat ik al kon'}</span>${L.length?L.slice(0,3).map(sucKaart).join('')+(L.length>3?`<details><summary class="sub" style="cursor:pointer">Alle ${L.length} bekijken</summary><div class="stack" style="margin-top:8px">${L.slice(3).map(sucKaart).join('')}</div></details>`:''):'<span class="sub">Nog leeg. Lukt er iets op school? Schrijf het op bij Vandaag → Iets gelukt op school?</span>'}</div>`})()}
-  ${(()=>{const L=awLijst();if(!L.length)return '';return `<div class="card stack"><span class="tag">${isOuder()?'Haar awards':'Mijn awards'}</span>${L.filter(a=>!a.dicht||isOuder()).map(a=>awKaart(a,false)).join('')}${awVerzameling()}</div>`})()}
+  ${(()=>{const L=awLijst();if(!L.length&&!isOuder())return '';return `<div class="card stack" id="aw-cijf"><span class="tag">${isOuder()?'Haar awards':'Mijn awards'}</span>${L.filter(a=>!a.dicht||isOuder()).map(a=>awKaart(a,false)).join('')}${awVerzameling()}${katBeheer()}</div>`})()}
   ${order.map(i=>vakHtml(VAK[i],cs[i],i)).join('')}
   <div class="note">
     <b>Zo rekent deze pagina</b>
@@ -1776,6 +1829,8 @@ function render(){
   ['vandaag','oefenen','cijfers','week'].forEach(t=>$('#v-'+t).hidden=t!==tab);
   const foc=document.activeElement&&document.activeElement.id;
   if(tab==='vandaag')rVandaag();else if(tab==='oefenen')rOefenen();else if(tab==='cijfers')rCijfers();else rWeek();
+  if(tab==='cijfers'){const r=$('#aw-cijf');if(r)katBind(r)}
+  if(GELADEN.oefen&&!KAT_GELADEN)katLaad();
   if(foc){const el=document.getElementById(foc);if(el&&el!==document.activeElement)el.focus()}
 }
 

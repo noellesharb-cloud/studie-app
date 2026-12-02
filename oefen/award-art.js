@@ -101,8 +101,95 @@ const ART=[
   ${lijnen(100,100,60,30,'#b9a4ff',17,0.02)}
   <path d="M100 18l14 44 46-4-36 28 22 42-46-22-46 22 22-42-36-28 46 4z" fill="${GOUD2}" stroke="${INK}" stroke-width="5" stroke-linejoin="round"/>
   <path d="M100 44l8 26 26-2-20 16 12 24-26-12-26 12 12-24-20-16 26 2z" fill="${GOUD}" stroke="${INK}" stroke-width="3" stroke-linejoin="round"/>
-  ${tekst(100,182,'最強',40,W,INK)}${sterretje(30,40,1.3)}${sterretje(172,36,1)}${sterretje(176,150,1.2)}${sterretje(24,150,0.8)}${rand}</svg>`}
+  ${tekst(100,182,'最強',40,W,INK)}${sterretje(30,40,1.3)}${sterretje(172,36,1)}${sterretje(176,150,1.2)}${sterretje(24,150,0.8)}${rand}</svg>`},
+{id:'fuji',naam:'Ichiban',jp:'一番',uitleg:'一番 (ichiban) betekent "nummer één". Wie de Fuji beklimt, vertrekt midden in de nacht om bovenaan de zon te zien opkomen. Jij bent ook helemaal bovenaan gekomen.',
+ svg:()=>`<svg viewBox="0 0 200 200"><defs><linearGradient id="fjg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ff8f6b"/><stop offset=".55" stop-color="#ffd08f"/><stop offset="1" stop-color="#fff1d2"/></linearGradient></defs>
+  <rect width="200" height="200" fill="url(#fjg)"/>${lijnen(100,112,40,58,'#ffe6b3',41,0.03)}
+  <circle cx="100" cy="112" r="44" fill="${ROOD}"/>
+  <g stroke="${INK}" stroke-width="4" stroke-linejoin="round">
+   <path d="M4 186L84 72h32l80 114z" fill="#4f74ad"/>
+   <path d="M84 72h32l20 30-14-7-11 11-11-10-11 10-11-11-14 7z" fill="${W}"/>
+   <path d="M100 72V28" stroke-width="3"/><path d="M100 28l28 9-28 9z" fill="${GOUD}"/></g>
+  <path d="M0 184h200v16H0z" fill="${INK}"/>
+  ${tekst(48,46,'一番',36,INK,W,-6)}${sterretje(158,28,1.1)}${sterretje(178,58,0.8)}${sterretje(22,92,0.7)}${rand}</svg>`},
+{id:'tsuru',naam:'Senbazuru',jp:'千羽鶴',uitleg:'In Japan vouw je duizend kraanvogels van papier: 千羽鶴 (senbazuru). Volgens de legende komt je wens dan uit. Dat kost veel geduld, net als al die paragraaftoetsen.',
+ svg:()=>`<svg viewBox="0 0 200 200"><defs>${raster('tz','#9fd3c7')}</defs><rect width="200" height="200" fill="#e9f7f3"/><rect width="200" height="200" fill="url(#tz)" opacity=".45"/>
+  ${lijnen(104,104,44,56,'#c6ece2',23,0.025)}
+  ${[[22,'#ffb347'],[44,'#7ec8e3'],[66,'#b39ddb'],[88,'#ff8fab'],[110,'#9ccc65'],[132,'#ffd54f']].map(([y,k])=>`<path d="M24 ${y}l7 6-7 6-7-6z" fill="${k}" stroke="${INK}" stroke-width="2"/>`).join('')}<path d="M24 10v138" stroke="${INK}" stroke-width="1.5"/>
+  <g stroke="${INK}" stroke-width="4" stroke-linejoin="round">
+   <path d="M100 110L34 30l52 80z" fill="#ff7aa0"/>
+   <path d="M62 122L40 82l36 36z" fill="#ff9db8"/>
+   <path d="M138 122l22-46-6 40z" fill="#ff7aa0"/><path d="M160 76l16 8-16 6z" fill="#ff7aa0"/>
+   <path d="M62 122l38-18 38 18-38 18z" fill="#ff5c8a"/>
+   <path d="M100 110l70-80-56 80z" fill="#ff9db8"/></g>
+  ${tekst(112,180,'千羽鶴',30,INK,W)}${sterretje(170,130,1)}${sterretje(150,150,0.6)}${rand}</svg>`},
+{id:'maneki',naam:'Maneki-neko',jp:'招き猫',uitleg:'De 招き猫 (maneki-neko) is de Japanse gelukskat met één pootje omhoog. Hij staat in winkels en wenkt geluk naar binnen. Dit keer heeft hij gewenkt naar jouw cijfers.',
+ svg:()=>`<svg viewBox="0 0 200 200"><defs>${raster('mk','#ffc2c2')}</defs><rect width="200" height="200" fill="#fff4ec"/><rect width="200" height="200" fill="url(#mk)" opacity=".5"/>
+  <polygon points="${knal(100,108,14,92,70,13)}" fill="#ffe08a" stroke="${INK}" stroke-width="3" stroke-linejoin="round"/>
+  <g stroke="${INK}" stroke-width="4" stroke-linejoin="round" stroke-linecap="round">
+   <path d="M56 186c-6-42 6-70 44-70s50 28 44 70z" fill="${W}"/>
+   <ellipse cx="82" cy="160" rx="15" ry="20" fill="${GOUD}"/><path d="M74 150h16M74 160h16M74 170h16" stroke-width="2"/>
+   <path d="M64 70l-6-34 30 18z" fill="${W}"/><path d="M136 70l6-34-30 18z" fill="${W}"/>
+   <circle cx="100" cy="86" r="40" fill="${W}"/>
+   <path d="M66 58l-3-14 12 8z" fill="#ff9fb0" stroke-width="2"/><path d="M134 58l3-14-12 8z" fill="#ff9fb0" stroke-width="2"/>
+   <path d="M80 82q7-7 14 0M106 82q7-7 14 0" fill="none" stroke-width="4"/>
+   <path d="M96 94l4 4 4-4z" fill="#ff8fa3" stroke-width="2"/><path d="M92 102q8 6 16 0" fill="none" stroke-width="3"/>
+   <path d="M62 94h-18M62 100h-16M138 94h18M138 100h16" stroke-width="2"/>
+   <path d="M66 120q34 16 68 0" fill="none" stroke="${ROOD}" stroke-width="8"/>
+   <circle cx="100" cy="130" r="8" fill="${GOUD}" stroke-width="3"/>
+   <path d="M140 122c12-10 18-38 8-50-10-8-22 0-20 12l2 32z" fill="${W}"/>
+   <circle cx="74" cy="92" r="5" fill="#ffb3c1" stroke="none"/><circle cx="126" cy="92" r="5" fill="#ffb3c1" stroke="none"/></g>
+  ${tekst(160,186,'招き猫',22,INK,W,-6)}${tekst(40,34,'福',28,ROOD,W,-10)}${rand}</svg>`},
+{id:'kirakira',naam:'Kirakira',jp:'キラキラ',uitleg:'キラキラ (kirakira) is in manga het geluid van iets wat schittert en fonkelt. Jouw resultaten fonkelen ook.',
+ svg:()=>`<svg viewBox="0 0 200 200"><defs><linearGradient id="kkg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#1d2b64"/><stop offset="1" stop-color="#5b3b99"/></linearGradient></defs>
+  <rect width="200" height="200" fill="url(#kkg)"/>
+  ${(()=>{const r=rnd(77);let s='';for(let i=0;i<34;i++)s+=`<circle cx="${(r()*200).toFixed(1)}" cy="${(r()*200).toFixed(1)}" r="${(0.6+r()*1.6).toFixed(1)}" fill="${W}" opacity="${(0.4+r()*0.6).toFixed(2)}"/>`;return s})()}
+  ${['#ff6b6b','#ffb347','#ffe66d','#7ee08a','#6ec6ff','#b28dff'].map((k,i)=>`<path d="M${-10+i*7} ${210-i*2}Q70 150 ${128+i*1.5} ${84+i*4.5}" fill="none" stroke="${k}" stroke-width="7" stroke-linecap="round" opacity=".9"/>`).join('')}
+  <path d="M140 40l11 24 26 3-19 18 5 26-23-13-23 13 5-26-19-18 26-3z" fill="${GOUD2}" stroke="${INK}" stroke-width="5" stroke-linejoin="round"/>
+  <circle cx="133" cy="72" r="3" fill="${INK}"/><circle cx="148" cy="72" r="3" fill="${INK}"/><path d="M135 80q5 5 10 0" fill="none" stroke="${INK}" stroke-width="2.5" stroke-linecap="round"/>
+  ${sterretje(58,40,1.4,GOUD2)}${sterretje(176,130,1)}${sterretje(30,110,0.8)}${sterretje(96,24,0.7)}
+  ${tekst(74,182,'キラキラ',30,W,INK,-6)}${rand}</svg>`}
+
 ];
+/* Zeldzaam (2 dec 2026, ouder): 'kaizen' = bij hetzelfde vak voor de tweede keer alles groen (er kwam stof bij).
+   Kattenawards met een foto van hun eigen kat (staat in Supabase, collectie 'kat', NIET in de repo):
+   negen = alle paragraaftoetsen van een vak 9+, proef = proeftoets 7+, alles = alle paragraaftoetsen van alle vakken gehaald. */
+const SPEC=[
+{id:'kaizen',naam:'Kaizen',jp:'改善',uitleg:'改善 (kaizen) betekent "steeds een beetje beter". Er kwam nieuwe stof bij en je maakte opnieuw alle blokjes groen. Deze zeldzame award krijg je alleen als je bij hetzelfde vak voor de tweede keer alles groen hebt.',
+ svg:()=>`<svg viewBox="0 0 200 200"><defs><radialGradient id="kzg" cx=".5" cy=".55" r=".7"><stop offset="0" stop-color="#fff6cf"/><stop offset="1" stop-color="#f5b91c"/></radialGradient></defs>
+  <rect width="200" height="200" fill="url(#kzg)"/>${lijnen(100,110,56,40,'#ffe27a',57,0.02)}
+  <g stroke="${INK}" stroke-width="4" stroke-linejoin="round">
+   <path d="M30 170h140v-24h-35v-24h-35v-24h-35v-24h-35z" fill="${W}"/>
+   <path d="M44 150l34-30 32 10 46-56" fill="none" stroke="${ROOD}" stroke-width="9" stroke-linecap="round"/>
+   <path d="M168 54l-6 34-26-22z" fill="${ROOD}"/></g>
+  ${tekst(62,48,'改善',36,INK,W,-6)}${sterretje(176,120,1.2,W)}${sterretje(150,176,0.8,W)}
+  <rect x="4" y="4" width="192" height="192" rx="8" fill="none" stroke="${GOUD}" stroke-width="8"/><rect x="3" y="3" width="194" height="194" rx="8" fill="none" stroke="${INK}" stroke-width="3"/>
+  <rect x="11" y="11" width="178" height="178" rx="5" fill="none" stroke="${INK}" stroke-width="2"/></svg>`}];
+const KAT={
+ negen:{naam:'Tensai',jp:'天才',c1:'#ffd54a',c2:'#ff7a3d',lijn:'#fff0a8',uitleg:'天才 (tensai) betekent "genie". Alle paragraaftoetsen van een vak een 9 of hoger: dat is heel zeldzaam. Daarom staat jullie kat erop.'},
+ proef:{naam:'Hanamaru',jp:'花丸',c1:'#ffc1d3',c2:'#e9558a',lijn:'#ffe3ec',uitleg:'Japanse leraren tekenen een 花丸 (hanamaru), een rondje als een bloem, bij heel goed werk. Jij haalde de proeftoets, net als een echte toets. Daarom staat jullie kat erop.'},
+ alles:{naam:'Densetsu',jp:'伝説',c1:'#7fd8ff',c2:'#5a3bd1',lijn:'#d6f2ff',uitleg:'伝説 (densetsu) betekent "legende". Alle paragraaftoetsen van álle vakken gehaald. Dit is de zeldzaamste award van allemaal.'}};
+/* kat zonder foto (als er nog geen foto's zijn): eigen getekende cyperse kat */
+const KATTEKENING=`<g stroke="${INK}" stroke-width="4" stroke-linejoin="round"><rect x="38" y="26" width="124" height="124" fill="#e9e2d6" stroke="none"/>
+  <path d="M62 62l-4-30 26 18M138 62l4-30-26 18" fill="#8a7d6b"/><ellipse cx="100" cy="98" rx="46" ry="40" fill="#8a7d6b"/>
+  <path d="M84 70l4 12M100 64v14M116 70l-4 12" stroke-width="3"/><path d="M78 128q22 18 44 0q-6-22-22-22t-22 22z" fill="${W}" stroke="none"/>
+  <path d="M78 96q8-6 16 0M106 96q8-6 16 0" fill="none" stroke-width="4" stroke-linecap="round"/><path d="M96 108l4 4 4-4z" fill="#ff9fb0" stroke-width="2"/></g>`;
+function katSvg(sub,src,uid){const K=KAT[sub]||KAT.negen,cl='kc'+(uid||sub);
+ const ring=sub==='proef'?Array.from({length:14},(_,i)=>{const a=i/14*Math.PI*2;return `<circle cx="${(100+Math.cos(a)*66).toFixed(1)}" cy="${(88+Math.sin(a)*66).toFixed(1)}" r="15" fill="#ff8fb1" stroke="${INK}" stroke-width="3"/>`}).join('')
+  :sub==='alles'?['#ff6b6b','#ffb347','#ffe66d','#7ee08a','#6ec6ff','#b28dff'].map((k,i)=>`<circle cx="100" cy="88" r="${80-i*3}" fill="none" stroke="${k}" stroke-width="3.5"/>`).join('')
+  :`<polygon points="${knal(100,88,16,84,68,71)}" fill="${GOUD2}" stroke="${INK}" stroke-width="4" stroke-linejoin="round"/>`;
+ const kroon=sub==='alles'?`<path d="M74 22l8-18 18 12 18-12 8 18z" fill="${GOUD}" stroke="${INK}" stroke-width="4" stroke-linejoin="round"/>`:'';
+ return `<svg viewBox="0 0 200 200"><defs><linearGradient id="kg-${sub}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="${K.c1}"/><stop offset="1" stop-color="${K.c2}"/></linearGradient>${raster('kr-'+sub,W)}<clipPath id="${cl}"><circle cx="100" cy="88" r="60"/></clipPath></defs>
+  <rect width="200" height="200" fill="url(#kg-${sub})"/><rect width="200" height="200" fill="url(#kr-${sub})" opacity=".18"/>
+  ${lijnen(100,88,64,40,K.lijn,sub.length*13,0.02)}${ring}
+  <circle cx="100" cy="88" r="62" fill="${W}" stroke="${INK}" stroke-width="5"/>
+  <g clip-path="url(#${cl})">${KATTEKENING}<image data-kat="1" href="${src||''}" x="40" y="28" width="120" height="120" preserveAspectRatio="xMidYMid slice"${src?'':' style="display:none"'}/></g>
+  <circle cx="100" cy="88" r="60" fill="none" stroke="${INK}" stroke-width="3"/>${kroon}
+  <g stroke="${INK}" stroke-width="4" stroke-linejoin="round"><path d="M14 156h172l-10 14 10 14H14l10-14z" fill="${ROOD}"/></g>
+  ${tekst(100,180,K.jp,26,W,INK)}${tekst(36,30,'レア',16,INK,W,-12)}
+  ${sterretje(170,24,1.2)}${sterretje(184,120,0.9)}${sterretje(18,118,0.8)}${sterretje(160,140,0.6)}${rand}</svg>`}
+window.AW_SPEC=SPEC;window.AW_KAT=KAT;window.awKatSvg=katSvg;
+
 /* dichte award: een rol perkament met een zegel */
 const DICHT=()=>`<svg viewBox="0 0 200 200"><rect width="200" height="200" fill="#fff6e8"/>${lijnen(100,100,50,50,'#f1dcc0',31)}
   <g stroke="${INK}" stroke-width="4" stroke-linejoin="round"><rect x="40" y="70" width="120" height="60" rx="8" fill="#f4e2c0"/>
@@ -111,6 +198,6 @@ const DICHT=()=>`<svg viewBox="0 0 200 200"><rect width="200" height="200" fill=
   <text x="100" y="129" text-anchor="middle" style="${JP}" font-size="18" fill="${W}">賞</text>
   ${tekst(100,52,'?',34,INK,W,0,EN)}${rand}</svg>`;
 window.AW_ART=ART;window.AW_DICHT=DICHT;
-window.awArt=id=>ART.find(a=>a.id===id)||ART[0];
+window.awArt=id=>ART.find(a=>a.id===id)||SPEC.find(a=>a.id===id)||ART[0];
 window.awKies=(gebruikt)=>{const n=ART.filter(a=>!gebruikt.includes(a.id));const ronde=n.length?n:ART.filter(a=>a.id!==gebruikt[gebruikt.length-1]);return ronde[Math.floor(Math.random()*ronde.length)].id};
 })();
