@@ -30,6 +30,8 @@ window.PrintToets=(()=>{
     return {q:tekst,soort:st?'reken':String(q.a||'').replace(/<[^>]+>/g,'').length>45?'open':'kort',ant:F(q.a)+st};
   }
   function kies(vid,t,st){const V=VAKDATA[vid];if(!V)return [];if(typeof V.vers==='function')V.vers();
+    /* V.printKies (Engels, 2 dec 2026): het vak kiest zelf, bijv. hele leesteksten met hun vragen (x.pre = tekst boven de vraag) */
+    if(typeof V.printKies==='function'){const L=V.printKies({fout:new Set(st&&st.wrong||[]),vorm,shuf});if(L&&L.length)return L}
     const al=Oefen.allePars(vid),ps=t&&t.stof&&t.stof.some(p=>al.includes(p))?al.filter(p=>t.stof.includes(p)):al;
     let S=V.SECS.filter(s=>s.par!=='mix'&&ps.includes(s.par)&&!(V.basis&&s.par===V.basis.par)&&!(V.nietInToets||[]).includes(s.id));
     /* V.printPar (wiskunde: 'ot', de oefentoets zoals bij de docent): heeft een vak een onderdeel dat precies de vorm van de toets heeft, dan alleen dat */
@@ -49,7 +51,7 @@ window.PrintToets=(()=>{
   const regels=n=>`<div class="pv-l">${'<span></span>'.repeat(n)}</div>`;
   const LET='abcdef';
   function html(vid,t,lijstQ,o){lijstQ=lijstQ.concat(o.extra||[]);const V=VAKDATA[vid],PN=V.PN||{},min=Math.max(30,Math.min(60,Math.round(lijstQ.reduce((a,x)=>a+({open:3,reken:5,kort:1.5,mc:1,teken:6}[x.v.soort]||2),0)/5)*5));
-    const vr=lijstQ.map((x,i)=>`<li class="pv-v"><div class="pv-q">${F(x.v.q)}</div>${x.v.soort==='mc'?`<ol class="pv-o">${x.v.opts.map((op,j)=>`<li><b>${LET[j]}</b> ${F(op)}</li>`).join('')}</ol>`:''}${x.v.soort==='teken'?'<div class="pv-g"></div>':regels({open:4,reken:6,kort:1,mc:0}[x.v.soort]??2)}</li>`).join('');
+    const vr=lijstQ.map((x,i)=>`${x.pre?`<li class="pv-tk">${x.pre}</li>`:''}<li class="pv-v" value="${i+1}"><div class="pv-q">${F(x.v.q)}</div>${x.v.soort==='mc'?`<ol class="pv-o">${x.v.opts.map((op,j)=>`<li><b>${LET[j]}</b> ${F(op)}</li>`).join('')}</ol>`:''}${x.v.soort==='teken'?'<div class="pv-g"></div>':regels({open:4,reken:6,kort:1,mc:0}[x.v.soort]??2)}</li>`).join('');
     const an=lijstQ.map((x,i)=>`<li><div class="pv-a">${x.v.ant}</div><small class="pv-p">${esc(PN[x.par]||x.par||'')}${x.fout?' · stond bij je foute vragen':''}</small></li>`).join('');
     return `<div class="pv-bar"><b>Oefentoets ${esc(V.naam)}</b><span class="pv-knop"><button class="btn" id="pv-print">Printen</button><button class="btn ghost" id="pv-nieuw">Andere vragen</button><button class="btn ghost" id="pv-dicht">Sluiten</button></span>
       <small>Print hem, of gebruik hem om haar te overhoren: vragen bovenaan, antwoorden op de laatste bladzijde. Elke keer andere vragen; haar foute vragen komen eerst.</small></div>

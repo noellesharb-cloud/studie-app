@@ -125,11 +125,11 @@ const OQ=[
 /* --- Tekst 3 --- */
 {id:"t3a",s:"t3",k:"mc",q:"Je wilt op een dinsdag na school gaan klimmen. Vanaf hoe laat kan dat?",o:["15.00 uur","9.00 uur","16.30 uur","10.00 uur"],bw:[0,1],u:"Monday to Friday: 3 pm = 15.00 uur.",v:{q:"Hoe laat gaat het klimcentrum open op een doordeweekse dag?"}},
 {id:"t3b",s:"t3",k:"mc",q:"Jij (14) gaat met je broertje van 9 en je moeder naar het klimcentrum. Je moeder klimt zelf niet. Mag je broertje klimmen?",o:["Nee, kinderen van 6–10 mogen alleen klimmen met een volwassene die ook klimt.","Ja, als jij met hem meeklimt.","Ja, als hij een ingevuld formulier heeft.","Ja, maar alleen met een medewerker erbij."],bw:[1,3],u:"Jij bent 14, geen 'adult'. En je moeder klimt niet. Lees zulke voorwaarden heel precies.",v:{q:"Wat is de regel voor kinderen van 6 tot 10 jaar?"}},
-{id:"t3c",s:"t3",k:"mc",q:"Je bent 13 en hebt nog nooit geklommen. Wat heb je nodig voor een Taster Session?",o:["Een formulier dat je ouder of verzorger heeft getekend.","Eigen klimschoenen.","Lid zijn van de Young Climbers Club.","Een volwassene die meeklimt."],bw:[2,2],u:"Under 16 → form signed by a parent or guardian. Schoenen zitten er juist bij in.",v:{q:"Wat moeten beginners onder de 16 meenemen?"}},
+{id:"t3c",s:"t3",k:"mc",q:"Je bent 13 en hebt nog nooit geklommen. Wat heb je nodig voor een Taster Session?",o:["Een formulier dat je ouder of verzorger heeft getekend.","Eigen klimschoenen.","Lid zijn van de Young Climbers Club.","Een volwassene die meeklimt."],bw:[2,3],u:"Under 16 → form signed by a parent or guardian. Schoenen zitten er juist bij in.",v:{q:"Wat moeten beginners onder de 16 meenemen?"}},
 {id:"t3d",s:"t3",k:"mc",q:"Jij (15) komt een keer gewoon klimmen en huurt schoenen. Hoeveel betaal je?",o:["£11","£8","£12","£15"],bw:[1,2],u:"Young people (11–17): £8 + shoe hire £3 = £11. Krijt is gratis.",v:{q:"Je bent 15. Wat kost een bezoek mét huurschoenen?"}},
-{id:"t3e",s:"t3",k:"tf",q:"Juist of onjuist? Voor een gewoon bezoek in de kerstvakantie moet je van tevoren reserveren.",a:true,bw:[4,2],u:"'No booking is needed … except during school holidays.' Except = behalve. In de vakantie dus wél reserveren.",v:{q:"Juist of onjuist? In de schoolvakanties hoef je niet te reserveren."},vA:false},
-{id:"t3f",s:"t3",k:"zin",q:"Je wilt bij de Young Climbers Club. Tik de zin aan die zegt wat je eerst gedaan moet hebben.",z:[3,0],u:"Je moet minstens één Taster Session hebben gedaan.",v:{q:"Welke zin noemt de voorwaarde om bij de Young Climbers Club te mogen? Tik hem aan."}},
-{id:"t3g",s:"t3",k:"mc",q:"Je bent 13. Mag je zonder medewerker in de top rope area klimmen?",o:["Nee, onder de 14 mag dat alleen met een medewerker.","Ja, vanaf 11 jaar mag dat.","Ja, als je een Taster Session hebt gedaan.","Ja, als je ouder meekomt."],bw:[4,0],u:"Under 14 → not without a member of staff.",v:{q:"Vanaf welke leeftijd mag je zonder medewerker in de top rope area?",o:["vanaf 14 jaar","vanaf 11 jaar","vanaf 16 jaar","vanaf 18 jaar"]}},
+{id:"t3e",s:"t3",k:"tf",q:"Juist of onjuist? Voor een gewoon bezoek in de kerstvakantie moet je van tevoren reserveren.",a:true,bw:[4,3],u:"'No booking is needed … except during school holidays.' Except = behalve. In de vakantie dus wél reserveren.",v:{q:"Juist of onjuist? In de schoolvakanties hoef je niet te reserveren."},vA:false},
+{id:"t3f",s:"t3",k:"zin",q:"Je wilt bij de Young Climbers Club. Tik de zin aan die zegt wat je eerst gedaan moet hebben.",z:[3,1],u:"Je moet minstens één Taster Session hebben gedaan.",v:{q:"Welke zin noemt de voorwaarde om bij de Young Climbers Club te mogen? Tik hem aan."}},
+{id:"t3g",s:"t3",k:"mc",q:"Je bent 13. Mag je zonder medewerker in de top rope area klimmen?",o:["Nee, onder de 14 mag dat alleen met een medewerker.","Ja, vanaf 11 jaar mag dat.","Ja, als je een Taster Session hebt gedaan.","Ja, als je ouder meekomt."],bw:[4,1],u:"Under 14 → not without a member of staff.",v:{q:"Vanaf welke leeftijd mag je zonder medewerker in de top rope area?",o:["vanaf 14 jaar","vanaf 11 jaar","vanaf 16 jaar","vanaf 18 jaar"]}},
 {id:"t3h",s:"t3",k:"mc",q:"Welke leesstrategie gebruik je het beste bij deze tekst?",o:["Zoekend lezen: je zoekt gericht één gegeven.","Intensief lezen: alles woord voor woord.","Globaal lezen: de hoofdgedachte zoeken.","Je leest alleen de titel."],u:"Bij een folder of bord lees je niet alles. Je zoekt het stukje dat bij je vraag hoort (kopjes helpen!).",v:{q:"Hoe lees je een folder met openingstijden en prijzen het slimst?"}},
 
 /* --- Tekst 4 --- */
@@ -273,6 +273,26 @@ function drawLees(q,it,box,api){
 }
 
 const vanTekst=t=>Q.filter(x=>x.o===t).map(x=>x.id);
+
+/* ---------- oefentoets op papier (PrintToets): 2 hele teksten met al hun vragen + 4 vragen over de vaardigheden ---------- */
+const zinVan=(tid,z)=>T[tid].p[z[0]].split('|')[z[1]];
+function tekstPrint(tid,n){const t=T[tid];
+  return `<h3>Tekst ${n}: ${t.titel}</h3><p class="pv-ts">${t.soort}${t.sub?' · '+t.sub:''}</p>`+
+    t.p.map((p,i)=>`<p><b class="pv-an">${i+1}</b> `+p.split('|').join(t.lines?'<br>':' ')+'</p>').join('')}
+function leesVorm(q,shufF){const bw=q.k==='zin'?q.z:q.bw,waar=bw?`<small> (alinea ${bw[0]+1}: <i>${zinVan(q.tk,bw)}</i>)</small>`:'';
+  if(q.k==='zin')return {q:q.q.replace(/Tik (in de tekst )?de zin aan/i,'Schrijf de eerste vier woorden op van de zin')+' Zet het nummer van de alinea erbij.',soort:'kort',ant:`Alinea ${q.z[0]+1}: <i>${zinVan(q.tk,q.z)}</i>`};
+  if(q.k==='tf')return {q:q.q.replace(/^Juist of onjuist\?\s*/i,'')+' <b>Juist of onjuist?</b> Schrijf ook op in welke alinea het staat.',soort:'kort',ant:q.a+waar};
+  return {q:q.q,soort:'mc',opts:shufF([q.a,...q.f]),ant:q.a+waar}}
+function printKies(o){const ts=SECS.filter(s=>TXT.has(s.id)),fout=o.fout,shufF=o.shuf;
+  const nF=t=>Q.filter(q=>q.o===t&&fout.has(q.id)).length;
+  /* één tekst uit 1–3 en één uit 4–6; teksten met haar foute vragen gaan voor */
+  const kiesUit=par=>shufF(ts.filter(s=>s.par===par)).sort((a,b)=>nF(b.id)-nF(a.id))[0];
+  const gek=[kiesUit('ta'),kiesUit('tb')].filter(Boolean),uit=[];
+  gek.forEach((s,i)=>Q.filter(q=>q.o===s.id).forEach((q,j)=>uit.push({q,v:leesVorm(q,shufF),par:s.par,fout:fout.has(q.id),pre:j?'':tekstPrint(s.id,i+1)})));
+  /* vaardigheden: 4 vragen uit verschillende onderdelen, foute eerst */
+  const vh=shufF(Q.filter(q=>!TXT.has(q.o))).sort((a,b)=>fout.has(b.id)-fout.has(a.id)),gn=[];
+  for(const q of vh){if(gn.length>=4)break;if(gn.some(x=>x.q.o===q.o)&&gn.length<4&&new Set(gn.map(x=>x.q.o)).size<4)continue;const v=o.vorm(q);if(v)gn.push({q,v,par:'vh',fout:fout.has(q.id),pre:gn.length?'':'<h3>Leesvaardigheden</h3><p class="pv-ts">Signaalwoorden, verwijswoorden en woorden raden</p>'})}
+  return uit.concat(gn)}
 return {id:'en',naam:'Engels',afk:'EN',kop:'Toets leesvaardigheid · leesstrategieën, signaalwoorden, verwijswoorden en 6 oefenteksten',
   SECS,SNAP:{},BEG:SW.map(r=>[r[0],r[1]+' ('+r[2]+')','vh']),Q,snapHtml:()=>'',
   leer:['vh','ta','tb'],reken:false,geenTT:['vh','ta','tb'],inVolgorde:[...TXT],custom:{lees:drawLees},
@@ -280,5 +300,6 @@ return {id:'en',naam:'Engels',afk:'EN',kop:'Toets leesvaardigheid · leesstrateg
   /* paragraaftoets van een tekst-onderdeel: 2 hele teksten, vragen in volgorde; vh: gewoon (null) */
   ptIds(p){if(p==='vh')return null;return shuf(SECS.filter(s=>s.par===p).map(s=>s.id)).slice(0,2).sort().flatMap(vanTekst)},
   proefIds(){const ts=this.SECS.filter(s=>TXT.has(s.id)).map(s=>s.id);return ts.length?shuf(ts).slice(0,3).sort().flatMap(vanTekst):null},
+  printKies,
   PN:{vh:'Leesvaardigheden: strategieën en signaalwoorden',ta:'Oefenteksten 1–3',tb:'Oefenteksten 4–6',mix:'Door elkaar'}};
 })();
