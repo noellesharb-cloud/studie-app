@@ -433,12 +433,17 @@ window.Oefen=(()=>{
     const naam=x=>x[0].toUpperCase()+x.slice(1),plek=x=>!V.bronBoek?'':/ W\d/.test(x)?' (werkboek)':/\d\.\d/.test(x)?' (Basisboek)':' (leerboek)';
     const lijst=nm.map((x,i)=>(i?x:naam(x))+plek(x)).join(', ').replace(/, ([^,]*)$/,' en $1');
     return `<div class="bron-tip">📖 <b>${lijst}</b> ${nm.length>1?'staan':'staat'} niet in de app. ${V.bronTip||'Pak je boek erbij en kijk goed naar de bron voordat je antwoordt.'}</div>`}
+  /* eigen uitleg bij een vraag die ze eerder fout had (2 dec 2026, ouder): q.fu = {voor, na}. 'voor' = hint zonder antwoord,
+     'na' = de hele uitleg na het antwoord. Alleen als de vraag terugkomt als foute vraag, niet in een toets. */
+  const fuAan=(q,it)=>!!(q&&q.fu&&!R.exam&&(it&&(it.old||it.retry)||R.mode==='fout'));
+  const fuNa=(q,it)=>fuAan(q,it)&&q.fu.na?`<div class="fb fu" style="margin-top:12px"><div class="head">Uitleg bij je fout van vorige keer</div>${fmt(q.fu.na)}</div>`:'';
   function kop(it,q,s,guided){R.curQ=q;
     return `<div class="top"><button class="link" id="stop">← Stoppen</button><span class="tag">${R.cleared.size} / ${R.total} klaar</span></div>
     <div class="bar"><i style="width:${Math.round(R.cleared.size/R.total*100)}%"></i></div>
     ${it.retry?`<div class="again">${q.gen?'Deze had je net fout. Nu dezelfde soort som met andere getallen: reken hem zelf uit.':it.alt?'Deze had je net fout. Nog een keer, nu anders gevraagd!':'Deze had je net fout. Nog een keer!'}</div>`:it.old?`<div class="again">${q.gen?'Deze soort som had je eerder fout. Nu met andere getallen: reken hem zelf uit.':it.alt?'Deze vraag had je eerder fout. Hij is nu anders gevraagd.':'Deze vraag had je eerder fout. Nog een keer!'}</div>`:''}
     <div class="row">${chip(s)}<span class="tag">${q.gen&&/^\d/.test(q.nr)?'Zoals opgave '+q.nr:nrTag(q)}</span></div>
     <div class="card q">${fmt(q.q)}</div>${bronTip(q)}
+    ${fuAan(q,it)&&q.fu.voor?`<div class="tip"><b>Let op, vorige keer:</b> ${fmt(q.fu.voor)}</div>`:''}
     ${!R.exam?'<div class="vast-w"><button class="link vast-k" type="button">Ik loop vast</button></div>':''}
     ${!R.exam?`${q.denk?`<details class="denk"${guided?' open':''}><summary>Hoe pak ik dit aan?</summary>${fmt(q.denk)}</details>`:''}
     ${V.SNAP[q.o]&&V.snapInVraag!==false?`<details class="denk"><summary>Snap het: waarom werkt dit?</summary>${V.snapHtml(q.o)}</details>`:''}`:''}`}
@@ -509,7 +514,7 @@ window.Oefen=(()=>{
       fb.innerHTML=ok?`<div class="fb ok"><div class="head">Goed!</div>${R.helped[q.id]||!ul?'':`<div>Zo zit het:</div>${ul}`}</div>`
         :`<div class="fb bad"><div class="head">Niet goed</div>${mis.length?`<div><b>Dit ging er mis:</b></div><div class="mistake">${fmt(mis.join('<br>'))}</div>`:''}<div><b>Het goede antwoord is:</b></div><div class="res">${fmt(q.a)}</div>${ul?`<div><b>Zo zit het:</b></div>${ul}`:''}
           ${R.exam?'':R.terug?'<p class="why" style="margin-top:10px">Deze soort som komt zo nog een keer terug, met andere getallen.</p>':laterTxt}</div>`;
-      fb.insertAdjacentHTML('beforeend','<div style="margin-top:12px"><button class="btn" id="next">Volgende</button></div>');
+      fb.insertAdjacentHTML('beforeend',fuNa(q,it)+'<div style="margin-top:12px"><button class="btn" id="next">Volgende</button></div>');
       fb.querySelector('#next').onclick=()=>{R.i++;ask()};fb.scrollIntoView({behavior:smooth,block:'start'})};
     scrollTo(0,0);
   }
@@ -686,7 +691,7 @@ window.Oefen=(()=>{
       :`<div class="fb bad"><div class="head">Niet goed</div>${opts[k][1]?`<div><b>Dit ging er mis:</b></div><div class="mistake">${fmt(opts[k][1])}</div>`:''}
         <div><b>Het goede antwoord is:</b></div><div class="res">${fmt(q.a)}</div>${ul?`<div><b>Zo zit het:</b></div>${ul}`:''}
         ${R.exam?'':R.terug?'<p class="why" style="margin-top:10px">Deze vraag komt zo nog een keer terug, in andere woorden.</p>':laterTxt}</div>`;
-    fb.insertAdjacentHTML('beforeend','<div style="margin-top:12px"><button class="btn" id="next">Volgende</button></div>');
+    fb.insertAdjacentHTML('beforeend',fuNa(q,it)+'<div style="margin-top:12px"><button class="btn" id="next">Volgende</button></div>');
     fb.querySelector('#next').onclick=()=>{R.i++;ask()};
     fb.scrollIntoView({behavior:smooth,block:'start'});
   }
@@ -700,7 +705,7 @@ window.Oefen=(()=>{
     if(ok||R.exam){R.cleared.add(q.id);hwMark(q.id)}
     else R.terug=nogEens(q,it)
     const fb=el.querySelector('#fb');
-    fb.innerHTML=(html||'')+(!ok&&!R.exam?(R.terug?'<p class="why" style="margin-top:10px">Deze komt zo nog een keer terug.</p>':laterTxt):'')+'<div style="margin-top:12px"><button class="btn" id="next">Volgende</button></div>';
+    fb.innerHTML=(html||'')+(!ok&&!R.exam?(R.terug?'<p class="why" style="margin-top:10px">Deze komt zo nog een keer terug.</p>':laterTxt):'')+fuNa(q,it)+'<div style="margin-top:12px"><button class="btn" id="next">Volgende</button></div>';
     fb.querySelector('#next').onclick=()=>{R.i++;ask()};
   }
   /* ---------- toetsvorm (wiskunde, natuurkunde): de vraag zonder opties en zonder hulp, zoals op de toets.
