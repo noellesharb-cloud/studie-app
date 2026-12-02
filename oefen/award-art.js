@@ -153,7 +153,10 @@ const ART=[
 ];
 /* Zeldzaam (2 dec 2026, ouder): 'kaizen' = bij hetzelfde vak voor de tweede keer alles groen (er kwam stof bij).
    Kattenawards met een foto van hun eigen kat (staat in Supabase, collectie 'kat', NIET in de repo):
-   negen = alle paragraaftoetsen van een vak 9+, proef = proeftoets 7+, alles = alle paragraaftoetsen van alle vakken gehaald. */
+   negen = 'Zelda' (hun kat): alle paragraaftoetsen van een vak 9+; alles = King of Kings: alle paragraaftoetsen van alle vakken;
+   top = Award der awards: alles groen én alle proeftoetsen 7+ (met een beloning die de ouder invult). */
+/* gouden rand: award voor een gehaalde proeftoets na alles groen, en de Award der awards */
+const GOUDRAND=`<rect x="4" y="4" width="192" height="192" rx="8" fill="none" stroke="${GOUD}" stroke-width="9"/><rect x="2.5" y="2.5" width="195" height="195" rx="8" fill="none" stroke="${INK}" stroke-width="3"/><rect x="11" y="11" width="178" height="178" rx="5" fill="none" stroke="${INK}" stroke-width="2"/>${[[10,10],[190,10],[10,190],[190,190]].map(([x,y])=>`<circle cx="${x}" cy="${y}" r="7" fill="${GOUD2}" stroke="${INK}" stroke-width="2"/>`).join('')}`;
 const SPEC=[
 {id:'kaizen',naam:'Kaizen',jp:'改善',uitleg:'改善 (kaizen) betekent "steeds een beetje beter". Er kwam nieuwe stof bij en je maakte opnieuw alle blokjes groen. Deze zeldzame award krijg je alleen als je bij hetzelfde vak voor de tweede keer alles groen hebt.',
  svg:()=>`<svg viewBox="0 0 200 200"><defs><radialGradient id="kzg" cx=".5" cy=".55" r=".7"><stop offset="0" stop-color="#fff6cf"/><stop offset="1" stop-color="#f5b91c"/></radialGradient></defs>
@@ -166,9 +169,9 @@ const SPEC=[
   <rect x="4" y="4" width="192" height="192" rx="8" fill="none" stroke="${GOUD}" stroke-width="8"/><rect x="3" y="3" width="194" height="194" rx="8" fill="none" stroke="${INK}" stroke-width="3"/>
   <rect x="11" y="11" width="178" height="178" rx="5" fill="none" stroke="${INK}" stroke-width="2"/></svg>`}];
 const KAT={
- negen:{naam:'Tensai',jp:'天才',c1:'#ffd54a',c2:'#ff7a3d',lijn:'#fff0a8',uitleg:'天才 (tensai) betekent "genie". Alle paragraaftoetsen van een vak een 9 of hoger: dat is heel zeldzaam. Daarom staat jullie kat erop.'},
- proef:{naam:'Hanamaru',jp:'花丸',c1:'#ffc1d3',c2:'#e9558a',lijn:'#ffe3ec',uitleg:'Japanse leraren tekenen een 花丸 (hanamaru), een rondje als een bloem, bij heel goed werk. Jij haalde de proeftoets, net als een echte toets. Daarom staat jullie kat erop.'},
- alles:{naam:'Densetsu',jp:'伝説',c1:'#7fd8ff',c2:'#5a3bd1',lijn:'#d6f2ff',uitleg:'伝説 (densetsu) betekent "legende". Alle paragraaftoetsen van álle vakken gehaald. Dit is de zeldzaamste award van allemaal.'}};
+ negen:{naam:'Zelda',jp:'天才',c1:'#ffd54a',c2:'#ff7a3d',lijn:'#fff0a8',uitleg:'天才 (tensai) betekent "genie". Alle paragraaftoetsen van een vak een 9 of hoger: dat is heel zeldzaam. Daarom krijg je een award met Zelda.'},
+ alles:{naam:'King of Kings',jp:'王中王',c1:'#7fd8ff',c2:'#5a3bd1',lijn:'#d6f2ff',uitleg:'王中王 (ōchūō) betekent "koning onder de koningen". Alle paragraaftoetsen van álle vakken gehaald. Zelda draagt de kroon, maar die is eigenlijk voor jou.'},
+ top:{naam:'Award der awards',jp:'頂点',c1:'#fff3b0',c2:'#f5a400',lijn:'#fffbe0',uitleg:'頂点 (chōten) betekent "de top". Alles groen bij álle vakken, en álle proeftoetsen gehaald. Hoger kan niet.'}};
 /* kat zonder foto (als er nog geen foto's zijn): eigen getekende cyperse kat */
 const KATTEKENING=`<g stroke="${INK}" stroke-width="4" stroke-linejoin="round"><rect x="38" y="26" width="124" height="124" fill="#e9e2d6" stroke="none"/>
   <path d="M62 62l-4-30 26 18M138 62l4-30-26 18" fill="#8a7d6b"/><ellipse cx="100" cy="98" rx="46" ry="40" fill="#8a7d6b"/>
@@ -176,9 +179,9 @@ const KATTEKENING=`<g stroke="${INK}" stroke-width="4" stroke-linejoin="round"><
   <path d="M78 96q8-6 16 0M106 96q8-6 16 0" fill="none" stroke-width="4" stroke-linecap="round"/><path d="M96 108l4 4 4-4z" fill="#ff9fb0" stroke-width="2"/></g>`;
 function katSvg(sub,src,uid){const K=KAT[sub]||KAT.negen,cl='kc'+(uid||sub);
  const ring=sub==='proef'?Array.from({length:14},(_,i)=>{const a=i/14*Math.PI*2;return `<circle cx="${(100+Math.cos(a)*66).toFixed(1)}" cy="${(88+Math.sin(a)*66).toFixed(1)}" r="15" fill="#ff8fb1" stroke="${INK}" stroke-width="3"/>`}).join('')
-  :sub==='alles'?['#ff6b6b','#ffb347','#ffe66d','#7ee08a','#6ec6ff','#b28dff'].map((k,i)=>`<circle cx="100" cy="88" r="${80-i*3}" fill="none" stroke="${k}" stroke-width="3.5"/>`).join('')
+  :sub==='alles'||sub==='top'?['#ff6b6b','#ffb347','#ffe66d','#7ee08a','#6ec6ff','#b28dff'].map((k,i)=>`<circle cx="100" cy="88" r="${80-i*3}" fill="none" stroke="${k}" stroke-width="3.5"/>`).join('')
   :`<polygon points="${knal(100,88,16,84,68,71)}" fill="${GOUD2}" stroke="${INK}" stroke-width="4" stroke-linejoin="round"/>`;
- const kroon=sub==='alles'?`<path d="M74 22l8-18 18 12 18-12 8 18z" fill="${GOUD}" stroke="${INK}" stroke-width="4" stroke-linejoin="round"/>`:'';
+ const kroon=sub==='alles'||sub==='top'?`<path d="M74 22l8-18 18 12 18-12 8 18z" fill="${GOUD}" stroke="${INK}" stroke-width="4" stroke-linejoin="round"/>`:'';
  return `<svg viewBox="0 0 200 200"><defs><linearGradient id="kg-${sub}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="${K.c1}"/><stop offset="1" stop-color="${K.c2}"/></linearGradient>${raster('kr-'+sub,W)}<clipPath id="${cl}"><circle cx="100" cy="88" r="60"/></clipPath></defs>
   <rect width="200" height="200" fill="url(#kg-${sub})"/><rect width="200" height="200" fill="url(#kr-${sub})" opacity=".18"/>
   ${lijnen(100,88,64,40,K.lijn,sub.length*13,0.02)}${ring}
@@ -187,8 +190,8 @@ function katSvg(sub,src,uid){const K=KAT[sub]||KAT.negen,cl='kc'+(uid||sub);
   <circle cx="100" cy="88" r="60" fill="none" stroke="${INK}" stroke-width="3"/>${kroon}
   <g stroke="${INK}" stroke-width="4" stroke-linejoin="round"><path d="M14 156h172l-10 14 10 14H14l10-14z" fill="${ROOD}"/></g>
   ${tekst(100,180,K.jp,26,W,INK)}${tekst(36,30,'レア',16,INK,W,-12)}
-  ${sterretje(170,24,1.2)}${sterretje(184,120,0.9)}${sterretje(18,118,0.8)}${sterretje(160,140,0.6)}${rand}</svg>`}
-window.AW_SPEC=SPEC;window.AW_KAT=KAT;window.awKatSvg=katSvg;
+  ${sterretje(170,24,1.2)}${sterretje(184,120,0.9)}${sterretje(18,118,0.8)}${sterretje(160,140,0.6)}${sub==='top'?GOUDRAND:rand}</svg>`}
+window.AW_SPEC=SPEC;window.AW_GOUDRAND=GOUDRAND;window.AW_KAT=KAT;window.awKatSvg=katSvg;
 
 /* dichte award: een rol perkament met een zegel */
 const DICHT=()=>`<svg viewBox="0 0 200 200"><rect width="200" height="200" fill="#fff6e8"/>${lijnen(100,100,50,50,'#f1dcc0',31)}
