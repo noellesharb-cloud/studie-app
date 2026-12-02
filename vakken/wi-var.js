@@ -128,7 +128,7 @@ G.asym=m=>()=>{const H=hy(),st=[S('Verticale asymptoot: de noemer mag niet 0 zij
   zie=S(m==='v'?`In de grafiek: de stippellijn rechtop bij $x = ${num(H.p)}$`:m==='h'?`In de grafiek: de platte stippellijn bij $y = ${num(H.q)}$`:'In de grafiek: de twee stippellijnen',ASG(H));
   if(m==='v')return {q:`Geef de vergelijking van de <b>verticale</b> asymptoot van $${H.f}$.`,denk:ASD(H),a:`VA: $x = ${num(H.p)}$`,in:[{lab:'VA:',vgl:'x',v:H.p}],st:[st[0],zie]};
   if(m==='h')return {q:`Geef de vergelijking van de <b>horizontale</b> asymptoot van $${H.f}$.`,denk:ASD(H),a:`HA: $y = ${num(H.q)}$`,in:[{lab:'HA:',vgl:'y',v:H.q}],st:[st[1],zie]};
-  return {q:`Wat zijn de asymptoten van de grafiek van $${H.f}$?`,denk:ASD(H),a:`$x = ${num(H.p)}$ en $y = ${num(H.q)}$`,in:[{lab:'x =',v:H.p},{lab:'y =',v:H.q}],st:[...st,zie]}};
+  return {q:`Wat zijn de asymptoten van de grafiek van $${H.f}$?`,denk:ASD(H),a:`VA: $x = ${num(H.p)}$ en HA: $y = ${num(H.q)}$`,in:[{lab:'VA: x =',v:H.p},{lab:'HA: y =',v:H.q}],st:[...st,zie]}};
 G.hypin=()=>{const H=hy(),d=pick([1,2,-1,-2,4].filter(v=>H.c%v===0)),x=H.p+d,y=H.c/d+H.q;
   return {q:`Gegeven is $${H.f}$. Bereken y bij $x = ${num(x)}$.`,a:`$y = ${num(y)}$`,in:[{lab:'y',v:y}],
     st:[S('Eerst de noemer.',`$${num(x)}${pl(-H.p)} = ${num(d)}$`),S('Dan delen en erbij/eraf.',`$y = ${num(H.c)} : ${par(d)}${pl(H.q)} = ${num(H.c/d)}${pl(H.q)} = ${num(y)}$`)]}};

@@ -713,6 +713,9 @@ window.Oefen=(()=>{
     const n=Number(x);return isFinite(n)?n:null};
   /* label voor het antwoord weglaten (2 dec: 'VA: X=8' werd fout gerekend terwijl het antwoord x = 8 was). Ook 'dus …' en 'antwoord: …'. */
   const zonderLabel=t=>String(t??'').replace(/^\s*(?:dus|antw(?:oord)?\.?)\s+(?=\S)/i,'').replace(/^\s*[A-Za-z][A-Za-z .]{0,14}:\s*(?=\S)/,'').replace(/^\s*(?:dus)\s+(?=\S)/i,'');
+  /* notatie bij asymptoten (2 dec, docent: alleen 'x = 8' is fout, het moet 'VA: x = 8' zijn). vaLabs geeft ['VAx','HAy'] */
+  const vaLabs=t=>[...String(t??'').replace(/\$/g,'').matchAll(/\b(VA|HA)\s*:\s*([a-zA-Z])\s*=/gi)].map(m=>m[1].toUpperCase()+m[2].toLowerCase());
+  const zonderVA=t=>String(t??'').replace(/\$/g,'').replace(/\b(VA|HA)\s*:?\s*(?=[a-zA-Z]\s*=)/gi,'');
   const tvVak=()=>V.reken!==false;
   /* kiezen hoort bij de vraag (welke tabel, welke grafiek lijkt op de jouwe): dan blijven de keuzes, ook in de toetsvorm (16 nov) */
   const kiesVraag=q=>q.mc||String(q.a??'').includes('<svg')||/^(bij )?welke (tabel|grafiek)/i.test(String(q.q??'').trim());
@@ -776,13 +779,13 @@ window.Oefen=(()=>{
     /* soort antwoord: een getal (de app kijkt na), een formule (de app kijkt na), of iets anders (zelf nakijken).
        Afspraak 12 nov: ze typt altijd eerst haar eindantwoord, ook als de app het niet kan nakijken. Zo kan ze niet doorklikken
        en ziet de ouder in het overzicht wat ze opschreef. */
-    const qa=zonderLabel(q.a),TB=tabelUit(q.a),g=TB?null:eindGetal(qa),fm=!TB&&g==null&&FM.kan(qa),soort=TB?'tabel':g!=null?'getal':fm?'formule':'tekst';
+    const LB=vaLabs(q.a),qa=LB.length?zonderVA(q.a):zonderLabel(q.a),TB=tabelUit(q.a),g=TB||LB.length?null:eindGetal(qa),fm=!TB&&g==null&&FM.kan(qa),soort=TB?'tabel':g!=null?'getal':fm?'formule':'tekst';
     el.innerHTML=`${kop(it,q,s,false)}
     <div class="card stack"><span class="tag">Toetsvorm</span><p>${soort==='tabel'?'Maak de tabel eerst op papier, zoals op de toets. Neem hem daarna over in de vakjes hieronder.':soort!=='tekst'?'Werk de vraag helemaal uit op papier, zoals op de toets: met formule, invullen, uitkomst en eenheid.':'Schrijf je antwoord op papier, zoals op de toets: in hele zinnen, met de reden erbij.'}${R.mode==='tvorm'?'':R.exam?' Zo gaat het ook op de echte toets.':' Deze had je eerder al goed, dus nu zonder hulp.'}</p>
       ${soort==='tabel'?`<label class="sub">Vul de tabel in zoals in je schrift. Een breuk typ je als 3/4 of 2 1/2, een kommagetal met een komma. Bestaat een waarde niet, typ dan een streepje (-).</label>
         <div class="tw"><table class="tb tvt"><tr><th>${fmt(TB.kop[0])}</th>${TB.kop.slice(1).map(v=>`<td>${fmt(v)}</td>`).join('')}</tr><tr><th>${fmt(TB.y[0])}</th>${TB.y.slice(1).map((v,i)=>`<td><input class="cell tvc" data-i="${i}" autocomplete="off" spellcheck="false" aria-label="waarde ${i+1}"></td>`).join('')}</tr></table></div>`
         :soort==='getal'?`<label class="sub" for="ta">Je eindantwoord (alleen het getal):</label><div class="row"><input id="ta" class="cell" style="width:160px;font-size:1.15rem" inputmode="decimal" autocomplete="off" aria-label="Eindantwoord"></div>`
-        :soort==='formule'?`<label class="sub" for="ta">Je eindantwoord, zoals in je schrift (bijvoorbeeld y = -2x + 5; een breuk typ je als 3/4, een kommagetal met een komma):</label><input id="ta" class="cell" style="width:100%;max-width:320px;font-size:1.1rem;text-align:left" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="Eindantwoord">`
+        :soort==='formule'?`<label class="sub" for="ta">Je eindantwoord, zoals in je schrift (${LB.length?'met de juiste notatie, bijvoorbeeld VA: x = 3'+(LB.length>1?' en HA: y = -1':''):'bijvoorbeeld y = -2x + 5'}; een breuk typ je als 3/4, een kommagetal met een komma):</label><input id="ta" class="cell" style="width:100%;max-width:320px;font-size:1.1rem;text-align:left" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="Eindantwoord">`
         :`<label class="sub" for="ta">Je antwoord in het kort (wat je onderaan in je schrift hebt staan):</label><textarea id="ta" class="ta" rows="2" spellcheck="false" aria-label="Je antwoord"></textarea>`}
       <p class="ko-err" id="taerr" role="alert"></p>
       <button class="btn" id="see">Klaar: laat de uitwerking zien</button><div id="kp"></div></div><div id="fb"></div>`;
@@ -796,8 +799,10 @@ window.Oefen=(()=>{
         typed=TB.kop.slice(1).map((x,i)=>schoon(fmt(x))+': '+tcs[i].value.trim()).join(' | ')}
       else if(!typed){el.querySelector('#taerr').textContent='Typ eerst je eindantwoord. Daarna zie je de uitwerking en kun je kijken of het klopte.';ti.focus();return}
       R.tRev=R.tRev||Date.now();
-      let goed=null;
+      let goed=null,notFout=false,notGetal=false;
       if(soort==='getal'){const tz=zonderLabel(typed),tn=eindGetal(tz),tl=lees(tz);goed=isFinite(tl)?zelfde(tl,g):tn!=null?zelfde(tn,g):FM.check(qa,tz)===true}
+      else if(soort==='formule'&&LB.length){const TL=vaLabs(typed);notFout=!(TL.length===LB.length&&LB.every(l=>TL.includes(l)));
+        const w=FM.check(qa,zonderVA(zonderLabel(typed.replace(/^\s*(?:dus|antw(?:oord)?\.?:?)\s+/i,''))));notGetal=w===true;goed=notFout?false:w}
       else if(soort==='formule')goed=FM.check(qa,zonderLabel(typed));
       else if(soort==='tabel'){let alle=true,twijfel=false;tcs.forEach((c,i)=>{const w=celWaarde(TB.y[i+1]),j=celWaarde(c.value);c.readOnly=true;
           let ok=null;if(w==='–')ok=j==='–';else if(typeof w==='number'&&isFinite(w))ok=typeof j==='number'&&zelfde(j,w);
@@ -807,6 +812,7 @@ window.Oefen=(()=>{
       el.querySelector('#see').remove();
       const box=el.querySelector('#kp');
       box.innerHTML=`${goed===true?'<div class="fb ok"><div class="head">Je eindantwoord klopt.</div>Kijk nu of je uitwerking ook klopt.</div>'
+          :goed===false&&notFout?`<div class="fb bad"><div class="head">Let op de notatie.</div>${notGetal?'Je getal klopt, maar d':'D'}e notatie is niet goed. Een asymptoot is een lijn: schrijf <b>${fmt(q.a)}</b>. Alleen ${fmt(zonderVA(q.a))} of alleen het getal rekent je docent fout.</div>`
           :goed===false?`<div class="fb bad"><div class="head">Je eindantwoord klopt niet.</div>Het antwoord is ${fmt(q.a)}. Zoek in de uitwerking waar het misging.</div>`
           :soort==='tabel'?`<div class="fb"><div class="head">Vergelijk je tabel zelf</div>Niet elk vakje kon de app nakijken. Het antwoord is ${fmt(q.a)}</div>`
           :soort==='formule'?`<div class="fb"><div class="head">Vergelijk je antwoord zelf</div>De app kan je schrijfwijze niet precies nakijken (bijvoorbeeld een afgerond getal). Het antwoord is ${fmt(q.a)}.</div>`:''}
