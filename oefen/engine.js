@@ -121,10 +121,10 @@ window.Oefen=(()=>{
     return `<div class="card stack plan nu-k"><span class="tag">Nieuwe uitleg voor jou</span>
       ${L.map(({q,ms})=>{const ns=[...new Set(ms.map(m=>m.n))].filter(n=>n>0).sort((a,b)=>a-b),w=ms.filter(m=>m.w).map(m=>m.w);
         return `<div class="stack"><p style="margin:0">Op ${dagNl(ms[0].d)} ${ns.length?`snapte je stap ${ns.join(' en ')} niet`:ms.some(m=>m.s==='aanpak')?'wist je niet hoe je deze vraag moest aanpakken':'snapte je deze vraag niet'} bij <b>${esc(nrTag(q))}</b>.${w.length?` Je schreef: “${esc(w[w.length-1])}”`:''}</p>
-        <p style="margin:0">Je vraag is gezien en de uitleg is aangepast. Lees de stappen rustig door. De uitkomsten zitten achter een klik: bedenk ze eerst zelf.</p>
+        <p style="margin:0">Je vraag is gezien en de uitleg is aangepast. ${(q.st||[]).length?'Lees de stappen rustig door. De uitkomsten zitten achter een klik: bedenk ze eerst zelf.':'Lees de uitleg rustig door en probeer de vraag daarna zelf.'}</p>
         ${(q.st||[]).length?'':`<div class="step"><div>${fmt(q.u||q.denk||'')}</div></div>`}${(q.st||[]).map((x,i)=>`<div class="step${ns.includes(i+1)?' nu-hier':''}"><span class="tag">Stap ${i+1}${ns.includes(i+1)?' · hier liep je vast':''}</span><div>${fmt(x.t)}</div>${x.s?`<details><summary class="sub">Laat de uitkomst van deze stap zien</summary><div class="res">${fmt(x.s)}</div></details>`:''}</div>`).join('')}
-        <button class="btn" data-nu="${q.id}">Maak de som nu nog een keer</button></div>`}).join('<hr>')}
-      <p class="sub" style="font-size:.85rem;margin:0">Snap je het nog steeds niet? Druk dan gewoon weer op 'Deze stap snap ik niet' en schrijf erbij wat je nu niet snapt.</p></div>`}
+        <button class="btn" data-nu="${q.id}">Maak ${(q.st||[]).length||tvVak()?'de som':'de vraag'} nu nog een keer</button></div>`}).join('<hr>')}
+      <p class="sub" style="font-size:.85rem;margin:0">Snap je het nog steeds niet? Druk dan gewoon weer op ${L.some(({q})=>(q.st||[]).length)?"'Deze stap snap ik niet'":"'Ik loop vast'"} en schrijf erbij wat je nu niet snapt.</p></div>`}
   /* ---------- startscherm van een vak ---------- */
   function home(){
     Oefen.cur=vid;
