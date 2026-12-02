@@ -166,6 +166,11 @@ O('p34','tq34a',TV,null,
  ['Economische dimensie: schepen varen om via Kaap de Goede Hoop. De reis duurt langer en kost meer, dus producten uit Azië komen later en worden duurder.',
   'Politieke dimensie: landen gaan samenwerken om de schepen te beschermen, zoals in Operation Prosperity Guardian (G7-landen en bondgenoten, ook Nederland).'],
  [['Economisch gevolg','kaap/omvaren/langer/duur/kosten/later/vertraging',0],['Politiek gevolg','prosperity/bescherm/marine/samenwerk/leger/bondgenot/g7',0]]);
+Object.assign(V.Q.find(q=>q.id==='tq34a'),{nu:'2026-12-02',denk:'<b>Twee stukjes:</b> één economisch gevolg en één politiek gevolg. Je antwoord krijgt dus twee regels:<br><i>Economische dimensie: …</i><br><i>Politieke dimensie: …</i>'+
+ '<br><br><b>Denk in een ketting:</b> wat gebeurt er → wat doen mensen dan → wat merkt Nederland ervan?'+
+ '<ol style="margin:4px 0"><li><b>Economisch</b> (geld, vervoer, prijzen). Schepen worden aangevallen, dus varen ze niet meer door de Rode Zee. Welke route nemen ze dan? Kijk op de kaart van §3.4. Wat betekent die route voor de reistijd en de kosten? En dus voor de spullen uit Azië die in Rotterdam en in onze winkels aankomen?</li>'+
+ '<li><b>Politiek</b> (regeringen, landen, leger, samenwerking). Wat doen regeringen als schepen van hun land worden aangevallen? Doen ze dat alleen of samen met andere landen? In §3.4 staat een operatie met een Engelse naam, waar Nederland ook aan meedoet.</li></ol>'+
+ 'Een gevolg <b>voor Nederland</b>: noem in je antwoord ook wat Nederland ervan merkt.'});
 O('p34','tq34b',TV,null,
  'Stelling: “Als het Suezkanaal dicht is, merkt Nederland daar niets van.” Geef twee argumenten tegen deze stelling.',
  'Waarom merkt Nederland het wel als het Suezkanaal dicht is? Geef twee argumenten.',
@@ -179,6 +184,11 @@ O('p34','tq34c',TV,null,
   'De route tussen Azië en Europa loopt langs Dubai en door de Rode Zee en het Suezkanaal. Daar komen dus steeds meer schepen, goederen en passagiers langs.'],
  [['Wat veranderde er door de global shift?','azie/grote oceaan|groei/handel/econom',0],['Waarom zijn Dubai en Suez daardoor belangrijker?','route/onderweg/langs/tussen|europa',1]]);
 
+/* 2 dec 2026: bij tq34a liep ze vast met 'Ik weet niet hoe ik deze vraag moet aanpakken'. Een gevolg vanuit een dimensie vraagt
+   twee dingen tegelijk: de bril (welke dimensie) en een ketting (wat gebeurt er → wat doen mensen dan → wat merk je ervan).
+   Daarom krijgt elke dimensievraag een 'Hoe pak ik dit aan?' met de brillen, en tq34a een eigen ketting zonder het antwoord. */
+const DIM='<b>Dimensie = de bril waarmee je kijkt.</b><ul style="margin:4px 0"><li><b>Economisch</b>: geld, werk, handel, vervoer, prijzen.</li><li><b>Politiek</b>: regeringen, landen, macht, leger, afspraken, samenwerking.</li><li><b>Natuurlijk (fysisch)</b>: klimaat, water, natuur, milieu.</li><li><b>Sociaal-cultureel</b>: godsdienst, taal, gewoonten.</li><li><b>Demografisch</b>: aantal en soort inwoners.</li></ul>Schrijf voor elk stukje eerst de dimensie op, met een dubbele punt, en dan je antwoord. Zo: <i>Economische dimensie: …</i>';
+V.denkDim=DIM;
 /* ================= §3.5 Turkije ================= */
 O('p35','ot35a',OT,null,
  'Noteer twee manieren waarop Turkije cultureel is verbonden met het Midden-Oosten.',
@@ -246,4 +256,5 @@ O('p35','tq35d',TV,null,
  ['Midden-Oosten: de meeste inwoners zijn moslim. (Ook goed: de democratie-index daalt, doordat de president steeds meer macht krijgt, zoals in veel landen in het Midden-Oosten.)',
   'Europa: sinds 1928 het westerse alfabet; een deel van Turkije en Istanbul ligt in Europa. (Ook goed: de christelijke Byzantijnse bouwstijl, zoals de Hagia Sophia.)'],
  [['Argument voor het Midden-Oosten','islam/moslim/democratie/president/macht',0],['Argument voor Europa','alfabet/1928/istanbul/europa/byzantijn/hagia',0]]);
+V.Q.filter(q=>/^(ot|tq)/.test(q.id)&&!q.denk&&/dimensie/.test(q.q)).forEach(q=>q.denk=DIM);
 })();

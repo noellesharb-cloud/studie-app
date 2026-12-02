@@ -535,7 +535,7 @@ window.Oefen=(()=>{
      maar geeft geen kortere weg. Opslag in ST.snapNiet met s = soort en n = 0 (hele vraag); de ouder ziet het bij Inzet. ---------- */
   const VAST={niet:'Ik snap het niet',aanpak:'Ik weet niet hoe ik deze vraag moet aanpakken',moeilijk:'Ik vind het moeilijk',zin:'Ik heb even geen zin'};
   function vastAanpak(q){const ko=V.KO&&V.KO[q.id];
-    if(q.t==='open'||ko){const vs=vraagSoort(q);return `<p style="margin:0"><b>Wat voor vraag is het?</b> ${VS_NAAM[vs]}.</p><p style="margin:0"><b>Zo ziet je antwoord eruit:</b> ${VORM[vs]}</p><details><summary class="sub">De 4 vragen van het recept</summary>${RECEPT}</details>`}
+    if(q.t==='open'||ko){const vs=vraagSoort(q);return `${q.denk?`<div><b>Zo pak je deze vraag aan:</b><div>${fmt(q.denk)}</div></div>`:''}<p style="margin:0"><b>Wat voor vraag is het?</b> ${VS_NAAM[vs]}.</p><p style="margin:0"><b>Zo ziet je antwoord eruit:</b> ${VORM[vs]}</p><details><summary class="sub">De 4 vragen van het recept</summary>${RECEPT}</details>`}
     return `${q.denk?`<p style="margin:0"><b>Zo begin je:</b> ${fmt(q.denk)}</p>`:'<p style="margin:0">Lees de vraag nog een keer: wat wordt er precies gevraagd? Zoek het onderwerp op in je boek of bij de begrippen.</p>'}${hasSt(q)?'<p style="margin:0">Kom je er dan nog niet uit? Gebruik <b>Help mij stap voor stap</b>.</p>':''}`}
   function vastPaneel(w,q){
     w.innerHTML=`<div class="card stack vast-p"><b>Wat is er?</b><div class="stack">${Object.entries(VAST).map(([k,t])=>`<button class="btn ghost sm" data-vast="${k}">${t}</button>`).join('')}</div></div>`;
