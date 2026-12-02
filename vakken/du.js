@@ -826,9 +826,18 @@ LESE.forEach(([l,r,uit],i)=>{const ander=LESE.filter(x=>x[0]!==l),pick=[1,3,4].m
     v:{q:`Lies die Anzeigen. Wat hoort bij <b>${r}</b>?`,a:l,f:pick.map(x=>[x[0],`${x[0]} hoort bij ${x[1]}.`])}})});
 
 const LOG=[['ma 26 okt','Werkblad blz. 32','opdracht 6, 7 en 8a'],['vr 6 nov','Arbeitsbuch blz. 19, 24, 26 en 27','woorden Deine Wörter 2 en 3, opdracht 12 (blz. 24), opdracht 1, 2 en 3 (blz. 26)'],['di 10 nov','Kapitel 4 Mein Tag: Arbeitsbuch blz. 32 en 39','opdracht 1a, 1b en 2a (blz. 32), woorden Deine Wörter 4 (blz. 39), extra klokken'],['za 14 nov','Toetsweek 2: stofoverzicht en Grammatikübersicht','Zahlen bis 100, Personalpronomen und Verben, W-Fragen, Ja/Nein-Fragen, Artikel en Nominativ/Akkusativ, Redemittel SB blz. 12, 20, 28 en 42'],['di 24 nov','Einheit 4: Arbeitsbuch blz. 36 en 37','opdracht 7 (Präsentation) en Leseecke']];
-const LIJST=[];[...T21,...W4A,...W4B,...AB19,...AB27,...VOC].forEach(v=>{if(!LIJST.some(w=>w[0]===v[0]))LIJST.push([v[0],v[1]])});
-return {woorden:{taal:'Duits',typen:true,lijst:LIJST},id:'du',naam:'Duits',afk:'DU',kop:'Toets 7 dec: lesboek (SB) blz. 12, 16–17, 20, 21, 28, 42 · woorden Einheit 3 en 4 · plus extra oefenstof',log:LOG,SECS,SNAP,BEG:VOC.map(v=>[v[0],v[1],'ex']),Q,snapHtml,
+/* Afspraak ouder 2 dec 2026: stof die niet voor de toets van 7 dec is (ws werkblad Haustiere, ex extra) is verborgen tot na de toets.
+   Ze maakte die paragraaftoetsen terwijl Kapitel 4 en Arbeitsbuch nog open stonden. Vanaf 8 dec (of met ?duextra) staat alles er weer. */
+const VERBORG=(()=>{const d=new Date(),nu=`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
+  return nu<'2026-12-08'&&!/[?&]duextra\b/.test(location.search)?new Set(['ws','ex']):new Set()})();
+const LIJST=[];[...T21,...W4A,...W4B,...(VERBORG.size?[]:AB19),...AB27,...(VERBORG.size?[]:VOC)].forEach(v=>{if(!LIJST.some(w=>w[0]===v[0]))LIJST.push([v[0],v[1]])});
+const DU={woorden:{taal:'Duits',typen:true,lijst:LIJST},id:'du',naam:'Duits',afk:'DU',kop:'Toets 7 dec: lesboek (SB) blz. 12, 16–17, 20, 21, 28, 42 · woorden Einheit 3 en 4 · plus extra oefenstof',log:LOG,SECS,SNAP,BEG:VOC.map(v=>[v[0],v[1],'ex']),Q,snapHtml,
   leer:['tw','k4','ab','ws','ex'],reken:false,snapInVraag:false,toetsvorm:true,hoofdletters:true,tvCustom:['zin'],
   custom:{rij:drawRij,zin:drawZin,volg:drawVolg},
   PN:{tw:'Toets · Grammatik, Redemittel, Zahlen en Tiere (lesboek blz. 12, 16–17, 20, 21, 28, 42)',k4:'Toets · Einheit 4 Mein Tag: woorden (Deine Wörter 4) en Arbeitsbuch blz. 32',ab:'Toets · Einheit 3: woorden (Deine Wörter 3) en Arbeitsbuch blz. 24 en 26',ws:'Niet voor de toets · werkblad blz. 32 Haustiere',ex:'Niet voor de toets · woorden Einheit 2, Akkusativ extra, Haustiere-woordjes',mix:'Door elkaar'}};
+if(VERBORG.size){const sid=new Set(DU.SECS.filter(x=>VERBORG.has(x.par)).map(x=>x.id));
+  DU.SECS=DU.SECS.filter(x=>!sid.has(x.id));DU.Q=DU.Q.filter(q=>!sid.has(q.o));DU.BEG=DU.BEG.filter(b=>!VERBORG.has(b[2]));
+  DU.leer=DU.leer.filter(x=>!VERBORG.has(x));VERBORG.forEach(x=>delete DU.PN[x]);DU.kop='Toets 7 dec: lesboek (SB) blz. 12, 16–17, 20, 21, 28, 42 · woorden Einheit 3 en 4';}
+return DU;
+
 })();
