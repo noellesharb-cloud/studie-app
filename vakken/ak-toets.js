@@ -167,6 +167,7 @@ O('p34','tq34a',TV,null,
   'Politieke dimensie: landen gaan samenwerken om de schepen te beschermen, zoals in Operation Prosperity Guardian (G7-landen en bondgenoten, ook Nederland).'],
  [['Economisch gevolg','kaap/omvaren/langer/duur/kosten/later/vertraging',0],['Politiek gevolg','prosperity/bescherm/marine/samenwerk/leger/bondgenot/g7',0]]);
 Object.assign(V.Q.find(q=>q.id==='tq34a'),{nu:'2026-12-02',denk:'<b>Twee stukjes:</b> één economisch gevolg en één politiek gevolg. Je antwoord krijgt dus twee regels:<br><i>Economische dimensie: …</i><br><i>Politieke dimensie: …</i>'+
+ '<br><br><b>Wat is een dimensie?</b> Hetzelfde idee als de soorten kenmerken uit §3.1. Economische dimensie = alles over werk en geld (handel, vervoer, prijzen). Politieke dimensie = alles over het bestuur van landen (regeringen, leger, afspraken tussen landen).'+
  '<br><br><b>Denk in een ketting:</b> wat gebeurt er → wat doen mensen dan → wat merkt Nederland ervan?'+
  '<ol style="margin:4px 0"><li><b>Economisch</b> (geld, vervoer, prijzen). Schepen worden aangevallen, dus varen ze niet meer door de Rode Zee. Welke route nemen ze dan? Kijk op de kaart van §3.4. Wat betekent die route voor de reistijd en de kosten? En dus voor de spullen uit Azië die in Rotterdam en in onze winkels aankomen?</li>'+
  '<li><b>Politiek</b> (regeringen, landen, leger, samenwerking). Wat doen regeringen als schepen van hun land worden aangevallen? Doen ze dat alleen of samen met andere landen? In §3.4 staat een operatie met een Engelse naam, waar Nederland ook aan meedoet.</li></ol>'+
@@ -187,7 +188,7 @@ O('p34','tq34c',TV,null,
 /* 2 dec 2026: bij tq34a liep ze vast met 'Ik weet niet hoe ik deze vraag moet aanpakken'. Een gevolg vanuit een dimensie vraagt
    twee dingen tegelijk: de bril (welke dimensie) en een ketting (wat gebeurt er → wat doen mensen dan → wat merk je ervan).
    Daarom krijgt elke dimensievraag een 'Hoe pak ik dit aan?' met de brillen, en tq34a een eigen ketting zonder het antwoord. */
-const DIM='<b>Dimensie = de bril waarmee je kijkt.</b><ul style="margin:4px 0"><li><b>Economisch</b>: geld, werk, handel, vervoer, prijzen.</li><li><b>Politiek</b>: regeringen, landen, macht, leger, afspraken, samenwerking.</li><li><b>Natuurlijk (fysisch)</b>: klimaat, water, natuur, milieu.</li><li><b>Sociaal-cultureel</b>: godsdienst, taal, gewoonten.</li><li><b>Demografisch</b>: aantal en soort inwoners.</li></ul>Schrijf voor elk stukje eerst de dimensie op, met een dubbele punt, en dan je antwoord. Zo: <i>Economische dimensie: …</i>';
+const DIM='<b>Dimensie = de bril waarmee je kijkt.</b> Het lijkt op de soorten <b>kenmerken</b> uit §3.1: economisch kenmerk = economische dimensie, politiek kenmerk = politieke dimensie. Er komt één bij: de natuurlijke dimensie.<ul style="margin:4px 0"><li><b>Economisch</b>: geld, werk, handel, vervoer, prijzen.</li><li><b>Politiek</b>: regeringen, landen, macht, leger, afspraken, samenwerking.</li><li><b>Natuurlijk (fysisch)</b>: klimaat, water, natuur, milieu.</li><li><b>Sociaal-cultureel</b>: godsdienst, taal, gewoonten.</li><li><b>Demografisch</b>: aantal en soort inwoners.</li></ul>Schrijf voor elk stukje eerst de dimensie op, met een dubbele punt, en dan je antwoord. Zo: <i>Economische dimensie: …</i>';
 V.denkDim=DIM;
 /* ================= §3.5 Turkije ================= */
 O('p35','ot35a',OT,null,
@@ -256,5 +257,44 @@ O('p35','tq35d',TV,null,
  ['Midden-Oosten: de meeste inwoners zijn moslim. (Ook goed: de democratie-index daalt, doordat de president steeds meer macht krijgt, zoals in veel landen in het Midden-Oosten.)',
   'Europa: sinds 1928 het westerse alfabet; een deel van Turkije en Istanbul ligt in Europa. (Ook goed: de christelijke Byzantijnse bouwstijl, zoals de Hagia Sophia.)'],
  [['Argument voor het Midden-Oosten','islam/moslim/democratie/president/macht',0],['Argument voor Europa','alfabet/1928/istanbul/europa/byzantijn/hagia',0]]);
+
+/* 2 dec 2026 (ouder): misschien wist ze niet wat een economische of politieke dimensie is. In de app stonden de dimensies alleen
+   bij H4 (§4.0), en dat is geen toetsstof; in H3 heten ze 'kenmerken' (§3.1). Op de toets vragen 7 vragen 'vanuit de … dimensie'.
+   Daarom: begrippen in §3.1 en per paragraaf herkenvragen 'bij welke dimensie hoort dit?' met de casussen uit H3. */
+const DIMS=['economische dimensie','politieke dimensie','natuurlijke (fysische) dimensie','sociaal-culturele dimensie','demografische dimensie'];
+const DBEG=[['dimensie','Invalshoek (bril) waarmee je naar een gebeurtenis of gebied kijkt. Dezelfde indeling als de kenmerken in §3.1: economisch, politiek, sociaal-cultureel en demografisch, plus natuurlijk (fysisch).'],
+ ['economische dimensie','Invalshoek die gaat over werk en geld: handel, vervoer, bedrijven, inkomen en prijzen.'],
+ ['politieke dimensie','Invalshoek die gaat over het bestuur en de macht: regeringen, leger, wetten en afspraken tussen landen.'],
+ ['natuurlijke (fysische) dimensie','Invalshoek die gaat over de natuur: klimaat, neerslag, water, bodem, planten, dieren en milieu.'],
+ ['sociaal-culturele dimensie','Invalshoek die gaat over de cultuur van mensen: godsdienst, taal, gewoonten en gebruiken.'],
+ ['demografische dimensie','Invalshoek die gaat over de bevolking: hoeveel mensen, wie er wonen, geboorte, sterfte en migratie.']];
+DBEG.forEach(([w,d],i)=>{V.BEG.push([w,d,'3.1']);
+  M('p31','dimb'+i,'Begrip',`Welk begrip hoort hierbij? "${d}"`,w,DBEG.filter(x=>x[0]!==w).map(x=>x[0]).slice(0,3),`${w}: ${d}`,
+   [`Wat betekent ${w}?`,d,DBEG.filter(x=>x[0]!==w).map(x=>x[1]).slice(0,3)],{beg:1})});
+[['p31','dim1','In het westen van Jemen valt meer dan 500 mm neerslag per jaar, in het oosten minder dan 250 mm.',2,'Neerslag hoort bij het klimaat, dus bij de natuur.',
+  'In Saudi-Arabië valt bijna overal minder dan 250 mm neerslag.'],
+ ['p31','dim2','In Iran, Irak en Bahrein is de meerderheid van de moslims sjiitisch.',3,'Godsdienst hoort bij de cultuur van mensen.',
+  'In Israël is het jodendom de grootste godsdienst.'],
+ ['p32','dim3','Dubai verdient steeds minder aan olie en steeds meer aan handel en toerisme.',0,'Verdienen, handel en toerisme gaan over geld en werk.',
+  'Door de haven en luchthaven van Dubai komen er veel bedrijven naar de stad.'],
+ ['p32','dim4','Van de inwoners van Dubai komt bijna 90% uit het buitenland, vooral uit India en Pakistan.',4,'Het gaat over wie er wonen en waar ze vandaan komen: migratie.',
+  'In Dubai wonen veel meer mannen dan vrouwen, door de arbeidsmigranten.'],
+ ['p32','dim5','Door de airco verbruikt een inwoner van Dubai ongeveer drie keer zoveel energie als een Nederlander.',2,'Veel energie verbruiken is slecht voor het milieu (ecologische voetafdruk).',
+  'Dubai haalt zijn drinkwater uit zee met ontzilting, wat veel energie kost.'],
+ ['p33','dim6','Egypte en Ethiopië krijgen ruzie over de Grote Renaissancedam in de Nijl.',1,'Ruzie tussen landen gaat over macht en afspraken tussen regeringen.',
+  'Turkije, Syrië en Irak maken geen goede afspraken over het water van de Eufraat.'],
+ ['p33','dim7','Ethiopië verkoopt stroom van de Grote Renaissancedam aan Sudan.',0,'Iets verkopen gaat over geld verdienen.',
+  'Met het water van de stuwdammen kunnen boeren in Zuidoost-Turkije meer oogsten en verkopen.'],
+ ['p34','dim8','Door de aanvallen van de Houthi’s varen schepen om via Kaap de Goede Hoop. De reis duurt langer en kost meer.',0,'Vervoer en kosten gaan over geld en handel.',
+  'Als het Suezkanaal dicht is, komen containers later in Rotterdam aan.'],
+ ['p34','dim9','Nederland doet mee aan Operation Prosperity Guardian om schepen in de Rode Zee te beschermen.',1,'Landen die samen hun marine inzetten: dat gaat over regeringen en leger.',
+  'De BRICS+-landen krijgen meer invloed in de wereld.'],
+ ['p35','dim10','Turkije wil met het Istanbulkanaal zelf bepalen welke schepen tussen de Zwarte Zee en de Zee van Marmara varen.',1,'Zelf bepalen wie erdoor mag, is macht.',
+  'President Erdogan krijgt in Turkije steeds meer macht.'],
+ ['p35','dim11','Door het massatoerisme komt er veel afval aan de Turkse kust en wordt de natuur volgebouwd.',2,'Afval en natuur horen bij de natuurlijke dimensie (milieu).',
+  'Door het Zuidoost-Anatoliëproject verandert de stroom van de Tigris en de Eufraat.']
+].forEach(([o,id,zin,ai,u,vzin])=>{const a=DIMS[ai],f=DIMS.filter(x=>x!==a).slice(0,3);
+  M(o,id,'Dimensie',`Vanuit welke dimensie kijk je hier? “${zin}”`,a,f,u,[`Bij welke dimensie hoort dit? “${vzin}”`,a,f],
+   {tv:`Vanuit welke dimensie kijk je hier? “${zin}” Schrijf de dimensie op.`})});
 V.Q.filter(q=>/^(ot|tq)/.test(q.id)&&!q.denk&&/dimensie/.test(q.q)).forEach(q=>q.denk=DIM);
 })();
