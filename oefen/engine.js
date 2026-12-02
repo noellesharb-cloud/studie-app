@@ -1161,7 +1161,10 @@ window.Oefen=(()=>{
     if(!r){r={k:R.ik,d:dagStr(new Date(R.tStart||nu)),m:R.mode,ti:schoon(R.title||'').slice(0,120),hw:R.hw||null,n:R.total,t0:R.tStart||nu,q:[]};I.push(r)}
     const x={i:q.id,ok:ok?1:0,s:sec(nu-(R.t0||nu)),j:schoon(jij).slice(0,1000)},pn=!(it.alt||q.gen)&&plaatjeNr(q,jij);if(pn!=null&&pn!==false)x.p=pn;const f=(it.retry?'r':'')+(it.alt||q.gen?'v':'')+(R.helped[q.id]?'h':'')+(R.zelf?'z':'');
     if(f)x.f=f;if(R.tRev)x.w=sec(R.tRev-(R.t0||nu));if(R.stepErr[q.id])x.e=R.stepErr[q.id];if(R.stepF&&R.stepF[q.id])x.sf=R.stepF[q.id].slice(0,6);if(R.plak&&R.plak[q.id])x.pl=1;
-    if(it.alt||q.gen){x.q=schoon(q.tv||q.q).slice(0,300);x.a=schoon(goedTxt(q)).slice(0,1500)}
+    /* wiskunde/natuurkunde: ook de gewone vragen bewaren, want een generator kiest getallen of tekens bij het laden (2 dec 2026:
+       de ouder zag '-x² bij x = -3: 9 ✓', terwijl ze x² had gekregen). Een tabel als antwoord wordt 'x = …: y = …'. */
+    if(it.alt||q.gen||tvVak()){x.q=schoon(q.tv||q.q).slice(0,300);const TBa=tabelUit(q.a);
+      x.a=(TBa?TBa.kop.slice(1).map((v,i)=>'x = '+schoon(v).replace(/\$/g,'')+': y = '+schoon(TBa.y[i+1]).replace(/\$/g,'')).join('; '):schoon(goedTxt(q))).slice(0,1500)}
     r.q.push(x);r.t1=nu;
     const grens=dagStr(new Date(nu-14*864e5));ST.inzet=I.filter(x=>x.d>=grens).slice(-300);save()}
   function hwMark(id){if(!R.hw)return;const l=ST.hw[R.hw]=ST.hw[R.hw]||[];if(!l.includes(id)){l.push(id);save()}}
@@ -1421,9 +1424,9 @@ window.Oefen=(()=>{
   const kortAntw=(j,Q,x)=>{const t=String(j||'').trim();if(!t||t==='(op papier)')return false;const m=nWoord(x&&x.a?x.a:modelTxt(Q));return m>=12&&echteW(t)<m*0.25};
   const geenAntw=(Q,x)=>x.ga||((x.f||'').includes('z')&&x.ok&&!!Q&&(geenPoging(x.j,Q)||kortVertaal(x.j,Q)||kortAntw(x.j,Q,x)));
   /* het antwoord uit de app voluit: tot 24 nov bewaarde de app bij een vraag in andere woorden maar 140 tekens */
-  const goedVol=(Q,x)=>{if(x.a==null)return fmt(goedTxt(Q));if(x.a.length<139||!Q)return esc(x.a);
+  const goedVol=(Q,x)=>{if(x.a==null)return fmt(goedTxt(Q));if(x.a.length<139||!Q)return fmt(esc(x.a));
     const kand=[Q.v&&typeof Q.v!=='function'?form(Q,true):null,Q].filter(Boolean).map(q=>schoon(goedTxt(q)));
-    const vol=kand.find(t=>t.startsWith(x.a));return esc(vol||x.a+' …')};
+    const vol=kand.find(t=>t.startsWith(x.a));return fmt(esc(vol||x.a+' …'))};
   function inzetDag(dag){return VAKN().map(id=>{const D=VAKDATA[id],st=Oefen.ctx.state(id),QX=Object.fromEntries(D.Q.map(q=>[q.id,q]));
     const rs=(st.inzet||[]).filter(r=>r.d===dag).sort((a,b)=>a.t0-b.t0);
     const xs=rs.flatMap(r=>r.q.map(x=>({x,Q:QX[x.i]}))).filter(o=>o.Q),eerst=xs.filter(o=>!(o.x.f||'').includes('r'));
@@ -1435,7 +1438,7 @@ window.Oefen=(()=>{
   function inzetView(target,dag,o){el=target;Oefen.cur='inzet';o=o||{};
     const V2=inzetDag(dag),hwOud=(o.hw||[]).map(h=>{const D=VAKDATA[h.app];if(!D)return null;const st=Oefen.ctx.state(h.app),A=(st.hwAns||{})[h.id];
       if(!A||!Object.keys(A).length||(st.inzet||[]).some(r=>r.hw===h.id&&r.d===dag))return null;return {h,D,A,QX:Object.fromEntries(D.Q.map(q=>[q.id,q]))}}).filter(Boolean);
-    const vraagTxt=(Q,x)=>x.q?esc(x.q):fmt(String(Q.tv||Q.q).replace(/<button[\s\S]*?<\/button>/g,''));
+    const vraagTxt=(Q,x)=>x.q?fmt(esc(x.q)):fmt(String(Q.tv||Q.q).replace(/<button[\s\S]*?<\/button>/g,''));
     const snapVan=(D,id)=>(Oefen.ctx.state(D.id).snapNiet||[]).filter(m=>m.d===dag&&(!id||m.q===id));
     const VLAB={niet:'Snapte het niet',aanpak:'Wist niet hoe ze het moest aanpakken',moeilijk:'Vond het moeilijk',zin:'Had even geen zin',goed:'Vond dat het goed ging'};
     const snapHtml=l=>l.map(m=>`<div class="iz-snap"><b>${m.s?VLAB[m.s]||m.s:'Snapte stap '+m.n+' niet'}</b>${m.ti?` · ${esc(m.ti)}${m.c!=null?' (cijfer '+f1(m.c)+')':''}`:''}${m.t&&!m.s?`: <span class="sub">${fmt(esc(m.t))}</span>`:''}${m.w?`<div>Zij schreef: “${esc(m.w)}”</div>`:''}${m.ok?`<div class="sub">Nieuwe uitleg gezien en opnieuw gemaakt op ${esc(m.ok)}: ${m.okG?'goed':'nog fout'}.</div>`:''}</div>`).join('');

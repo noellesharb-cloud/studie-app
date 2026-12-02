@@ -154,7 +154,7 @@ const G={
   return {q:`Je maakt een tabel bij $y = ${s<0?'-':''}√{${m<0?'-x':'x'}${pl(p)}}${pl(q)}$. Welke x moet je invullen zodat onder de wortel 0, 1, 4 en 9 staat?`,
    denk:m<0?'Los op: $-x'+pl(p)+' = 0$, $= 1$, $= 4$ en $= 9$. Let op het minteken bij $-x$.':'Los op: $x'+pl(p)+' = 0$, $= 1$, $= 4$ en $= 9$.',
    st:[0,1,4,9].map((k,i)=>S(`Onder de wortel ${k}.`,m<0?`$-x${pl(p)} = ${k}$ → $-x = ${k-p}$ → $x = ${xs[i]}$`:`$x${pl(p)} = ${k}$ → $x = ${xs[i]}$`)),
-   a:`$x = ${xs.join(';\\ ')}$`,in:[0,1,4,9].map((k,i)=>({lab:`onder de wortel ${k}:  x =`,v:xs[i],fx:xs[i]?[[-xs[i],m<0?`$-x = ${-xs[i]}$, dus $x = ${xs[i]}$. Het laatste minteken draait het om.`:`$x = ${k} - ${P(p)} = ${xs[i]}$.`]]:[]}))}},
+   a:`$x = ${xs.join('$; $')}$`,in:[0,1,4,9].map((k,i)=>({lab:`onder de wortel ${k}:  x =`,v:xs[i],fx:xs[i]?[[-xs[i],m<0?`$-x = ${-xs[i]}$, dus $x = ${xs[i]}$. Het laatste minteken draait het om.`:`$x = ${k} - ${P(p)} = ${xs[i]}$.`]]:[]}))}},
  midden:(a,m,n)=>{a=a??pick([1,2,-1,0.5]);m=m??R(1,8);n=n??-R(1,8);if(m===-n)n--;const t=(m+n)/2;
   return {q:`Je maakt een tabel bij $y = ${a===1?'':a===-1?'-':nf(a)}(x${pl(-m)})(x${pl(-n)})$. Welke x zet je in het midden van je tabel?`,
    denk:'In het midden komt de top. Die ligt precies tussen de twee snijpunten met de x-as. Let op het teken: $(x + 8)$ is 0 bij $x = -8$.',
@@ -237,16 +237,16 @@ const N='Oefenblok';
 const mk=(id,o,f,args,extra)=>Object.assign({id,o,nr:N},f(...args),{v:gen(()=>f())},extra||{});
 const Q=[
  /* T1 Min x invullen */
- mk('tg1a','tg1',G.rp,[-1,-1,1,-1],{nr:'Zoals je oefenopdracht H3.5'}),
+ mk('tg1a','tg1',G.rp,[-1,-1,1,-1],{nr:'Zoals je oefenopdracht H3.5',fu:{voor:'je x was goed, maar de y niet. Vul je x in de hele formule in, ook het laatste stukje.',na:'Je x was goed: onder de wortel moet 0 staan, $-1 + 1 = 0$, dus $x = 1$.<br>Daarna de y: vul $x = 1$ in de <b>hele</b> formule in:<br>$y = -√{0} - 1 = -0 - 1 = -1$<br>Jij had $y = 1$: het minteken van de $- 1$ achteraan viel weg. Startpunt: $(1, -1)$.'}}),
  mk('tg1b','tg1',G.nul,[-1,1]),
- mk('tg1c','tg1',G.mx,[1,-1]),
+ mk('tg1c','tg1',G.mx,[1,-1],{fu:{voor:'het ging mis bij min een negatief getal. Zet haakjes om de x en tel de mintekens.',na:'Vul in mét haakjes:<br>$1 - (-1) = 1 + 1 = 2$, of $-(-1) + 1 = 1 + 1 = 2$<br>Twee mintekens naast elkaar worden plus. Jij had 0: dan heb je $1 - 1$ gerekend, en het minteken van de $-1$ vergeten.'}}),
  mk('tg1d','tg1',G.mx,[5,-3]),
  mk('tg1e','tg1',G.mkw,[-3]),
  mk('tg1f','tg1',G.mw,[1,3]),
  mk('tg1g','tg1',G.rp,[1,-1,4,2]),
  mk('tg1h','tg1',G.nul,[-2,3]),
  /* T2 Slimme x-waarden */
- mk('tg2a','tg2',G.kies,[-1,1,-1,-1],{nr:'Zoals je oefenopdracht H3.5'}),
+ mk('tg2a','tg2',G.kies,[-1,1,-1,-1],{nr:'Zoals je oefenopdracht H3.5',fu:{voor:'de vraag is welke x je invult, niet wat er onder de wortel staat.',na:'Jij schreef 0, 1, 4, 9: dat is wat ónder de wortel moet komen. De vraag is welke <b>x</b> daarbij hoort. Reken terug:<br>$-x + 1 = 0$ → $x = 1$<br>$-x + 1 = 1$ → $x = 0$<br>$-x + 1 = 4$ → $-x = 3$ → $x = -3$<br>$-x + 1 = 9$ → $-x = 8$ → $x = -8$<br>Controle: $-(-8) + 1 = 8 + 1 = 9$ ✓'}}),
  mk('tg2b','tg2',G.midden,[0.5,7,-8]),
  mk('tg2c','tg2',G.top,[2,-3,1]),
  mk('tg2d','tg2',G.nmag,[6,-2,1]),
@@ -258,7 +258,7 @@ const Q=[
  mk('tg3c','tg3',k=>TB('minx',4),[],{v:gen(()=>TB('minx'))}),
  mk('tg3d','tg3',k=>TB('kw',-2,-3),[],{v:gen(()=>TB('kw'))}),
  mk('tg3e','tg3',k=>TB('negkw',4),[],{v:gen(()=>TB('negkw'))}),
- mk('tg3f','tg3',k=>TB('hyp',6,1),[],{v:gen(()=>TB('hyp'))}),
+ mk('tg3f','tg3',k=>TB('hyp',6,1),[],{v:gen(()=>TB('hyp')),fu:{voor:'kijk goed: staat er keer of gedeeld door?',na:'Je hebt keer gerekend in plaats van gedeeld: $6 · (-3) + 1 = -17$.<br>Maar $[[6|x]]$ betekent 6 <b>gedeeld door</b> x:<br>$6 : (-3) + 1 = -2 + 1 = -1$<br>Een breukstreep is delen. Check: bij een hyperbool worden de getallen kleiner als x groter wordt, niet steeds groter.'}}),
  mk('tg3g','tg3',k=>TB('wort',1,2,-3),[],{v:gen(()=>TB('wort'))}),
  /* T4 Tabel controleren */
  mk('tg4a','tg4',k=>FE('wort',-1,1,-1),[],{v:gen(()=>FE(pick(['wort','minx']))),nr:'Zoals je oefenopdracht H3.5'}),
@@ -275,10 +275,10 @@ const Q=[
  mk('tg5f','tg5',k=>SQ('wortx',1,2,3),[],{v:gen(()=>SQ('wortx'))}),
  mk('tg5g','tg5',k=>SQ('wortx',-1,1,2),[],{v:gen(()=>SQ('wortx'))}),
  mk('tg5h','tg5',k=>SQ('hypx',0),[],{v:gen(()=>SQ('hypx'))}),
- mk('tg5i','tg5',k=>SQ('hypx',2,-3),[],{v:gen(()=>SQ('hypx'))}),
+ mk('tg5i','tg5',k=>SQ('hypx',2,-3),[],{v:gen(()=>SQ('hypx')),fu:{voor:'controleer je x door hem in te vullen: komt er 0 uit?',na:'Op de x-as is $y = 0$:<br>$[[6|x]] + 2 = 0$ → $[[6|x]] = -2$<br>6 gedeeld door welk getal is $-2$? $x = 6 : -2 = -3$<br>Jij deed $-2 : 6 = -0,33$: andersom gedeeld.<br>Controle: $[[6|-3]] + 2 = -2 + 2 = 0$ ✓'}}),
  mk('tg5j','tg5',k=>SQ('worty',-1,1,-1,-1),[],{v:gen(()=>SQ('worty'))}),
  mk('tg5k','tg5',k=>SQ('worty',1,-4,2,1),[],{v:gen(()=>SQ('worty'))}),
- mk('tg5l','tg5',k=>SQ('hypy',6,0,1),[],{v:gen(()=>SQ('hypy'))}),
+ mk('tg5l','tg5',k=>SQ('hypy',6,0,1),[],{v:gen(()=>SQ('hypy')),fu:{voor:'op de y-as is x = 0. Mag je dat hier invullen?',na:'Op de y-as is $x = 0$. Maar bij $[[6|x]]$ mag x geen 0 zijn: delen door nul kan niet.<br>Daarom raakt de grafiek de y-as nooit: <b>0 keer</b>. De y-as is hier juist de verticale asymptoot (VA: $x = 0$).<br>Jij vulde toch $x = 0$ in en kreeg $(0, 1)$. Dat punt bestaat niet.'}}),
  mk('tg5m','tg5',k=>SQ('hypy',6,2,-1),[],{v:gen(()=>SQ('hypy'))}),
  mk('tg5n','tg5',k=>SQ('kwy',-1,4,-5),[],{v:gen(()=>SQ('kwy'))})
 ];
