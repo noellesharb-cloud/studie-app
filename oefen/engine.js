@@ -744,7 +744,7 @@ window.Oefen=(()=>{
       const e=expr();if(i<T.length)throw 0;return e}
     const fn=t=>{const T=tok(prep(t));if(!T||!T.length)return null;try{return {f:parse(T),v:T.filter(x=>/^[a-zA-Z]$/.test(x))}}catch(e){return null}};
     /* 'a = -2 en b = 5' → [['a','-2'],['b','5']]; zonder '=' één deel met lege letter */
-    const delen=t=>{const s=prep(t).replace(/\s+(en|of)\s+/g,' ; ').replace(/,\s+(?=[a-zA-Z]\s*=)/g,' ; ');
+    const delen=t=>{const s=prep(t).replace(/\s+(en|of)\s+/g,' ; ').replace(/(?<=[\d).])\s*(?:en|of|,|;)?\s*(?=[a-zA-Z]\s*=)/gi,' ; ').replace(/,\s+(?=[a-zA-Z]\s*=)/g,' ; ');
       if(!s.includes('='))return s?[['',s]]:[];
       return s.split(/;/).map(x=>x.trim()).filter(Boolean).map(x=>{const m=x.match(/^([a-zA-Z])\s*=\s*(.+)$/);return m?[m[1],m[2].replace(/[\s.;,]+$/,'')]:null})};
     /* gelijk: true (klopt), false (klopt niet), null (afgerond of niet uit te rekenen) */
