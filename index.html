@@ -1034,9 +1034,9 @@ function aftelKaart(){const L=aftelLijst(today());if(!L.length)return '';const f
     if(I&&I.P.length){const g=I.P.filter(x=>x.st==='ok').length,niet=I.P.filter(x=>x.st==='niet'),laag=I.P.filter(x=>x.st==='laag').sort((a,b)=>a.c-b.c);
       dots=`<span class="af-d" aria-label="${g} van ${I.P.length} onderdelen gehaald">${I.P.map(x=>`<i class="af-${x.st}" title="${esc(x.naam)}${x.c!=null?' · '+f1(x.c):' · nog niet gemeten'}"></i>`).join('')}</span><small class="sub">${g} van ${I.P.length} gehaald${laag.length?` · ${laag.length} onder de 7`:''}${niet.length?` · ${niet.length} nog niet gemeten`:''}</small>`;
       tekst=niet.length?(laat?`Nog ${niet.length} ${niet.length===1?'onderdeel':'onderdelen'} niet gemeten. Maak eerst die paragraaftoets${niet.length===1?'':'en'}, te beginnen met <b>${esc(niet[0].naam)}</b>: dan weet ${je} waar ${je} ${jouw} laatste dagen aan besteedt.`
-          :`Volgende stap: paragraaftoets <b>${esc(niet[0].naam)}</b>.${I.scheelt?` Een 7 of hoger maakt ${jouw} plan <b>${I.scheelt} min korter</b>.`:''}`)
-        :laag.length?`Volgende stap: <b>${esc(laag[0].naam)}</b> (${f1(laag[0].c)}). Leer wat fout ging met de uitleg en de kaartjes, en maak de paragraaftoets opnieuw.${I.scheelt&&!laat?` Een 7 scheelt ${I.scheelt} minuten.`:''}`
-        :(w=>w?`Alle onderdelen gehaald! Volgende stap: de <b>proeftoets</b>. Een 7 of hoger maakt ${jouw} plan <b>${mins(w)} korter</b>. Daarna ${jouw} foute vragen.`:`Alle onderdelen gehaald. Maak de proeftoets en ${jouw} foute vragen.`)(proefWinst(v.id,t))}
+          :`Volgende stap: paragraaftoets <b>${esc(niet[0].naam)}</b>.${I.scheelt&&!dagPlan(today())?` Een 7 of hoger maakt ${jouw} plan <b>${I.scheelt} min korter</b>.`:''}`)
+        :laag.length?`Volgende stap: <b>${esc(laag[0].naam)}</b> (${f1(laag[0].c)}). Leer wat fout ging met de uitleg en de kaartjes, en maak de paragraaftoets opnieuw.${I.scheelt&&!laat&&!dagPlan(today())?` Een 7 scheelt ${I.scheelt} minuten.`:''}`
+        :(w=>w&&!dagPlan(today())?`Alle onderdelen gehaald! Volgende stap: de <b>proeftoets</b>. Een 7 of hoger maakt ${jouw} plan <b>${mins(w)} korter</b>. Daarna ${jouw} foute vragen.`:`Alle onderdelen gehaald. Maak de proeftoets en ${jouw} foute vragen.`)(proefWinst(v.id,t))}
     else tekst=/lees/i.test(t.naam||'')?'Niet in de app: maak een oefentekst leesvaardigheid en kijk hem na.':D_GEEN;
     const app=I&&I.P.length;
     return `<div class="af-r">${chip(v)}<span class="tx"><span class="af-h"><b>${n===1?'Morgen':'Nog '+n+' dagen'}</b> · ${esc(v.naam)} <span class="af-f${laat?' laat':''}">${laat?'laatste dagen':'leren en meten'}</span></span>
@@ -1053,9 +1053,24 @@ function proefWinst(vid,t){t=t||toetsVan(vid,today());if(!t||!APPS().includes(vi
   const x=(schedule()._tot||{})[vid+'|'+t.id];if(!x)return 0;const w=Math.min(Math.round(x.vol*0.2),x.nog);return w>=10?w:0}
 const D_GEEN='Dit vak zit niet in de app: leer met je boek en overhoor jezelf.';
 
+/* Vast plan (afspraak 3 dec 2026, ouder): staat er bij een dag SET.dagen[d].plan = [{vid,min,titel,par?,stap?,uit?,app?,opt?}],
+   dan toont die dag ALLEEN het huiswerk voor de volgende schooldag en deze blokken. Geen opwarmen, bijhouden, les-blokken,
+   automatische toetsvoorbereiding, inhaalblokken of opvullen, en niets schuift door. Aanleiding: het automatische plan bleef groeien.
+   opt = 'als het lukt': telt niet mee voor de dag/reeks. app:false = op papier, zelf aftikken. */
+const dagPlan=s=>{const P=(dagSet(s)||{}).plan;return Array.isArray(P)&&P.length?P:null};
+function vastPlan(s,PL){const B=[];
+  if(!vrijZa(s))hwVoor(volgendeSchooldag(s)).forEach(h=>{const v=hwVak(h.vak);
+    B.push({key:'hwt-'+h.id,vak:v?v.id:'hw',soort:'huiswerk',hwt:h,min:h.min||0,titel:`${v?v.naam:h.vak}: ${h.t}`,uit:''})});
+  PL.forEach((p,i)=>{const V=window.VAKDATA&&VAKDATA[p.vid],v=vakOf(p.vid),app=!!V&&p.app!==false,t=toetsVan(p.vid,s);
+    B.push({key:`plan-${i}-${p.vid}`,pl:1,opt:p.opt?1:0,vak:p.vid,soort:app?'oefenen':'leren',auto:app?p.vid:null,mode:app?'toets':null,
+      par:p.par||null,tid:t?t.id:null,min:num(p.min)||0,stap:app&&Array.isArray(p.stap)?p.stap:null,
+      titel:`${v?v.naam:p.vid}: ${p.titel}${p.opt?' (als het lukt)':''}`,
+      uit:(p.uit||(app?'De tijd telt vanzelf mee.':'Tik het blok af als je klaar bent.'))+(t?` Toets ${nice(t.datum)}.`:'')})});
+  return B}
 function blokken(s){
   const B=[],split=m=>{const r=[];let left=m;while(left>0){const x=Math.min(SET.blok,left);r.push(x);left-=x}return r};
   if(vrijDag(s))return [];
+  {const PL=dagPlan(s);if(PL)return vastPlan(s,PL)}
   const wk=vrijZa(s);
   /* vrijdag en zaterdag: zonder leertijd alleen een sprint; met leertijd (Instellingen) toetsvoorbereiding of oefenen in de app */
   const IH=inhaalVoor(s);
@@ -1145,7 +1160,7 @@ function blokStatus(s){
     soort:'oefenen',auto:e.inh.app!==false?e.inh.vid:null,titel:e.inh.titel,min:e.inh.min,done:true,schuif:e},e.inh.prep?{prep:e.inh.prep}:{})));
   return R.filter(b=>!b.later).concat(R.filter(b=>b.later));
 }
-const gehaaldNu=s=>blokStatus(s).filter(b=>!b.later).every(b=>b.done);
+const gehaaldNu=s=>blokStatus(s).filter(b=>!b.later&&!b.opt).every(b=>b.done);
 /* een dag die gehaald was, blijft gehaald: ook als het plan later verandert (nieuwe toets, minder leertijd).
    Alleen als jij als ouder iets afwijst, vervalt die stempel. */
 const stempel=s=>logDag(s).some(e=>e.key==='dag-gehaald');
@@ -1168,7 +1183,7 @@ function stempelBij(){if(!canWrite||!db||vrijDag(today()))return;const d=today()
 const NIETMEE=['vraag','stempel','afgewezen','opwarm','doorgeschoven'];
 const gedaanMin=s=>Math.round(logDag(s).filter(e=>!NIETMEE.includes(e.soort)).reduce((a,e)=>a+(e.sec?e.sec/60:(e.min||0)),0));
 const isOuder=()=>!!(window.CONFIG&&CONFIG.ouder&&window.WIE&&[].concat(CONFIG.ouder).some(e=>String(e).toLowerCase()===String(WIE).toLowerCase()));
-const planMin=s=>blokStatus(s).filter(b=>!b.later&&!b.schuif).reduce((a,b)=>a+b.min,0);
+const planMin=s=>blokStatus(s).filter(b=>!b.later&&!b.schuif&&!b.opt).reduce((a,b)=>a+b.min,0);
 function startDag(){return SET.streakStart||DEF.streakStart}
 /* 28 nov (afspraak met de ouder): elke oranje dag telt, ook een vrije dag of vakantie. Alleen een dag waarop ze had moeten werken
    en het niet deed, breekt de reeks. */
@@ -1216,7 +1231,7 @@ function goedkeur(b){if(b.done&&!b.ok)return '';if(!b.auto)return '';
   if(b.vraag)return '<small class="sub" style="display:block;margin-top:6px">Wacht op goedkeuring van je ouder.</small>';
   if(!b.auto)return '';
   return `<button class="link" data-vraag="${b.key}" data-vak="${b.vak}" data-stop>Wel gedaan, maar niet in de app? Vraag goedkeuring</button>`}
-function schuifSoort(b){if(b.hwt||b.soort==='huiswerk'||b.auto==='sprint')return null;
+function schuifSoort(b){if(b.pl||b.hwt||b.soort==='huiswerk'||b.auto==='sprint')return null;
   if(b.prep)return 'prep';if(b.auto==='opwarm'||b.auto==='warm')return 'vervalt';if(b.auto)return 'inhalen';return null}
 /* naar welke dag gaat dit blok: vrijdag/zaterdag, of (toetsvoorbereiding met de toets daarvoor) null = opnieuw verdelen */
 const schuifToets=b=>schuifSoort(b)==='inhalen'&&b.auto&&b.auto!=='sprint'?toetsVan(b.auto,today()):null;
@@ -1433,11 +1448,11 @@ function rVandaag(){
   ${isToday?aftelKaart():''}
   ${(()=>{if(!isToday||!window.Oefen||!Oefen.nieuweUitleg)return '';const L=VAK.filter(v=>Oefen.nieuweUitleg(v.id)>0);if(!L.length)return '';
     return `<div class="note"><b>Nieuwe uitleg ${isOuder()?'voor haar':'voor jou'}</b><span>${isOuder()?'Ze vroeg':'Je vroeg'} om uitleg bij een stap. Die is aangepast. ${isOuder()?'Ze maakt':'Maak'} de som nog een keer bij ${L.map(v=>`<button class="link" data-nuvak="${v.id}">${esc(v.naam)} (${Oefen.nieuweUitleg(v.id)})</button>`).join(', ')}.</span></div>`})()}
-  ${(()=>{if(!isToday||vrijDag(dag))return '';const m=addDays(dag,1);if(vrijDag(m))return '';
+  ${(()=>{if(!isToday||vrijDag(dag))return '';const m=addDays(dag,1);if(vrijDag(m)||dagPlan(m))return '';
     const BM=blokStatus(m).filter(b=>!b.later),open=BM.filter(b=>!b.done).reduce((a,b)=>a+b.min,0),max=capDag(m)+(vrijZa(m)?0:(SET.rekMin??DEF.rekMin));
     if(!(open>max&&open>=60))return '';const kan=BM.filter(b=>b.hwt&&!b.done&&!b.hwt.klaar).sort((a,b)=>a.min-b.min);if(!kan.length)return '';
     return `<div class="note warn"><b>Morgen wordt een lange dag: ${mins(open)}</b><span>Wil je iets vooruitwerken? Dan wordt morgen korter. Dit kan al: ${kan.map(b=>`${esc(hwVak(b.hwt.vak)?.naam||b.hwt.vak)} (${b.min} min)`).join(', ')}. Je vindt het onderaan bij Huiswerk dat eraan komt. Wat je afvinkt, valt morgen weg.</span></div>`})()}
-  ${isOuder()&&rest.length&&dag===today()?`<div class="note warn"><b>Niet alles past, ook niet met ${mins(SET.maxDagSchool+(SET.rekMin??DEF.rekMin))} per avond</b><span>${rest.map(r=>`${esc(r.v.naam)} (${esc(tNaam(r.v,r.t))}, toets ${nice(r.t.datum)}): nog ${mins(r.tot)}`).join(' · ')} kon nergens meer worden ingepland. Hoe meer paragrafen ze in de app haalt, hoe korter de toetsvoorbereiding wordt. Of zet bij Week → Instellingen de leertijd per toets lager, of geef vrijdag en zaterdag meer leertijd (Week → Leertijd per dag).</span></div>`:''}
+  ${isOuder()&&rest.length&&dag===today()&&!dagPlan(dag)?`<div class="note warn"><b>Niet alles past, ook niet met ${mins(SET.maxDagSchool+(SET.rekMin??DEF.rekMin))} per avond</b><span>${rest.map(r=>`${esc(r.v.naam)} (${esc(tNaam(r.v,r.t))}, toets ${nice(r.t.datum)}): nog ${mins(r.tot)}`).join(' · ')} kon nergens meer worden ingepland. Hoe meer paragrafen ze in de app haalt, hoe korter de toetsvoorbereiding wordt. Of zet bij Week → Instellingen de leertijd per toets lager, of geef vrijdag en zaterdag meer leertijd (Week → Leertijd per dag).</span></div>`:''}
   ${isOuder()&&nkOpen().length&&isToday?`<div class="note"><b>${nkOpen().length} ${nkOpen().length===1?'antwoord':'antwoorden'} om na te kijken</b><span>Bij een toets in de app rekende ze ${nkOpen().length===1?'dit antwoord':'deze antwoorden'} zelf goed. Kijk even mee.</span><button class="btn ghost" id="nkv">Nakijken</button></div>`:''}
   ${!isOuder()&&nkFoutNieuw().length&&isToday?`<div class="note"><b>Je ouder heeft je toets nagekeken</b><span>${nkFoutNieuw().length===1?'Eén antwoord was':nkFoutNieuw().length+' antwoorden waren'} toch fout.</span><button class="btn ghost" id="nkv">Bekijk</button></div>`:''}
   ${isOuder()&&dag<=today()?inzetKaart(dag):''}
@@ -1463,7 +1478,7 @@ function rVandaag(){
       <span class="row" style="margin-top:8px"><button class="btn" data-sprint="reken">Rekensprint</button><button class="btn ghost" data-sprint="woord">Woordjessprint</button></span>${gk}</span><span class="mn">${b.min} min</span></div>`;
     if(b.hwt)return hwRow(b.hwt,b,false);
     if(b.auto)return `<div class="blk${b.done?' done':''}"><span class="ck">${b.done?'✓':''}</span>${chip(v)}<span class="tx">${esc(b.titel)}${b.tijd?`<small class="tijd">${esc(b.tijd)}</small>`:''}${b.stap&&!b.done?`<ol class="pl stap">${b.stap.map(x=>`<li>${x}</li>`).join('')}</ol>`:''}<small>${esc(b.uit)}</small>${b.pto?ptoDet(b.vak,null,'Wat er op de toets komt (PTO)',b.pto,b.key):''}
-      <span class="row" style="margin-top:8px"><button class="btn" data-go="${b.auto}" data-par="${esc(b.par||'')}" data-mode="${b.mode||''}" data-tid="${esc(b.prep&&b.prep.tid||'')}">${b.done?'Nog meer oefenen':'Start'}</button><span class="sub">${b.ok?'goedgekeurd':b.prog+' / '+b.min+' min'}</span></span>${gk}</span><span class="mn">${b.min} min</span></div>`;
+      <span class="row" style="margin-top:8px"><button class="btn" data-go="${b.auto}" data-par="${esc(b.par||'')}" data-mode="${b.mode||''}" data-tid="${esc(b.prep&&b.prep.tid||b.tid||'')}">${b.done?'Nog meer oefenen':'Start'}</button><span class="sub">${b.ok?'goedgekeurd':b.prog+' / '+b.min+' min'}</span></span>${gk}</span><span class="mn">${b.min} min</span></div>`;
     return `<button class="blk${b.done?' done':''}" data-blk="${b.key}" data-min="${b.min}" data-vak="${b.vak}" data-soort="${b.soort}" ${canWrite?'':'disabled'}>
       <span class="ck">${b.done?'✓':''}</span>${chip(v)}<span class="tx">${esc(b.titel)}${b.tijd?`<small class="tijd">${esc(b.tijd)}</small>`:''}<small>${esc(b.uit)}</small>${b.pto?`<small class="ptob">Op de toets volgens het PTO: ${b.pto.stof.map(x=>esc(x.t)).join(' · ')}</small>`:''}${b.ok?'<small style="color:var(--ok)">Goedgekeurd</small>':''}${!b.done&&afgewezen(dag,b.key)?'<small class="afw">Je ouder heeft dit afgewezen. Maak het af en vink het opnieuw af.</small>':''}</span><span class="mn">${b.min} min</span></button>${gk?`<div style="margin:-6px 0 0 54px">${gk}</div>`:''}${b.done&&!b.ok?(()=>{const k=afwKnop(L.find(e=>e.key===b.key),false);return k?`<div style="margin:-6px 0 0 54px">${k}</div>`:''})():''}`})(b)).join('')}</div>
   ${isOuder()&&!gehaald(dag)&&dag<=today()&&dag>=startDag()?`<button class="btn ghost" id="dagok">Hele dag goedkeuren (telt mee voor de reeks)</button>`:''}
@@ -1623,7 +1638,7 @@ function oefenCtx(){return {
   ouder:()=>isOuder(),
   save:id=>{if(isOuder()||!GELADEN.oefen)return;clearTimeout(saveT[id]);saveT[id]=setTimeout(()=>{if(!GELADEN.oefen||!OEF[id])return;const body=JSON.parse(JSON.stringify(OEF[id]));delete body._leeg;write(()=>db.collection('oefen').doc(id).set(body))},1200)},
   metToets:id=>heeftToets(id,today()),
-  proefWinst:id=>proefWinst(id),
+  proefWinst:id=>dagPlan(today())?0:proefWinst(id),
   /* voldoende-grens (%) van de eerstvolgende toets met datum en zonder cijfer, zodat elk cijfer in de app dezelfde schaal heeft */
   norm:id=>{const s=today(),ts=(vakOf(id)?.toetsen||[]).filter(t=>t.datum&&num(t.cijfer)==null&&diffDays(s,t.datum)>=0).sort((a,b)=>a.datum<b.datum?-1:1);return ts.length?ts[0].norm:null},
   nakijk:it=>{if(isOuder()||!db)return;const id=`${it.vak}-${it.rid}-${it.qid}`.replace(/[^\w-]/g,'_'),body=Object.assign({},it,{d:today(),t:Date.now(),oordeel:null});
@@ -1710,7 +1725,7 @@ function vakHtml(v,c,i){
 
 /* zelf een blok toevoegen (afspraak 29 nov): alleen de ouder, alleen vakken met een komende toets in deze periode */
 function extraVakken(d){return VAK.slice().sort((a,b)=>(a.volgorde??0)-(b.volgorde??0)).map(v=>({v,t:toetsVan(v.id,d)})).filter(x=>x.t&&!x.t.stofOnbekend&&!dubbelVan(x.v,x.t))}
-function extraForm(B){if(!isOuder()||!canWrite||vrijDag(dag)||dag<today()||stempel(dag))return '';const V=extraVakken(dag);if(!V.length)return '';
+function extraForm(B){if(dagPlan(dag)||!isOuder()||!canWrite||vrijDag(dag)||dag<today()||stempel(dag))return '';const V=extraVakken(dag);if(!V.length)return '';
   const ex=(dagSet(dag)||{}).extra||[],tot=B.filter(b=>!b.schuif&&!b.later).reduce((a,b)=>a+b.min,0);
   return `<details class="note" id="ext-f"${ex.length||EXT_OPEN?' open':''}><summary style="cursor:pointer"><b>Blok toevoegen</b> <span class="sub">(nu ${mins(tot)} op het plan, leertijd ${mins(capDag(dag))})</span></summary>
     <span>Staat er weinig op het plan? Kies een vak met een komende toets. Het blok is toetsvoorbereiding: wat ze nu doet, gaat af van wat er later voor die toets staat. De minuten zijn een minimum; het blok telt binnen de leertijd van deze dag, dus past het niet, dan schuift ander werk naar een andere dag.</span>
