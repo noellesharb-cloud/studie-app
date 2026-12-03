@@ -17,7 +17,18 @@ window.PrintToets=(()=>{
   const REKEN={wi:1,na:1};
   const lijst=k=>Array.isArray(k)&&k.length?`<ul class="pv-k">${k.map(x=>`<li>${F(x)}</li>`).join('')}</ul>`:'';
   /* hoe een vraag op papier komt; null = alleen in de app */
-  function vorm(q){
+  /* bronnen (3 dec 2026): een getekende bron staat vóór de vraag in q.q. De toetsvorm-tekst (q.tv) en de open versie (q.open.q)
+     hebben hem niet, dus zonder dit viel de kaart weg op papier. Verwijst een vraag naar een bron uit het boek of de atlas die niet
+     in de app staat, dan kan hij niet op papier (zonder boek): die vragen laat de print weg. */
+  const BRON_RE=/^\s*(?:<figure class="bron[\s\S]*?<\/figure>|<svg[\s\S]*?<\/svg>)\s*/i;
+  const eigenBron=h=>{let b='',m;h=String(h||'');while((m=h.match(BRON_RE))){b+=m[0];h=h.slice(m[0].length)}return b};
+  const heeftBron=h=>/<(svg|img|figure|table)|bronbox/i.test(String(h||''));
+  const boekBron=h=>{const t=String(h||'').replace(/<[^>]+>/g,' ');return /\b(bron|kaart|figuur|afbeelding)\s+W?\d/i.test(t)||/\batlas/i.test(t)};
+  function vorm(q){const v=vorm0(q);if(!v)return v;
+    const b=eigenBron(q.q);if(b&&!heeftBron(v.q))v.q=b+v.q;
+    if(!heeftBron(v.q)&&boekBron(v.q))return null;
+    return v}
+  function vorm0(q){
     if(q.type||q.tvIn)return null;
     if(/\(plaatje\)/.test(q.q||''))return null;
     if(q.open&&q.open.k)return {q:q.open.q||q.q,soort:'open',ant:lijst(q.open.k)};

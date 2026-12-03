@@ -471,6 +471,10 @@ i.af-ok{background:var(--ok)} i.af-laag{background:var(--warn)} i.af-niet{backgr
 small.tl{display:block;margin-top:4px;font-size:.85rem;color:var(--warn)}
 /* oefentoets op papier (28 nov) */
 #pv{position:fixed;inset:0;z-index:1000;overflow:auto;background:#fff;color:#111;-webkit-overflow-scrolling:touch}
+/* oefentoets op papier altijd licht (3 dec 2026): in donkere modus werden de bronkaders zwart met onleesbare tekst */
+#pv{--bg:#fff;--card:#fff;--ink:#1D2842;--soft:#5B6784;--line:#C9D3E3;--tip:#FFF7D1;color-scheme:light;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+#pv .mekaart{--zee:#CFE6FA;--buur:#E4E7EC;--land:#F3E2B8;--rand:#5B6784}
+#pv .bron{break-inside:avoid;color:#111}
 body.pv-aan{overflow:hidden}
 .pv-bar{position:sticky;top:0;background:#f3f4f7;padding:10px 14px;display:flex;flex-wrap:wrap;gap:6px 12px;align-items:center;border-bottom:1px solid #ddd}
 .pv-bar small{flex-basis:100%;color:#555}
@@ -550,7 +554,7 @@ body.pv-aan{overflow:hidden}
 <script src="oefen/award-art.js?v=202612021320"></script>
 <script src="oefen/reken.js?v=202612011820"></script>
 <script src="oefen/woord.js?v=202612011820"></script>
-<script src="oefen/print.js?v=202612021440"></script>
+<script src="oefen/print.js?v=202612030710"></script>
 <script src="vakken/na.js?v=202612011820"></script>
 <script src="vakken/wi.js?v=202612021900"></script>
 <script src="vakken/wi-var.js?v=202612021845"></script>
