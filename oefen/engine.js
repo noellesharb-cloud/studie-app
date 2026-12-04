@@ -1019,7 +1019,7 @@ window.Oefen=(()=>{
     m.textContent='Plakken kan hier niet. Typ het zelf, in je eigen woorden. Kort is ook goed.'}))}
   function askOpenKO(q,it,s,ko){
     ST.koMis=ST.koMis||{};delete R.redenOk;
-    const mis=ST.koMis[q.id]||[],vs=vraagSoort(q),redenVraag=VS_REDEN.has(vs),rd=o=>!!o[2]&&redenVraag,reden=ko.some(rd),beg=R.exam?[]:koBegrippen(q),vrij=!!R.exam,ontl=!R.exam&&!it.retry;ST.receptN=(ST.receptN||0)+1;
+    const mis=(ST.koMis[q.id]||[]).filter(i=>i<ko.length),vs=vraagSoort(q),redenVraag=VS_REDEN.has(vs),rd=o=>!!o[2]&&redenVraag,reden=ko.some(rd),beg=R.exam?[]:koBegrippen(q),vrij=!!R.exam,ontl=!R.exam&&!it.retry;ST.receptN=(ST.receptN||0)+1;
     el.innerHTML=`${kop(it,q,s,false)}
     <div class="tip stack ko-les"><b>Zo schrijf je een antwoord: stel jezelf 4 vragen</b>
       <span>${vrij?'Dit is een toets, dus er staan geen hulpvakjes. Op de echte toets ook niet. Stel jezelf deze 4 vragen en schrijf dan je antwoord.':'Je krijgt geen punten voor alles wat je weet, maar alleen voor wat de vraag vraagt. Op de toets zijn er geen hulpvakjes, dus leer jezelf deze 4 vragen aan.'}</span>
