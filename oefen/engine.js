@@ -870,11 +870,15 @@ window.Oefen=(()=>{
   /* tvLos: zonder leestekens, haakjes en lengtetekens (ā ĕ: staan in het boek, niet op de toets). Accenten en umlauts tellen wel. */
   /* Nederlandse voornaamwoorden: 'wij moeten' = 'we moeten' (fout 13 nov: 'Wij moeten' werd fout gerekend bij δεῖ ἡμᾶς) */
   const NL_VNW={wij:'we',zij:'ze',jij:'je',mij:'me'};
-  const tvLos=(x,hl)=>tvNorm(x,hl).normalize('NFD').replace(/[̄̆]/g,'').normalize('NFC').replace(/[^\p{L}\p{N}]+/gu,' ').replace(/(^| )(wij|zij|jij|mij)(?= |$)/gi,(m,a,w)=>a+(w[0]===w[0].toUpperCase()?NL_VNW[w.toLowerCase()][0].toUpperCase()+NL_VNW[w.toLowerCase()].slice(1):NL_VNW[w.toLowerCase()])).trim();
+  const tvLos=(x,hl)=>tvNorm(x,hl).normalize('NFD').replace(/[̄̆]/g,'').normalize('NFC').replace(/ß/g,'ss').replace(/[^\p{L}\p{N}]+/gu,' ').replace(/(^| )(wij|zij|jij|mij)(?= |$)/gi,(m,a,w)=>a+(w[0]===w[0].toUpperCase()?NL_VNW[w.toLowerCase()][0].toUpperCase()+NL_VNW[w.toLowerCase()].slice(1):NL_VNW[w.toLowerCase()])).trim();
   /* lidwoord vrij (15 nov 2026, 'de zee' werd fout bij ἡ θάλαττα = zee): bij een vertaling naar het Nederlands
      telt een Nederlands lidwoord vooraan niet mee, mag erbij of mag weg: 'de zee' = 'zee'. */
   const NL_NAAR=/^(wat betekent|vertaal|wat is het nederlands voor|wat is de betekenis)/i;
   const zonderLw=(x,hl)=>tvLos(x,hl).replace(/^(de|het|een|t) (?=\S)/i,'');
+  /* ss voor ß (4 dec 2026): ze kon de ß niet typen op haar laptop. 'heissen' telt als goed (zo schrijven ze het in Zwitserland),
+     met een herinnering dat ze op de toets op papier wel ß schrijft. Knoppen ä ö ü ß staan onder elk antwoordvak bij Duits (tekenKnoppen). */
+  const SS_NOOT='<p class="sub" style="margin:6px 0 0">Je typte ss in plaats van ß. Dat rekent de app goed, maar schrijf op de toets op papier wel de ß.</p>';
+  const ssNoot=(jij,goed)=>/ss/i.test(jij||'')&&!/ß/.test(jij||'')&&goed.some(a=>/ß/.test(a))?SS_NOOT:'';
   function tvMatch(t,goed,lw){
     const heel=x=>goed.some(a=>tvLos(a)===tvLos(x)||(lw&&zonderLw(a)===zonderLw(x))),hlOk=x=>!V.hoofdletters||goed.some(a=>tvLos(a,1)===tvLos(x,1)||(lw&&zonderLw(a,1)===zonderLw(x,1)));
     if(heel(t))return hlOk(t)?'goed':'bijna';
@@ -934,10 +938,10 @@ window.Oefen=(()=>{
       if(vak){const vals=ins.map(x=>x.value.trim()),lv=vals.map((v,i)=>v?tvMatch(v,String(q.tvA[i]).split(/\s*\/\s*/)):null),jij=vals.some(Boolean)?vals.map(v=>v||'…').join(', '):'';
         if(!lv.every(Boolean))return zelf(jij);
         ins.forEach((x,j)=>{x.classList.add(lv[j]==='goed'?'ok':'bad');if(lv[j]!=='goed')x.insertAdjacentHTML('afterend',`<small class="tv-c">→ ${q.tvA[j]}</small>`)});
-        const ok=lv.every(x=>x==='goed');
-        return finishCustom(q,it,ok,ok?'<div class="fb ok"><div class="head">Goed!</div>Alles zelf goed opgeschreven.</div>':`<div class="fb bad"><div class="head">Niet goed</div>De rode vakjes kloppen niet. Het goede antwoord staat erachter.${lv.includes('bijna')?' Soms is het maar één letter, een hoofdletter of een accent, maar op de toets is dat ook fout.':''}${ul?`<div>${ul}</div>`:''}</div>`,jij)}
+        const ok=lv.every(x=>x==='goed'),sn=ssNoot(vals.join(' '),q.tvA.map(String));
+        return finishCustom(q,it,ok,ok?`<div class="fb ok"><div class="head">Goed!</div>Alles zelf goed opgeschreven.${sn}</div>`:`<div class="fb bad"><div class="head">Niet goed</div>De rode vakjes kloppen niet. Het goede antwoord staat erachter.${lv.includes('bijna')?' Soms is het maar één letter, een hoofdletter of een accent, maar op de toets is dat ook fout.':''}${ul?`<div>${ul}</div>`:''}</div>`,jij)}
       const t=ins[0].value.trim(),lv=t?tvMatch(t,tvGoed(q),NL_NAAR.test(schoon(q.tv||q.q))):null;
-      if(lv==='goed'){ins[0].classList.add('ok');return finishCustom(q,it,true,`<div class="fb ok"><div class="head">Goed!</div>${ul||''}</div>`,t)}
+      if(lv==='goed'){ins[0].classList.add('ok');return finishCustom(q,it,true,`<div class="fb ok"><div class="head">Goed!</div>${ssNoot(t,tvGoed(q))}${ul||''}</div>`,t)}
       if(hard&&lv==='mis'){ins[0].classList.add('bad');return finishCustom(q,it,false,`<div class="fb bad"><div class="head">Fout</div><div><b>Het goede antwoord is:</b></div><div class="res">${goedHtml}</div>${uitleg}</div>`,t)}
       if(lv==='bijna'){ins[0].classList.add('bad');return finishCustom(q,it,false,`<div class="fb bad"><div class="head">Bijna, maar fout</div>Alleen ${V.hoofdletters?'een hoofdletter, ':''}een umlaut of een accent is anders. Op de toets is dat ook fout.<div><b>Het goede antwoord is:</b></div><div class="res">${goedHtml}</div>${uitleg}</div>`,t)}
       zelf(t)};
@@ -1016,7 +1020,19 @@ window.Oefen=(()=>{
   /* plakken in een antwoordvak kan niet (ChatGPT, modelantwoord). Wordt bewaard in inzet (pl) */
   function geenPlak(q){el.querySelectorAll('textarea,input.tv-v').forEach(t=>t.addEventListener('paste',e=>{e.preventDefault();(R.plak=R.plak||{})[q.id]=1;
     let m=t.parentNode.querySelector('.plak-m');if(!m){m=document.createElement('p');m.className='ko-err plak-m';m.setAttribute('role','alert');t.insertAdjacentElement('afterend',m)}
-    m.textContent='Plakken kan hier niet. Typ het zelf, in je eigen woorden. Kort is ook goed.'}))}
+    m.textContent='Plakken kan hier niet. Typ het zelf, in je eigen woorden. Kort is ook goed.'}));tekenKnoppen()}
+  /* knoppen ä ö ü ß onder de antwoordvakken bij Duits (4 dec 2026: de ß zat niet op haar toetsenbord). Eén rij; een knop zet de letter
+     op de plek van de cursor in het vak waar ze het laatst in typte. */
+  function tekenKnoppen(){if(!(V.woorden&&V.woorden.taal==='Duits'))return;
+    const vakken=[...el.querySelectorAll('textarea,input.tv-v')].filter(x=>!x.readOnly);if(!vakken.length)return;
+    let laatst=vakken[0];vakken.forEach(x=>x.addEventListener('focus',()=>laatst=x));
+    const rij=document.createElement('div');rij.className='row tk-rij';rij.setAttribute('aria-label','Duitse letters');
+    rij.innerHTML=['ä','ö','ü','ß','Ä','Ö','Ü'].map(c=>`<button type="button" class="btn ghost" data-tk="${c}" style="min-width:44px;padding:6px 10px">${c}</button>`).join('')+'<span class="sub" style="font-size:.85rem">Tik om de letter te typen</span>';
+    const na=el.querySelector('.tv-in')||vakken[vakken.length-1];na.insertAdjacentElement('afterend',rij);
+    rij.querySelectorAll('[data-tk]').forEach(b=>{b.onmousedown=e=>e.preventDefault();b.onclick=()=>{const t=laatst;if(t.readOnly)return;
+      const a=t.selectionStart??t.value.length,z=t.selectionEnd??a;t.setRangeText(b.dataset.tk,a,z,'end');t.focus();t.dispatchEvent(new Event('input',{bubbles:true}))}})
+    /* na het nakijken (vakken op alleen-lezen) verdwijnen de knoppen */
+    const mo=new MutationObserver(()=>{if(vakken.every(x=>x.readOnly)){rij.remove();mo.disconnect()}});vakken.forEach(x=>mo.observe(x,{attributes:true,attributeFilter:['readonly']}))}
   function askOpenKO(q,it,s,ko){
     ST.koMis=ST.koMis||{};delete R.redenOk;
     const mis=(ST.koMis[q.id]||[]).filter(i=>i<ko.length),vs=vraagSoort(q),redenVraag=VS_REDEN.has(vs),rd=o=>!!o[2]&&redenVraag,reden=ko.some(rd),beg=R.exam?[]:koBegrippen(q),vrij=!!R.exam,ontl=!R.exam&&!it.retry;ST.receptN=(ST.receptN||0)+1;
