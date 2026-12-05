@@ -1142,7 +1142,10 @@ function blokStatus(s){
      nieuw huiswerk, een ander vak dat schuift) telt die dag niet meer mee: het staat apart als 'bijgekomen' */
   const stE=L.find(e=>e.key==='dag-gehaald'),vast=stE&&Array.isArray(stE.keys)?new Set(stE.keys):null;
   /* doorgeschoven blokken als laatste: hun minuten tellen pas na de rest van dat vak (anders moet ze voor de toetsvoorbereiding langer oefenen) */
-  const sch=b=>keys.has('schuif-'+b.key)?1:0,volg=B.map((b,i)=>i).sort((i,j)=>sch(B[i])-sch(B[j])||i-j),R=[];
+  /* 5 dec: bij een vast plan met twee blokken van hetzelfde vak gaan de minuten naar het blok waar ze op Start tikte (log 'start-<key>'),
+     in de volgorde waarin ze begon. Eerder vulden de minuten altijd het eerste blok, ook als ze het tweede blok eerst deed. */
+  const st=b=>{if(!b.pl)return Infinity;const e=L.find(x=>x.key==='start-'+b.key);return e?(e.t||0):Infinity};
+  const sch=b=>keys.has('schuif-'+b.key)?1:0,volg=B.map((b,i)=>i).sort((i,j)=>sch(B[i])-sch(B[j])||(st(B[i])===st(B[j])?0:st(B[i])<st(B[j])?-1:1)||i-j),R=[];
   volg.forEach(i=>{const b=B[i];R[i]=(b=>{let done,prog=null;const ok=dagOk||keys.has('ok-'+b.key),vraag=keys.has('vraag-'+b.key);
     if(b.auto==='opwarm'){const rs=L.some(e=>e.soort==='sprint'&&String(e.key).startsWith('sprint-reken-')),rr=!RR()||keys.has('klaar-rekenregels');
       return Object.assign({},b,{rs,rr,done:(rs&&rr)||ok,ok:ok&&!(rs&&rr),vraag:vraag&&!(rs&&rr)&&!ok})}
@@ -1180,7 +1183,7 @@ function stempelBij(){if(!canWrite||!db||vrijDag(today()))return;const d=today()
       const id=vid+'|'+t.id;prep[id]=prep[id]||{vid,tid:t.id,zwaar:zwaarT(vakOf(vid),t),min:0};prep[id].min+=over});
     addLog({d,key:'dag-gehaald',vak:'hw',soort:'stempel',min:0,t:Date.now(),keys:BS.map(b=>b.key),prep:Object.values(prep)},true);SCHED=null}
   else if(!nu&&st){delLog(d,'dag-gehaald',true);SCHED=null}}
-const NIETMEE=['vraag','stempel','afgewezen','opwarm','doorgeschoven'];
+const NIETMEE=['vraag','stempel','afgewezen','opwarm','doorgeschoven','start'];
 const gedaanMin=s=>Math.round(logDag(s).filter(e=>!NIETMEE.includes(e.soort)).reduce((a,e)=>a+(e.sec?e.sec/60:(e.min||0)),0));
 const isOuder=()=>!!(window.CONFIG&&CONFIG.ouder&&window.WIE&&[].concat(CONFIG.ouder).some(e=>String(e).toLowerCase()===String(WIE).toLowerCase()));
 const planMin=s=>blokStatus(s).filter(b=>!b.later&&!b.schuif&&!b.opt).reduce((a,b)=>a+b.min,0);
@@ -1478,7 +1481,7 @@ function rVandaag(){
       <span class="row" style="margin-top:8px"><button class="btn" data-sprint="reken">Rekensprint</button><button class="btn ghost" data-sprint="woord">Woordjessprint</button></span>${gk}</span><span class="mn">${b.min} min</span></div>`;
     if(b.hwt)return hwRow(b.hwt,b,false);
     if(b.auto)return `<div class="blk${b.done?' done':''}"><span class="ck">${b.done?'✓':''}</span>${chip(v)}<span class="tx">${esc(b.titel)}${b.tijd?`<small class="tijd">${esc(b.tijd)}</small>`:''}${b.stap&&!b.done?`<ol class="pl stap">${b.stap.map(x=>`<li>${x}</li>`).join('')}</ol>`:''}<small>${esc(b.uit)}</small>${b.pto?ptoDet(b.vak,null,'Wat er op de toets komt (PTO)',b.pto,b.key):''}
-      <span class="row" style="margin-top:8px"><button class="btn" data-go="${b.auto}" data-par="${esc(b.par||'')}" data-mode="${b.mode||''}" data-tid="${esc(b.prep&&b.prep.tid||b.tid||'')}">${b.done?'Nog meer oefenen':'Start'}</button><span class="sub">${b.ok?'goedgekeurd':b.prog+' / '+b.min+' min'}</span></span>${gk}</span><span class="mn">${b.min} min</span></div>`;
+      <span class="row" style="margin-top:8px"><button class="btn" data-go="${b.auto}" data-blk="${esc(b.key)}" data-par="${esc(b.par||'')}" data-mode="${b.mode||''}" data-tid="${esc(b.prep&&b.prep.tid||b.tid||'')}">${b.done?'Nog meer oefenen':'Start'}</button><span class="sub">${b.ok?'goedgekeurd':b.prog+' / '+b.min+' min'}</span></span>${gk}</span><span class="mn">${b.min} min</span></div>`;
     return `<button class="blk${b.done?' done':''}" data-blk="${b.key}" data-min="${b.min}" data-vak="${b.vak}" data-soort="${b.soort}" ${canWrite?'':'disabled'}>
       <span class="ck">${b.done?'✓':''}</span>${chip(v)}<span class="tx">${esc(b.titel)}${b.tijd?`<small class="tijd">${esc(b.tijd)}</small>`:''}<small>${esc(b.uit)}</small>${b.pto?`<small class="ptob">Op de toets volgens het PTO: ${b.pto.stof.map(x=>esc(x.t)).join(' · ')}</small>`:''}${b.ok?'<small style="color:var(--ok)">Goedgekeurd</small>':''}${!b.done&&afgewezen(dag,b.key)?'<small class="afw">Je ouder heeft dit afgewezen. Maak het af en vink het opnieuw af.</small>':''}</span><span class="mn">${b.min} min</span></button>${gk?`<div style="margin:-6px 0 0 54px">${gk}</div>`:''}${b.done&&!b.ok?(()=>{const k=afwKnop(L.find(e=>e.key===b.key),false);return k?`<div style="margin:-6px 0 0 54px">${k}</div>`:''})():''}`})(b)).join('')}</div>
   ${isOuder()&&!gehaald(dag)&&dag<=today()&&dag>=startDag()?`<button class="btn ghost" id="dagok">Hele dag goedkeuren (telt mee voor de reeks)</button>`:''}
@@ -1507,7 +1510,9 @@ function rVandaag(){
   const keys=new Set(L.map(e=>e.key));
   document.querySelectorAll('[data-blk]').forEach(b=>b.onclick=e=>{if(e.target.closest('[data-stop]'))return;const k=b.dataset.blk;if(B.find(x=>x.key===k)?.ok)return;
     if(keys.has(k))delLog(dag,k);else addLog({d:dag,key:k,vak:b.dataset.vak,soort:b.dataset.soort,min:+b.dataset.min,t:Date.now()})});
-  document.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>openVak(b.dataset.go,b.dataset.par||null,b.dataset.mode||null,b.dataset.tid||null));
+  document.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>{const k=b.dataset.blk,d=today();
+    if(k&&/^plan-/.test(k)&&!isOuder()&&!logDag(d).some(e=>e.key==='start-'+k))addLog({d,key:'start-'+k,vak:b.dataset.go,soort:'start',min:0,t:Date.now()},true);
+    openVak(b.dataset.go,b.dataset.par||null,b.dataset.mode||null,b.dataset.tid||null)});
   document.querySelectorAll('[data-hwapp]').forEach(b=>b.onclick=e=>{e.stopPropagation();openHw(b.dataset.hwapp)});
   document.querySelectorAll('[data-afw]').forEach(b=>b.onclick=e=>{e.stopPropagation();afwijzen(b.dataset.afwd,b.dataset.afw)});
   document.querySelectorAll('[data-hwt]').forEach(b=>b.onclick=()=>{const id=b.dataset.hwt,e=hwLog(id);
