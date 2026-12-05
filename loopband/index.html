@@ -1,0 +1,476 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#1d2340">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Loopband">
+<title>Loopband</title>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;700;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE: warm, nuchter, aanmoedigend — een coach die niet zeurt
+   IDEA: het display van een loopband: grote cijfers op een donker paneel
+   PICTURE: de kaart van vandaag, groot bovenaan, met de sessie als display
+   COLOUR and TYPE: nachtblauw paneel, koraal accent, perzik steun; Archivo
+   LAYOUT: één kolom, max 720px, vandaag → voortgang → schema → uitleg */
+:root{--bg:#ffffff;--ink:#1d2340;--soft:#5b6078;--line:#e6e3ea;--panel:#1d2340;--panelInk:#ffffff;--acc:#ff6a4a;--peach:#ffe1d6;--card:#fbf8f7;--ok:#2f9e6e}
+@media (prefers-color-scheme:dark){:root{--bg:#0f1224;--ink:#f1efe9;--soft:#a3a7bd;--line:#2a2f4a;--panel:#191e38;--panelInk:#ffffff;--acc:#ff7a5c;--peach:#3a2420;--card:#161a31;--ok:#4cc391}}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Archivo,system-ui,-apple-system,"Segoe UI",sans-serif;overflow-x:hidden}
+.wrap{max-width:720px;margin:0 auto;padding:0 16px 64px}
+h1,h2{line-height:1.1;margin:0}
+h2{font-size:22px;font-weight:800;margin:36px 0 12px}
+button,input,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.hidden{display:none!important}
+.muted{color:var(--soft);font-size:14px}
+</style>
+</head>
+<body>
+
+<style>
+.top{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:18px 0 12px}
+.top h1{font-size:28px;font-weight:800}
+.top .dot{color:var(--acc)}
+.linkbtn{background:none;border:0;color:var(--soft);font-size:14px;text-decoration:underline;padding:10px 4px;min-height:44px}
+</style>
+<div class="wrap">
+<header class="top">
+  <h1>Loopband<span class="dot">.</span></h1>
+  <button id="logout" class="linkbtn hidden" type="button">Uitloggen</button>
+</header>
+
+<style>
+.login{background:var(--panel);color:var(--panelInk);border-radius:20px;padding:28px 22px;margin-top:8px}
+.login h2{margin:0 0 6px;color:var(--panelInk)}
+.login p{margin:0 0 18px;opacity:.8}
+.field{display:block;margin-bottom:14px}
+.field span{display:block;font-size:14px;margin-bottom:6px}
+.inp{width:100%;min-height:48px;border-radius:12px;border:1px solid var(--line);background:var(--bg);color:var(--ink);padding:10px 12px;font-size:16px}
+.btn{min-height:48px;border-radius:12px;border:0;padding:10px 18px;font-weight:700;font-size:16px}
+.btn.main{background:var(--acc);color:#fff}
+.btn.ghost{background:transparent;color:inherit;border:1px solid currentColor}
+.row{display:flex;flex-wrap:wrap;gap:10px}
+.msg{margin-top:14px;font-size:14px;min-height:20px}
+</style>
+<section id="loginView" class="login hidden">
+  <h2>Inloggen</h2>
+  <p>Eén keer inloggen, daarna onthoudt je telefoon of browser het.</p>
+  <form id="loginForm">
+    <label class="field"><span>E-mail</span><input id="email" class="inp" type="email" autocomplete="email" required></label>
+    <label class="field"><span>Wachtwoord (minstens 6 tekens)</span><input id="pw" class="inp" type="password" autocomplete="current-password" minlength="6" required></label>
+    <div class="row">
+      <button class="btn main" type="submit">Inloggen</button>
+      <button class="btn ghost" type="button" id="signup">Account aanmaken</button>
+    </div>
+    <div id="loginMsg" class="msg" role="status"></div>
+  </form>
+</section>
+
+<style>
+.today{background:var(--panel);color:var(--panelInk);border-radius:22px;padding:22px 20px 20px;margin-top:4px}
+.today .when{display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:14px;opacity:.85}
+.daynav{display:flex;gap:4px}
+.daynav button{background:rgba(255,255,255,.1);border:0;color:#fff;border-radius:10px;min-width:44px;min-height:44px;font-size:20px}
+.display{margin:14px 0 6px;display:flex;gap:18px;flex-wrap:wrap;align-items:flex-end}
+.big{font-size:clamp(44px,13vw,72px);font-weight:800;line-height:1;font-variant-numeric:tabular-nums}
+.big small{font-size:18px;font-weight:700;margin-left:4px;opacity:.75}
+.kind{font-size:20px;font-weight:700;color:var(--acc)}
+.extra{font-size:15px;opacity:.9;margin:4px 0 0}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.chip{background:rgba(255,255,255,.1);border-radius:999px;padding:5px 12px;font-size:14px;white-space:nowrap}
+</style>
+<main id="app" class="hidden">
+<section class="today" aria-labelledby="dayTitle">
+  <div class="when">
+    <span id="dayTitle">Vandaag</span>
+    <div class="daynav"><button id="prev" type="button" aria-label="Vorige dag">‹</button><button id="next" type="button" aria-label="Volgende dag">›</button></div>
+  </div>
+  <div id="kind" class="kind"></div>
+  <div class="display">
+    <div class="big" id="bigMin"></div>
+    <div class="big" id="bigHel"></div>
+  </div>
+  <p id="extra" class="extra"></p>
+  <div class="chips" id="chips"></div>
+</section>
+
+<style>
+.log{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:18px;margin-top:14px}
+.toggle{display:flex;align-items:center;gap:12px;min-height:56px;width:100%;border-radius:14px;border:2px solid var(--line);background:var(--bg);padding:8px 14px;font-weight:700;font-size:18px;text-align:left}
+.toggle .box{width:30px;height:30px;border-radius:9px;border:2px solid var(--soft);display:grid;place-items:center;flex:none;color:#fff;font-size:18px}
+.toggle[aria-pressed=true]{border-color:var(--ok)}
+.toggle[aria-pressed=true] .box{background:var(--ok);border-color:var(--ok)}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-top:14px}
+.grid .field{margin:0}
+.feel{display:flex;gap:6px}
+.feel button{flex:1;min-height:44px;border-radius:10px;border:1px solid var(--line);background:var(--bg);font-weight:700}
+.feel button[aria-pressed=true]{background:var(--acc);color:#fff;border-color:var(--acc)}
+.saverow{display:flex;align-items:center;gap:12px;margin-top:14px;flex-wrap:wrap}
+textarea.inp{min-height:70px;resize:vertical}
+@media(max-width:420px){.grid{grid-template-columns:minmax(0,1fr)}}
+</style>
+<form id="logForm" class="log">
+  <button type="button" id="done" class="toggle" aria-pressed="false"><span class="box" aria-hidden="true"></span><span id="doneTxt">Gedaan</span></button>
+  <button type="button" id="strength" class="toggle" aria-pressed="false" style="margin-top:10px"><span class="box" aria-hidden="true"></span><span>Krachtcircuit gedaan</span></button>
+  <div class="grid">
+    <label class="field"><span>Minuten gelopen</span><input id="fMin" class="inp" type="number" inputmode="numeric" min="0" max="600"></label>
+    <label class="field"><span>Helling (niveau)</span><input id="fHel" class="inp" type="number" inputmode="decimal" min="0" max="15" step="0.5"></label>
+    <label class="field"><span>Gewicht (kg)</span><input id="fKg" class="inp" type="number" inputmode="decimal" min="30" max="250" step="0.1" placeholder="optioneel"></label>
+    <label class="field"><span>Gegeten (kcal)</span><input id="fKcal" class="inp" type="number" inputmode="numeric" min="0" max="10000" placeholder="optioneel"></label>
+  </div>
+  <div class="field" style="margin-top:14px"><span>Hoe voelde het? (1 = zwaar, 5 = top)</span>
+    <div class="feel" id="feel"><button type="button" data-v="1">1</button><button type="button" data-v="2">2</button><button type="button" data-v="3">3</button><button type="button" data-v="4">4</button><button type="button" data-v="5">5</button></div>
+  </div>
+  <label class="field"><span>Notitie</span><textarea id="fNote" class="inp" maxlength="1000" placeholder="Bijv. kuiten stijf, of: intervallen gingen makkelijk"></textarea></label>
+  <div class="saverow"><button class="btn main" type="submit">Opslaan</button><span id="saveMsg" class="muted" role="status"></span></div>
+</form>
+
+<style>
+.stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+.stat{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:12px}
+.stat b{display:block;font-size:clamp(22px,6vw,30px);font-weight:800;line-height:1.1;font-variant-numeric:tabular-nums}
+.stat span{font-size:13px;color:var(--soft)}
+@media(max-width:560px){.stats{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.fig{position:relative;height:220px;margin-top:12px;background:var(--card);border:1px solid var(--line);border-radius:16px}
+.fig svg{position:absolute;inset:0;width:100%;height:100%}
+.empty{position:absolute;inset:0;display:grid;place-items:center;color:var(--soft);font-size:14px;padding:20px;text-align:center}
+</style>
+<h2>Voortgang</h2>
+<div class="stats">
+  <div class="stat"><b id="sDays">0</b><span>dagen gedaan</span></div>
+  <div class="stat"><b id="sStreak">0</b><span>dagen op rij</span></div>
+  <div class="stat"><b id="sWeek">0</b><span>min deze week</span></div>
+  <div class="stat"><b id="sKg">–</b><span id="sKgL">kg nu</span></div>
+</div>
+<div class="fig" id="fig"><svg id="chart" aria-label="Gewicht in de tijd"></svg><div id="chartEmpty" class="empty">Vul je gewicht in, dan verschijnt hier je lijn, met 72 en 65 kg als doelen.</div></div>
+
+<style>
+.weeks{display:grid;gap:14px}
+.week h3{font-size:15px;margin:0 0 8px;color:var(--soft);font-weight:700}
+.days{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px}
+.d{border:1px solid var(--line);background:var(--card);border-radius:12px;padding:6px 2px;min-height:64px;text-align:center;font-size:12px;line-height:1.25}
+.d b{display:block;font-size:15px}
+.d.i{background:var(--peach)}
+.d.ok{background:var(--ok);border-color:var(--ok);color:#fff}
+.d.miss{opacity:.55}
+.d.sel{outline:3px solid var(--acc);outline-offset:1px}
+.legend{display:flex;flex-wrap:wrap;gap:14px;font-size:13px;color:var(--soft);margin-top:10px}
+.legend i{display:inline-block;width:12px;height:12px;border-radius:4px;vertical-align:-1px;margin-right:5px;border:1px solid var(--line)}
+</style>
+<h2>Schema 7 dec – 3 jan</h2>
+<div class="weeks" id="weeks"></div>
+<div class="legend"><span><i style="background:var(--ok)"></i>gedaan</span><span><i style="background:var(--peach)"></i>interval</span><span>K = krachtcircuit</span></div>
+
+<style>
+details{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:4px 16px;margin-top:10px}
+summary{font-weight:700;min-height:48px;display:flex;align-items:center;cursor:pointer}
+details ol,details ul{padding-left:20px;margin:6px 0 14px}
+table{width:100%;border-collapse:collapse;font-size:15px;margin-bottom:14px}
+td,th{text-align:left;padding:7px 6px;border-bottom:1px solid var(--line);vertical-align:top}
+td.n{white-space:nowrap}
+</style>
+<h2>Uitleg</h2>
+<details><summary>Intervaltraining (25–30 min)</summary>
+<ol>
+<li>5 min opwarmen: rustig wandelen, helling 2–3.</li>
+<li>Rondes van <b>1 min voluit</b> (joggen 7–8 km/u bij helling 1–2, of heel stevig wandelen 5,5–6 km/u bij helling 7–8) en <b>2 min herstel</b> (4 km/u, helling 2–3).</li>
+<li>5 min afkoelen.</li>
+</ol>
+<p class="muted">Voluit = na die minuut kun je nog maar een paar woorden zeggen.</p>
+</details>
+<details><summary>Krachtcircuit</summary>
+<table>
+<tr><th>Oefening</th><th>Materiaal</th><th>Keer</th></tr>
+<tr><td>Goblet squat</td><td>kettlebell 10 kg</td><td class="n">10–12</td></tr>
+<tr><td>Romanian deadlift</td><td>kettlebell 10 kg</td><td class="n">10–12</td></tr>
+<tr><td>Glute bridge, bal tussen knieën</td><td>pilatesbal</td><td class="n">12–15</td></tr>
+<tr><td>Roeien, steunend op stoel</td><td>kettlebell 4 kg</td><td class="n">10–12 p/arm</td></tr>
+<tr><td>Opdrukken tegen aanrecht</td><td>–</td><td class="n">8–12</td></tr>
+<tr><td>Dead bug, bal tussen handen en knieën</td><td>pilatesbal</td><td class="n">8 p/kant</td></tr>
+</table>
+<p class="muted">Eén ronde = alle zes achter elkaar. 30–60 sec rust na elke ronde. Rug recht bij squat en deadlift.</p>
+</details>
+<details><summary>Spelregels</summary>
+<ul>
+<li>Handgrepen loslaten.</li>
+<li>Te zwaar? Blijf een week op dezelfde helling.</li>
+<li>Gemiste dag? Gewoon morgen weer.</li>
+<li>Weeg je een paar keer per week; kijk naar de trend, niet naar één dag.</li>
+</ul>
+</details>
+
+<style>
+.claude{margin-top:28px;background:var(--peach);border-radius:20px;padding:18px}
+.claude p{margin:0 0 12px}
+</style>
+<section class="claude">
+  <p><b>Vraag Claude om feedback.</b> Zeg in de chat: "kijk naar mijn loopband-app". Claude kan je gegevens dan lezen. Werkt dat niet, kopieer dan dit overzicht en plak het in de chat.</p>
+  <button id="copy" class="btn main" type="button">Kopieer overzicht</button>
+  <span id="copyMsg" class="muted" role="status"></span>
+</section>
+</main>
+<p id="loading" class="muted" style="margin-top:20px">Laden…</p>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
+<script>
+{
+var SB_URL = "https://lhtdxoxgxwtxksvctcbr.supabase.co";
+var SB_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImxodGR4b3hneHd0eGtzdmN0Y2JyIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTM1NjE3MTEsImV4cCI6MjEwOTEzNzcxMX0.lq6O_CwyRfvI6od7p4tY3KjvO25ql46GDpRj32YyuyU";
+var $ = function (id) { return document.getElementById(id); };
+var DAYS = ["ma","di","wo","do","vr","za","zo"];
+var MONTHS = ["jan","feb","mrt","apr","mei","jun","jul","aug","sep","okt","nov","dec"];
+var START = new Date(2026, 11, 7);
+
+/* plan: t = w(andelen) | i(nterval) | r(ustig); m = minuten; h = helling; k = kracht-rondes; r = interval-rondes */
+function W(m, h, k, n) { return { t: "w", m: m, h: h, k: k || null, n: n || "" }; }
+function I(r, n) { return { t: "i", m: 30, h: null, r: r, n: n || "" }; }
+function R() { return { t: "r", m: 20, h: 2, n: "Rustige dag" }; }
+var PLAN = [
+  [W(30,3), W(30,3), W(30,3,"2"), W(30,3), W(30,3), W(30,3,"2"), R()],
+  [W(30,4), W(30,4), W(30,4,"3"), I(4), W(30,4), W(40,4,"3"), R()],
+  [I(5), W(35,5), W(35,5,"3"), I(5), W(20,3,null,"Eerste kerstdag: kort is ook goed"), W(45,4,"3","Tweede kerstdag"), R()],
+  [I(6), W(35,6,null,"Probeer niveau 6"), W(35,5,"3–4"), I(6,"Oudejaarsdag"), W(20,3,null,"Nieuwjaarsdag: kort is ook goed"), W(45,5,"3–4"), R()]
+];
+
+function ymd(d) { return d.getFullYear() + "-" + ("0" + (d.getMonth() + 1)).slice(-2) + "-" + ("0" + d.getDate()).slice(-2); }
+function parse(s) { var p = s.split("-"); return new Date(+p[0], +p[1] - 1, +p[2]); }
+function addDays(d, n) { var x = new Date(d.getFullYear(), d.getMonth(), d.getDate()); x.setDate(x.getDate() + n); return x; }
+function dayIdx(d) { return Math.round((parse(ymd(d)) - START) / 86400000); }
+function planFor(d) { var i = dayIdx(d); if (i < 0 || i > 27) return null; return PLAN[Math.floor(i / 7)][i % 7]; }
+function wd(d) { return DAYS[(d.getDay() + 6) % 7]; }
+function nice(d) { return wd(d) + " " + d.getDate() + " " + MONTHS[d.getMonth()]; }
+function today() { var n = new Date(); return new Date(n.getFullYear(), n.getMonth(), n.getDate()); }
+function txt(el, s) { el.textContent = s == null ? "" : String(s); }
+
+var sb = null, user = null, rows = {}, sel = today(), state = { done: false, kracht: false, gevoel: null };
+
+function planText(p) {
+  if (!p) return "Vrije dag: loop wat goed voelt";
+  if (p.t === "i") return "Interval · " + p.r + " rondes";
+  if (p.t === "r") return "Rustig wandelen";
+  return "Wandelen";
+}
+
+function renderDay() {
+  var p = planFor(sel), r = rows[ymd(sel)] || {}, isToday = ymd(sel) === ymd(today());
+  txt($("dayTitle"), (isToday ? "Vandaag · " : "") + nice(sel));
+  txt($("kind"), planText(p));
+  var bm = $("bigMin"), bh = $("bigHel");
+  bm.innerHTML = ""; bh.innerHTML = "";
+  if (p) {
+    bm.appendChild(document.createTextNode(p.m));
+    var s1 = document.createElement("small"); s1.textContent = "min"; bm.appendChild(s1);
+    if (p.h != null) { bh.appendChild(document.createTextNode(p.h)); var s2 = document.createElement("small"); s2.textContent = "helling"; bh.appendChild(s2); }
+  }
+  var ex = [];
+  if (p && p.t === "i") ex.push("1 min voluit, 2 min rustig. Plus 5 min opwarmen en afkoelen.");
+  if (p && p.k) ex.push("Plus krachtcircuit: " + p.k + " rondes.");
+  if (p && p.n && p.t !== "r") ex.push(p.n);
+  if (p && p.t === "r") ex.push("Rustig tempo, lekker bewegen.");
+  if (!p && dayIdx(sel) > 27) ex.push("Het 4-wekenschema is klaar. Vraag Claude om de volgende 4 weken.");
+  if (!p && dayIdx(sel) < 0) ex.push("Het schema start maandag 7 december.");
+  txt($("extra"), ex.join(" "));
+  var chips = $("chips"); chips.innerHTML = "";
+  [["Tempo", p && p.t === "i" ? "4 / 7–8 km/u" : "4–5 km/u"], ["Handgrepen", "loslaten"]].forEach(function (c) {
+    var s = document.createElement("span"); s.className = "chip"; s.textContent = c[0] + ": " + c[1]; chips.appendChild(s);
+  });
+  // form
+  state.done = !!r.gedaan; state.kracht = !!r.kracht; state.gevoel = r.gevoel || null;
+  $("fMin").value = r.minuten != null ? r.minuten : (p ? p.m : "");
+  $("fHel").value = r.helling != null ? r.helling : (p && p.h != null ? p.h : "");
+  $("fKg").value = r.gewicht != null ? r.gewicht : "";
+  $("fKcal").value = r.kcal != null ? r.kcal : "";
+  $("fNote").value = r.notitie || "";
+  $("strength").classList.toggle("hidden", !(p && p.k) && !r.kracht);
+  txt($("saveMsg"), "");
+  paintToggles();
+  renderWeeks();
+}
+
+function paintToggles() {
+  $("done").setAttribute("aria-pressed", state.done);
+  $("done").querySelector(".box").textContent = state.done ? "✓" : "";
+  txt($("doneTxt"), state.done ? "Gedaan!" : "Gedaan");
+  $("strength").setAttribute("aria-pressed", state.kracht);
+  $("strength").querySelector(".box").textContent = state.kracht ? "✓" : "";
+  Array.prototype.forEach.call($("feel").children, function (b) { b.setAttribute("aria-pressed", String(+b.dataset.v === state.gevoel)); });
+}
+
+function renderWeeks() {
+  var box = $("weeks"); box.innerHTML = "";
+  var t = ymd(today());
+  for (var w = 0; w < 4; w++) {
+    var wk = document.createElement("div"); wk.className = "week";
+    var h = document.createElement("h3"); h.textContent = "Week " + (w + 1); wk.appendChild(h);
+    var g = document.createElement("div"); g.className = "days";
+    for (var i = 0; i < 7; i++) {
+      var d = addDays(START, w * 7 + i), key = ymd(d), p = PLAN[w][i], r = rows[key];
+      var b = document.createElement("button"); b.type = "button"; b.className = "d";
+      if (p.t === "i") b.classList.add("i");
+      if (r && r.gedaan) b.classList.add("ok"); else if (key < t) b.classList.add("miss");
+      if (key === ymd(sel)) b.classList.add("sel");
+      var top = document.createElement("b"); top.textContent = wd(d) + " " + d.getDate(); b.appendChild(top);
+      b.appendChild(document.createTextNode(p.t === "i" ? "int " + p.r : p.m + "′ h" + p.h));
+      if (p.k) { b.appendChild(document.createElement("br")); b.appendChild(document.createTextNode("+K")); }
+      b.setAttribute("aria-label", nice(d) + ", " + planText(p) + (r && r.gedaan ? ", gedaan" : ""));
+      b.addEventListener("click", (function (dd) { return function () { sel = dd; renderDay(); window.scrollTo({ top: 0, behavior: "smooth" }); }; })(d));
+      g.appendChild(b);
+    }
+    wk.appendChild(g); box.appendChild(wk);
+  }
+}
+
+function renderStats() {
+  var keys = Object.keys(rows).sort();
+  var done = keys.filter(function (k) { return rows[k].gedaan; });
+  txt($("sDays"), done.length);
+  // streak: up to today (today counts if done; otherwise start from yesterday)
+  var s = 0, d = today();
+  if (!(rows[ymd(d)] && rows[ymd(d)].gedaan)) d = addDays(d, -1);
+  while (rows[ymd(d)] && rows[ymd(d)].gedaan) { s++; d = addDays(d, -1); }
+  txt($("sStreak"), s);
+  var mon = addDays(today(), -((today().getDay() + 6) % 7)), wm = 0;
+  for (var i = 0; i < 7; i++) { var r = rows[ymd(addDays(mon, i))]; if (r && r.gedaan && r.minuten) wm += r.minuten; }
+  txt($("sWeek"), wm);
+  var kg = keys.filter(function (k) { return rows[k].gewicht != null; });
+  if (kg.length) {
+    var last = rows[kg[kg.length - 1]].gewicht, first = rows[kg[0]].gewicht, diff = Math.round((last - first) * 10) / 10;
+    txt($("sKg"), String(last).replace(".", ","));
+    txt($("sKgL"), kg.length > 1 ? "kg nu (" + (diff > 0 ? "+" : "") + String(diff).replace(".", ",") + ")" : "kg nu");
+  } else { txt($("sKg"), "–"); txt($("sKgL"), "kg nu"); }
+  drawChart(kg.map(function (k) { return { d: parse(k), v: +rows[k].gewicht }; }));
+}
+
+var chartPts = [];
+function drawChart(pts) {
+  if (pts) chartPts = pts;
+  var svg = $("chart"), W = svg.clientWidth, H = svg.clientHeight;
+  $("chartEmpty").classList.toggle("hidden", chartPts.length > 0);
+  if (!chartPts.length || !W) { svg.innerHTML = ""; return; }
+  var pad = { l: 40, r: 16, t: 16, b: 26 };
+  var vs = chartPts.map(function (p) { return p.v; }).concat([65, 72]);
+  var lo = Math.floor(Math.min.apply(null, vs)) - 1, hi = Math.ceil(Math.max.apply(null, vs)) + 1;
+  var t0 = chartPts[0].d.getTime(), t1 = Math.max(chartPts[chartPts.length - 1].d.getTime(), t0 + 7 * 864e5);
+  var x = function (t) { return pad.l + (t - t0) / (t1 - t0) * (W - pad.l - pad.r); };
+  var y = function (v) { return pad.t + (hi - v) / (hi - lo) * (H - pad.t - pad.b); };
+  var cs = getComputedStyle(document.documentElement);
+  var ink = cs.getPropertyValue("--soft").trim(), acc = cs.getPropertyValue("--acc").trim(), line = cs.getPropertyValue("--line").trim(), ok = cs.getPropertyValue("--ok").trim();
+  var s = "";
+  [[72, "72"], [65, "65 doel"]].forEach(function (g) {
+    s += '<line x1="' + pad.l + '" x2="' + (W - pad.r) + '" y1="' + y(g[0]) + '" y2="' + y(g[0]) + '" stroke="' + ok + '" stroke-dasharray="4 4"/>';
+    s += '<text x="' + (pad.l - 6) + '" y="' + (y(g[0]) + 4) + '" text-anchor="end" font-size="12" fill="' + ok + '">' + g[1].split(" ")[0] + '</text>';
+  });
+  s += '<line x1="' + pad.l + '" x2="' + (W - pad.r) + '" y1="' + (H - pad.b) + '" y2="' + (H - pad.b) + '" stroke="' + line + '"/>';
+  var f = chartPts[0].d, l = chartPts[chartPts.length - 1].d;
+  s += '<text x="' + pad.l + '" y="' + (H - 8) + '" font-size="12" fill="' + ink + '">' + f.getDate() + " " + MONTHS[f.getMonth()] + '</text>';
+  if (chartPts.length > 1) s += '<text x="' + (W - pad.r) + '" y="' + (H - 8) + '" text-anchor="end" font-size="12" fill="' + ink + '">' + l.getDate() + " " + MONTHS[l.getMonth()] + '</text>';
+  var path = chartPts.map(function (p, i) { return (i ? "L" : "M") + x(p.d.getTime()).toFixed(1) + " " + y(p.v).toFixed(1); }).join(" ");
+  s += '<path d="' + path + '" fill="none" stroke="' + acc + '" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>';
+  chartPts.forEach(function (p) { s += '<circle cx="' + x(p.d.getTime()).toFixed(1) + '" cy="' + y(p.v).toFixed(1) + '" r="4" fill="' + acc + '"/>'; });
+  svg.innerHTML = s;
+}
+
+function numOrNull(v, int) { if (v === "" || v == null) return null; var n = int ? parseInt(v, 10) : parseFloat(String(v).replace(",", ".")); return isNaN(n) ? null : n; }
+
+function save(e) {
+  if (e) e.preventDefault();
+  var key = ymd(sel);
+  var rec = {
+    datum: key, gedaan: state.done, kracht: state.kracht, gevoel: state.gevoel,
+    minuten: numOrNull($("fMin").value, true), helling: numOrNull($("fHel").value),
+    gewicht: numOrNull($("fKg").value), kcal: numOrNull($("fKcal").value, true),
+    notitie: $("fNote").value.trim() || null, updated_at: new Date().toISOString()
+  };
+  txt($("saveMsg"), "Opslaan…");
+  sb.from("loopband_log").upsert(rec, { onConflict: "user_id,datum" }).then(function (res) {
+    if (res.error) { txt($("saveMsg"), "Niet opgeslagen: " + res.error.message); return; }
+    rows[key] = rec;
+    txt($("saveMsg"), state.done ? "Opgeslagen. Goed bezig!" : "Opgeslagen.");
+    renderStats(); renderWeeks();
+  });
+}
+
+function load() {
+  return sb.from("loopband_log").select("*").order("datum").then(function (res) {
+    if (res.error) { txt($("saveMsg"), "Kon gegevens niet laden: " + res.error.message); return; }
+    rows = {}; (res.data || []).forEach(function (r) { rows[r.datum] = r; });
+    renderDay(); renderStats();
+  });
+}
+
+function summary() {
+  var keys = Object.keys(rows).sort(), lines = ["Mijn loopband-log:"];
+  keys.forEach(function (k) {
+    var r = rows[k], p = planFor(parse(k)), parts = [nice(parse(k)), "plan: " + (p ? planText(p) + " " + p.m + " min" + (p.h != null ? " h" + p.h : "") : "vrij")];
+    parts.push(r.gedaan ? "gedaan" : "niet gedaan");
+    if (r.minuten != null) parts.push(r.minuten + " min");
+    if (r.helling != null) parts.push("helling " + r.helling);
+    if (r.kracht) parts.push("kracht ✓");
+    if (r.gewicht != null) parts.push(r.gewicht + " kg");
+    if (r.kcal != null) parts.push(r.kcal + " kcal");
+    if (r.gevoel) parts.push("gevoel " + r.gevoel + "/5");
+    if (r.notitie) parts.push('"' + r.notitie + '"');
+    lines.push("- " + parts.join(", "));
+  });
+  return lines.join("\n");
+}
+
+function showApp(on) {
+  $("loading").classList.add("hidden");
+  $("loginView").classList.toggle("hidden", on);
+  $("app").classList.toggle("hidden", !on);
+  $("logout").classList.toggle("hidden", !on);
+}
+
+// events
+$("done").addEventListener("click", function () { state.done = !state.done; paintToggles(); });
+$("strength").addEventListener("click", function () { state.kracht = !state.kracht; paintToggles(); });
+$("feel").addEventListener("click", function (e) { var v = e.target && e.target.dataset ? +e.target.dataset.v : 0; if (v) { state.gevoel = state.gevoel === v ? null : v; paintToggles(); } });
+$("logForm").addEventListener("submit", save);
+$("prev").addEventListener("click", function () { sel = addDays(sel, -1); renderDay(); });
+$("next").addEventListener("click", function () { sel = addDays(sel, 1); renderDay(); });
+$("copy").addEventListener("click", function () {
+  var t = summary();
+  var done = function () { txt($("copyMsg"), " Gekopieerd. Plak het in de chat."); };
+  if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(t).then(done, fallback); else fallback();
+  function fallback() { var ta = document.createElement("textarea"); ta.value = t; document.body.appendChild(ta); ta.select(); try { document.execCommand("copy"); done(); } catch (e) { txt($("copyMsg"), " Kopiëren lukte niet."); } ta.remove(); }
+});
+$("loginForm").addEventListener("submit", function (e) {
+  e.preventDefault(); txt($("loginMsg"), "Bezig…");
+  sb.auth.signInWithPassword({ email: $("email").value.trim(), password: $("pw").value }).then(function (res) {
+    if (res.error) txt($("loginMsg"), res.error.message === "Email not confirmed" ? "Bevestig eerst je e-mailadres via de mail die je kreeg." : "Inloggen lukte niet: " + res.error.message);
+  });
+});
+$("signup").addEventListener("click", function () {
+  if (!$("loginForm").reportValidity()) return;
+  txt($("loginMsg"), "Bezig…");
+  sb.auth.signUp({ email: $("email").value.trim(), password: $("pw").value, options: { emailRedirectTo: location.href.split("#")[0] } }).then(function (res) {
+    if (res.error) { txt($("loginMsg"), "Aanmaken lukte niet: " + res.error.message); return; }
+    txt($("loginMsg"), res.data.session ? "Account gemaakt!" : "Check je mail en klik op de bevestigingslink. Log daarna hier in.");
+  });
+});
+$("logout").addEventListener("click", function () { sb.auth.signOut(); });
+var ro = window.ResizeObserver ? new ResizeObserver(function () { drawChart(); }) : null;
+if (ro) ro.observe($("fig")); else window.addEventListener("resize", function () { drawChart(); });
+
+if (!window.supabase) { txt($("loading"), "De app kon niet laden. Check je internetverbinding en probeer opnieuw."); }
+else {
+  sb = window.supabase.createClient(SB_URL, SB_KEY);
+  sb.auth.onAuthStateChange(function (ev, session) {
+    var u = session ? session.user : null;
+    if ((u && u.id) === (user && user.id)) return;
+    user = u;
+    if (user) { showApp(true); sel = today(); load(); } else { rows = {}; showApp(false); }
+  });
+  sb.auth.getSession().then(function (r) { if (!r.data.session) showApp(false); });
+}
+}
+</script>
+</body>
+</html>
