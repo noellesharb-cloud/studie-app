@@ -319,7 +319,7 @@ function R() { return { t: "r", m: 20, h: 2, n: "Rustige dag" }; }
 var PLAN = [
   [W(30,3), W(30,3), W(30,3,"2"), W(30,3), W(30,3), W(30,3,"2"), R()],
   [W(30,4), W(30,4), W(30,4,"3"), I(4), W(30,4), W(40,4,"3"), R()],
-  [I(5), W(35,5), W(35,5,"3"), I(5), W(20,3,null,"Eerste kerstdag: kort is ook goed"), W(45,4,"3","Tweede kerstdag"), R()],
+  [I(5), W(35,5), W(35,5,"3"), I(5), W(20,3,null,"Eerste kerstdag: kort is ook goed"), { t: "r", m: 20, h: 2, n: "Gefeliciteerd! Rustig wandelen of vrij. En eet die taart." }, W(45,4,"3","Lange wandeling + kracht, verschoven van zaterdag")],
   [I(6), W(35,6,null,"Probeer niveau 6"), W(35,5,"3–4"), I(6,"Oudejaarsdag"), W(20,3,null,"Nieuwjaarsdag: kort is ook goed"), W(45,5,"3–4"), R()]
 ];
 
@@ -359,7 +359,7 @@ function renderDay() {
   if (p && p.t === "i") ex.push("1 min voluit, 2 min rustig. Plus 5 min opwarmen en afkoelen.");
   if (p && p.k) ex.push("Plus krachtcircuit: " + p.k + " rondes.");
   if (p && p.n && p.t !== "r") ex.push(p.n);
-  if (p && p.t === "r") ex.push("Rustig tempo, lekker bewegen.");
+  if (p && p.t === "r") ex.push(p.n && p.n !== "Rustige dag" ? p.n : "Rustig tempo, lekker bewegen.");
   if (!p && dayIdx(sel) > 27) ex.push("Het 4-wekenschema is klaar. Vraag Claude om de volgende 4 weken.");
   if (!p && dayIdx(sel) < 0) ex.push("Het schema start maandag 7 december.");
   txt($("extra"), ex.join(" "));
