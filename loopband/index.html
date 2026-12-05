@@ -36,12 +36,20 @@ button{cursor:pointer}
 .top{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:18px 0 12px}
 .top h1{font-size:28px;font-weight:800}
 .top .dot{color:var(--acc)}
+.tools{display:flex;align-items:center;gap:6px}
+.refresh{display:flex;align-items:center;gap:6px;min-height:44px;padding:8px 14px;border-radius:999px;border:1px solid var(--line);background:var(--card);font-weight:700;font-size:15px}
+.refresh span{font-size:18px;line-height:1;display:inline-block}
+.refresh.spin span{animation:spin .8s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
 .linkbtn{background:none;border:0;color:var(--soft);font-size:14px;text-decoration:underline;padding:10px 4px;min-height:44px}
 </style>
 <div class="wrap">
 <header class="top">
   <h1>Loopband<span class="dot">.</span></h1>
-  <button id="logout" class="linkbtn hidden" type="button">Uitloggen</button>
+  <div class="tools">
+    <button id="refresh" class="refresh" type="button" aria-label="Vernieuwen"><span aria-hidden="true">↻</span> Vernieuwen</button>
+    <button id="logout" class="linkbtn hidden" type="button">Uitloggen</button>
+  </div>
 </header>
 
 <style>
@@ -584,6 +592,8 @@ $("signup").addEventListener("click", function () {
     txt($("loginMsg"), res.data.session ? "Account gemaakt!" : "Check je mail en klik op de bevestigingslink. Log daarna hier in.");
   });
 });
+$("refresh").addEventListener("click", function () { $("refresh").classList.add("spin"); location.reload(); });
+document.addEventListener("visibilitychange", function () { if (document.visibilityState === "visible" && user) load(); });
 $("logout").addEventListener("click", function () { sb.auth.signOut(); });
 var ro = window.ResizeObserver ? new ResizeObserver(function () { drawChart(); }) : null;
 if (ro) ro.observe($("fig")); else window.addEventListener("resize", function () { drawChart(); });
