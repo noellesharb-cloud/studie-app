@@ -15,8 +15,8 @@
    PICTURE: de kaart van vandaag, groot bovenaan, met de sessie als display
    COLOUR and TYPE: nachtblauw paneel, koraal accent, perzik steun; Archivo
    LAYOUT: één kolom, max 720px, vandaag → voortgang → schema → uitleg */
-:root{--bg:#ffffff;--ink:#1d2340;--soft:#5b6078;--line:#e6e3ea;--panel:#1d2340;--panelInk:#ffffff;--acc:#ff6a4a;--peach:#ffe1d6;--card:#fbf8f7;--ok:#2f9e6e}
-@media (prefers-color-scheme:dark){:root{--bg:#0f1224;--ink:#f1efe9;--soft:#a3a7bd;--line:#2a2f4a;--panel:#191e38;--panelInk:#ffffff;--acc:#ff7a5c;--peach:#3a2420;--card:#161a31;--ok:#4cc391}}
+:root{--bg:#ffffff;--ink:#1d2340;--soft:#5b6078;--line:#e6e3ea;--panel:#1d2340;--panelInk:#ffffff;--acc:#ff6a4a;--peach:#ffe1d6;--card:#fbf8f7;--ok:#2f9e6e;--blue:#4a6cf7}
+@media (prefers-color-scheme:dark){:root{--bg:#0f1224;--ink:#f1efe9;--soft:#a3a7bd;--line:#2a2f4a;--panel:#191e38;--panelInk:#ffffff;--acc:#ff7a5c;--peach:#3a2420;--card:#161a31;--ok:#4cc391;--blue:#8aa2ff}}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Archivo,system-ui,-apple-system,"Segoe UI",sans-serif;overflow-x:hidden}
@@ -105,14 +105,14 @@ button{cursor:pointer}
 .toggle .box{width:30px;height:30px;border-radius:9px;border:2px solid var(--soft);display:grid;place-items:center;flex:none;color:#fff;font-size:18px}
 .toggle[aria-pressed=true]{border-color:var(--ok)}
 .toggle[aria-pressed=true] .box{background:var(--ok);border-color:var(--ok)}
-.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-top:14px}
+.grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-top:14px}
 .grid .field{margin:0}
 .feel{display:flex;gap:6px}
 .feel button{flex:1;min-height:44px;border-radius:10px;border:1px solid var(--line);background:var(--bg);font-weight:700}
 .feel button[aria-pressed=true]{background:var(--acc);color:#fff;border-color:var(--acc)}
 .saverow{display:flex;align-items:center;gap:12px;margin-top:14px;flex-wrap:wrap}
 textarea.inp{min-height:70px;resize:vertical}
-@media(max-width:420px){.grid{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:520px){.grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 </style>
 <form id="logForm" class="log">
   <button type="button" id="done" class="toggle" aria-pressed="false"><span class="box" aria-hidden="true"></span><span id="doneTxt">Gedaan</span></button>
@@ -120,12 +120,11 @@ textarea.inp{min-height:70px;resize:vertical}
   <div class="grid">
     <label class="field"><span>Minuten gelopen</span><input id="fMin" class="inp" type="number" inputmode="numeric" min="0" max="600"></label>
     <label class="field"><span>Helling (niveau)</span><input id="fHel" class="inp" type="number" inputmode="decimal" min="0" max="15" step="0.5"></label>
-    <label class="field"><span>Gewicht (kg)</span><input id="fKg" class="inp" type="number" inputmode="decimal" min="30" max="250" step="0.1" placeholder="optioneel"></label>
     <label class="field"><span>Gegeten (kcal)</span><input id="fKcal" class="inp" type="number" inputmode="numeric" min="0" max="10000" placeholder="optioneel"></label>
   </div>
-  <div class="field" style="margin-top:14px"><span>Hoe voelde het? (1 = zwaar, 5 = top)</span>
-    <div class="feel" id="feel"><button type="button" data-v="1">1</button><button type="button" data-v="2">2</button><button type="button" data-v="3">3</button><button type="button" data-v="4">4</button><button type="button" data-v="5">5</button></div>
-  </div>
+  <div class="field" style="margin-top:14px"><span>Hoe ging de training? (1 = zwaar, 5 = top)</span><div class="feel" data-k="gevoel"></div></div>
+  <div class="field"><span>Energie vandaag (1 = leeg, 5 = vol)</span><div class="feel" data-k="energie"></div></div>
+  <div class="field"><span>Slaap afgelopen nacht (1 = slecht, 5 = heerlijk)</span><div class="feel" data-k="slaap"></div></div>
   <label class="field"><span>Notitie</span><textarea id="fNote" class="inp" maxlength="1000" placeholder="Bijv. kuiten stijf, of: intervallen gingen makkelijk"></textarea></label>
   <div class="saverow"><button class="btn main" type="submit">Opslaan</button><span id="saveMsg" class="muted" role="status"></span></div>
 </form>
@@ -136,7 +135,13 @@ textarea.inp{min-height:70px;resize:vertical}
 .stat b{display:block;font-size:clamp(22px,6vw,30px);font-weight:800;line-height:1.1;font-variant-numeric:tabular-nums}
 .stat span{font-size:13px;color:var(--soft)}
 @media(max-width:560px){.stats{grid-template-columns:repeat(2,minmax(0,1fr))}}
-.fig{position:relative;height:220px;margin-top:12px;background:var(--card);border:1px solid var(--line);border-radius:16px}
+.sub{font-size:16px;margin:18px 0 8px}
+.bars{display:grid;gap:8px}
+.bar{display:grid;grid-template-columns:4.5em minmax(0,1fr) auto;gap:10px;align-items:center;font-size:14px}
+.bar .t{height:18px;border-radius:9px;background:var(--line);overflow:hidden}
+.bar .t i{display:block;height:100%;background:var(--acc);border-radius:9px}
+.bar .v{white-space:nowrap;font-variant-numeric:tabular-nums;color:var(--soft)}
+.fig{position:relative;height:200px;margin-top:12px;background:var(--card);border:1px solid var(--line);border-radius:16px}
 .fig svg{position:absolute;inset:0;width:100%;height:100%}
 .empty{position:absolute;inset:0;display:grid;place-items:center;color:var(--soft);font-size:14px;padding:20px;text-align:center}
 </style>
@@ -145,9 +150,13 @@ textarea.inp{min-height:70px;resize:vertical}
   <div class="stat"><b id="sDays">0</b><span>dagen gedaan</span></div>
   <div class="stat"><b id="sStreak">0</b><span>dagen op rij</span></div>
   <div class="stat"><b id="sWeek">0</b><span>min deze week</span></div>
-  <div class="stat"><b id="sKg">–</b><span id="sKgL">kg nu</span></div>
+  <div class="stat"><b id="sTot">0</b><span>min totaal</span></div>
 </div>
-<div class="fig" id="fig"><svg id="chart" aria-label="Gewicht in de tijd"></svg><div id="chartEmpty" class="empty">Vul je gewicht in, dan verschijnt hier je lijn, met 72 en 65 kg als doelen.</div></div>
+<h3 class="sub">Minuten per week</h3>
+<div id="bars" class="bars"></div>
+<h3 class="sub">Energie en slaap</h3>
+<div class="fig" id="fig"><svg id="chart" aria-label="Energie en slaap per dag"></svg><div id="chartEmpty" class="empty">Vul elke dag je energie en slaap in, dan zie je hier hoe die meebewegen.</div></div>
+<div class="legend"><span><i style="background:var(--acc)"></i>energie</span><span><i style="background:var(--blue)"></i>slaap</span></div>
 
 <style>
 .weeks{display:grid;gap:14px}
@@ -174,6 +183,47 @@ table{width:100%;border-collapse:collapse;font-size:15px;margin-bottom:14px}
 td,th{text-align:left;padding:7px 6px;border-bottom:1px solid var(--line);vertical-align:top}
 td.n{white-space:nowrap}
 </style>
+<style>
+.tests .scroll{overflow-x:auto;margin-top:10px}
+.tests table{min-width:560px}
+.tests td,.tests th{white-space:nowrap}
+.tests th{font-size:13px;color:var(--soft);font-weight:700}
+.tgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.tgrid .field{margin:0}
+.next{background:var(--peach);border-radius:14px;padding:12px 14px;margin:0 0 10px}
+</style>
+<h2>Testjes</h2>
+<section class="tests">
+<p class="next" id="nextTest"></p>
+<p class="muted">Om de twee weken, op zondag: 6 dec (nulmeting), 20 dec en 3 jan. Zo zie je wat je lichaam kan, niet wat het weegt.</p>
+<div class="scroll"><table id="testTable"></table></div>
+<details id="testBox"><summary>Testje invullen</summary>
+<form id="testForm">
+<label class="field"><span>Datum</span><input id="tDate" class="inp" type="date" required></label>
+<div class="tgrid">
+<label class="field"><span>Erasmusbrug: hoe zwaar? (1–10)</span><input id="tBrug" class="inp" type="number" inputmode="numeric" min="1" max="10"></label>
+<label class="field"><span>Praattest: hoogste helling</span><input id="tHel" class="inp" type="number" inputmode="decimal" min="0" max="15" step="0.5"></label>
+<label class="field"><span>Stoeltest: keer in 30 sec</span><input id="tStoel" class="inp" type="number" inputmode="numeric" min="0" max="100"></label>
+<label class="field"><span>Plank: seconden</span><input id="tPlank" class="inp" type="number" inputmode="numeric" min="0" max="1800"></label>
+<label class="field"><span>Opdrukken aanrecht: aantal</span><input id="tOp" class="inp" type="number" inputmode="numeric" min="0" max="200"></label>
+<label class="field"><span>Rusthartslag (optioneel)</span><input id="tHr" class="inp" type="number" inputmode="numeric" min="30" max="150"></label>
+</div>
+<label class="field" style="margin-top:12px"><span>Hoe zit je kleding, wat valt je op?</span><textarea id="tNote" class="inp" maxlength="1000" placeholder="Bijv. spijkerbroek zit losser, trap op zonder hijgen"></textarea></label>
+<div class="saverow"><button class="btn main" type="submit">Test opslaan</button><span id="tMsg" class="muted" role="status"></span></div>
+</form>
+</details>
+<details><summary>Zo doe je de testjes</summary>
+<ul>
+<li><b>Erasmusbrug:</b> op een gewone fietsdag. Hoe zwaar voelde de brug op, van 1 (makkelijk) tot 10 (loodzwaar)?</li>
+<li><b>Praattest op de loopband:</b> 5 min opwarmen, dan 5 km/u. Zet elke minuut de helling 1 hoger. Noteer het hoogste niveau waarop je nog in hele zinnen kon praten.</li>
+<li><b>Stoeltest:</b> armen gekruist, 30 seconden zo vaak mogelijk volledig opstaan van een stoel en weer gaan zitten.</li>
+<li><b>Plank:</b> op je onderarmen, zo lang je lichaam in één lijn blijft.</li>
+<li><b>Opdrukken tegen het aanrecht:</b> zo vaak mogelijk met goede vorm.</li>
+<li><b>Rusthartslag:</b> 's ochtends in bed, 1 minuut je pols tellen of op je horloge kijken. Daalt meestal als je conditie beter wordt.</li>
+</ul>
+</details>
+</section>
+
 <h2>Uitleg</h2>
 <details><summary>Intervaltraining (25–30 min)</summary>
 <ol>
@@ -200,7 +250,7 @@ td.n{white-space:nowrap}
 <li>Handgrepen loslaten.</li>
 <li>Te zwaar? Blijf een week op dezelfde helling.</li>
 <li>Gemiste dag? Gewoon morgen weer.</li>
-<li>Weeg je een paar keer per week; kijk naar de trend, niet naar één dag.</li>
+<li>Kijk naar hoe je je voelt en wat je kunt, niet naar één slechte dag.</li>
 </ul>
 </details>
 
@@ -248,7 +298,8 @@ function nice(d) { return wd(d) + " " + d.getDate() + " " + MONTHS[d.getMonth()]
 function today() { var n = new Date(); return new Date(n.getFullYear(), n.getMonth(), n.getDate()); }
 function txt(el, s) { el.textContent = s == null ? "" : String(s); }
 
-var sb = null, user = null, rows = {}, sel = today(), state = { done: false, kracht: false, gevoel: null };
+var sb = null, user = null, rows = {}, tests = {}, sel = today(), state = { done: false, kracht: false, gevoel: null, energie: null, slaap: null };
+var SCALES = ["gevoel", "energie", "slaap"];
 
 function planText(p) {
   if (!p) return "Vrije dag: loop wat goed voelt";
@@ -281,10 +332,10 @@ function renderDay() {
     var s = document.createElement("span"); s.className = "chip"; s.textContent = c[0] + ": " + c[1]; chips.appendChild(s);
   });
   // form
-  state.done = !!r.gedaan; state.kracht = !!r.kracht; state.gevoel = r.gevoel || null;
+  state.done = !!r.gedaan; state.kracht = !!r.kracht;
+  SCALES.forEach(function (k) { state[k] = r[k] || null; });
   $("fMin").value = r.minuten != null ? r.minuten : (p ? p.m : "");
   $("fHel").value = r.helling != null ? r.helling : (p && p.h != null ? p.h : "");
-  $("fKg").value = r.gewicht != null ? r.gewicht : "";
   $("fKcal").value = r.kcal != null ? r.kcal : "";
   $("fNote").value = r.notitie || "";
   $("strength").classList.toggle("hidden", !(p && p.k) && !r.kracht);
@@ -299,7 +350,9 @@ function paintToggles() {
   txt($("doneTxt"), state.done ? "Gedaan!" : "Gedaan");
   $("strength").setAttribute("aria-pressed", state.kracht);
   $("strength").querySelector(".box").textContent = state.kracht ? "✓" : "";
-  Array.prototype.forEach.call($("feel").children, function (b) { b.setAttribute("aria-pressed", String(+b.dataset.v === state.gevoel)); });
+  Array.prototype.forEach.call(document.querySelectorAll(".feel"), function (f) {
+    Array.prototype.forEach.call(f.children, function (b) { b.setAttribute("aria-pressed", String(+b.dataset.v === state[f.dataset.k])); });
+  });
 }
 
 function renderWeeks() {
@@ -338,13 +391,29 @@ function renderStats() {
   var mon = addDays(today(), -((today().getDay() + 6) % 7)), wm = 0;
   for (var i = 0; i < 7; i++) { var r = rows[ymd(addDays(mon, i))]; if (r && r.gedaan && r.minuten) wm += r.minuten; }
   txt($("sWeek"), wm);
-  var kg = keys.filter(function (k) { return rows[k].gewicht != null; });
-  if (kg.length) {
-    var last = rows[kg[kg.length - 1]].gewicht, first = rows[kg[0]].gewicht, diff = Math.round((last - first) * 10) / 10;
-    txt($("sKg"), String(last).replace(".", ","));
-    txt($("sKgL"), kg.length > 1 ? "kg nu (" + (diff > 0 ? "+" : "") + String(diff).replace(".", ",") + ")" : "kg nu");
-  } else { txt($("sKg"), "–"); txt($("sKgL"), "kg nu"); }
-  drawChart(kg.map(function (k) { return { d: parse(k), v: +rows[k].gewicht }; }));
+  var tot = 0; done.forEach(function (k) { tot += rows[k].minuten || 0; });
+  txt($("sTot"), tot);
+  renderBars();
+  drawChart(keys.filter(function (k) { return rows[k].energie || rows[k].slaap; }).map(function (k) { return { d: parse(k), e: rows[k].energie, s: rows[k].slaap }; }));
+}
+
+function renderBars() {
+  var box = $("bars"); box.innerHTML = "";
+  var weeks = {}, maxW = 0;
+  Object.keys(rows).forEach(function (k) { var r = rows[k], i = dayIdx(parse(k)); if (r.gedaan && r.minuten && i >= 0) { var w = Math.floor(i / 7); weeks[w] = (weeks[w] || 0) + r.minuten; } });
+  var lastW = Math.max(3, Math.floor(Math.max(0, dayIdx(today())) / 7));
+  var list = [];
+  for (var w = 0; w <= lastW; w++) {
+    var plan = w < 4 ? PLAN[w].reduce(function (a, p) { return a + p.m; }, 0) : null;
+    list.push({ w: w, v: weeks[w] || 0, plan: plan }); maxW = Math.max(maxW, weeks[w] || 0, plan || 0);
+  }
+  list.forEach(function (it) {
+    var row = document.createElement("div"); row.className = "bar";
+    var a = document.createElement("span"); a.textContent = "Week " + (it.w + 1);
+    var t = document.createElement("div"); t.className = "t"; var i = document.createElement("i"); i.style.width = (maxW ? Math.round(it.v / maxW * 100) : 0) + "%"; t.appendChild(i);
+    var v = document.createElement("span"); v.className = "v"; v.textContent = it.v + (it.plan ? " / " + it.plan : "") + " min";
+    row.appendChild(a); row.appendChild(t); row.appendChild(v); box.appendChild(row);
+  });
 }
 
 var chartPts = [];
@@ -353,27 +422,71 @@ function drawChart(pts) {
   var svg = $("chart"), W = svg.clientWidth, H = svg.clientHeight;
   $("chartEmpty").classList.toggle("hidden", chartPts.length > 0);
   if (!chartPts.length || !W) { svg.innerHTML = ""; return; }
-  var pad = { l: 40, r: 16, t: 16, b: 26 };
-  var vs = chartPts.map(function (p) { return p.v; }).concat([65, 72]);
-  var lo = Math.floor(Math.min.apply(null, vs)) - 1, hi = Math.ceil(Math.max.apply(null, vs)) + 1;
-  var t0 = chartPts[0].d.getTime(), t1 = Math.max(chartPts[chartPts.length - 1].d.getTime(), t0 + 7 * 864e5);
+  var pad = { l: 28, r: 14, t: 14, b: 26 };
+  var t0 = chartPts[0].d.getTime(), t1 = Math.max(chartPts[chartPts.length - 1].d.getTime(), t0 + 6 * 864e5);
   var x = function (t) { return pad.l + (t - t0) / (t1 - t0) * (W - pad.l - pad.r); };
-  var y = function (v) { return pad.t + (hi - v) / (hi - lo) * (H - pad.t - pad.b); };
+  var y = function (v) { return pad.t + (5 - v) / 4 * (H - pad.t - pad.b); };
   var cs = getComputedStyle(document.documentElement);
-  var ink = cs.getPropertyValue("--soft").trim(), acc = cs.getPropertyValue("--acc").trim(), line = cs.getPropertyValue("--line").trim(), ok = cs.getPropertyValue("--ok").trim();
+  var ink = cs.getPropertyValue("--soft").trim(), line = cs.getPropertyValue("--line").trim();
   var s = "";
-  [[72, "72"], [65, "65 doel"]].forEach(function (g) {
-    s += '<line x1="' + pad.l + '" x2="' + (W - pad.r) + '" y1="' + y(g[0]) + '" y2="' + y(g[0]) + '" stroke="' + ok + '" stroke-dasharray="4 4"/>';
-    s += '<text x="' + (pad.l - 6) + '" y="' + (y(g[0]) + 4) + '" text-anchor="end" font-size="12" fill="' + ok + '">' + g[1].split(" ")[0] + '</text>';
+  [1, 3, 5].forEach(function (v) {
+    s += '<line x1="' + pad.l + '" x2="' + (W - pad.r) + '" y1="' + y(v) + '" y2="' + y(v) + '" stroke="' + line + '"/>';
+    s += '<text x="' + (pad.l - 8) + '" y="' + (y(v) + 4) + '" text-anchor="end" font-size="12" fill="' + ink + '">' + v + '</text>';
   });
-  s += '<line x1="' + pad.l + '" x2="' + (W - pad.r) + '" y1="' + (H - pad.b) + '" y2="' + (H - pad.b) + '" stroke="' + line + '"/>';
   var f = chartPts[0].d, l = chartPts[chartPts.length - 1].d;
-  s += '<text x="' + pad.l + '" y="' + (H - 8) + '" font-size="12" fill="' + ink + '">' + f.getDate() + " " + MONTHS[f.getMonth()] + '</text>';
-  if (chartPts.length > 1) s += '<text x="' + (W - pad.r) + '" y="' + (H - 8) + '" text-anchor="end" font-size="12" fill="' + ink + '">' + l.getDate() + " " + MONTHS[l.getMonth()] + '</text>';
-  var path = chartPts.map(function (p, i) { return (i ? "L" : "M") + x(p.d.getTime()).toFixed(1) + " " + y(p.v).toFixed(1); }).join(" ");
-  s += '<path d="' + path + '" fill="none" stroke="' + acc + '" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>';
-  chartPts.forEach(function (p) { s += '<circle cx="' + x(p.d.getTime()).toFixed(1) + '" cy="' + y(p.v).toFixed(1) + '" r="4" fill="' + acc + '"/>'; });
+  s += '<text x="' + pad.l + '" y="' + (H - 6) + '" font-size="12" fill="' + ink + '">' + f.getDate() + " " + MONTHS[f.getMonth()] + '</text>';
+  if (chartPts.length > 1) s += '<text x="' + (W - pad.r) + '" y="' + (H - 6) + '" text-anchor="end" font-size="12" fill="' + ink + '">' + l.getDate() + " " + MONTHS[l.getMonth()] + '</text>';
+  [["e", "--acc"], ["s", "--blue"]].forEach(function (k) {
+    var c = cs.getPropertyValue(k[1]).trim(), pp = chartPts.filter(function (p) { return p[k[0]]; });
+    if (!pp.length) return;
+    var d = pp.map(function (p, i) { return (i ? "L" : "M") + x(p.d.getTime()).toFixed(1) + " " + y(p[k[0]]).toFixed(1); }).join(" ");
+    s += '<path d="' + d + '" fill="none" stroke="' + c + '" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>';
+    pp.forEach(function (p) { s += '<circle cx="' + x(p.d.getTime()).toFixed(1) + '" cy="' + y(p[k[0]]).toFixed(1) + '" r="4" fill="' + c + '"/>'; });
+  });
   svg.innerHTML = s;
+}
+
+var TESTCOLS = [["brug", "Brug (1–10)", "lager is beter"], ["helling", "Praattest helling"], ["stoel", "Stoeltest"], ["plank", "Plank (sec)"], ["opdrukken", "Opdrukken"], ["hartslag", "Rusthartslag", "lager is beter"]];
+var TESTDATES = ["2026-12-06", "2026-12-20", "2027-01-03"];
+function renderTests() {
+  var keys = Object.keys(tests).sort(), tb = $("testTable"); tb.innerHTML = "";
+  var nt = TESTDATES.filter(function (d) { return d >= ymd(today()) && !tests[d]; })[0];
+  txt($("nextTest"), nt ? "Volgende testje: " + nice(parse(nt)) + (nt === ymd(today()) ? " (vandaag!)" : "") : "Alle testjes van dit blok zijn gedaan. Vraag Claude om de volgende data.");
+  if (!keys.length) { var r0 = tb.insertRow(); var c0 = r0.insertCell(); c0.className = "muted"; c0.textContent = "Nog geen testjes. De nulmeting is op zondag 6 december."; return; }
+  var h = tb.insertRow(); var th = document.createElement("th"); th.textContent = "Datum"; h.appendChild(th);
+  TESTCOLS.forEach(function (c) { var t = document.createElement("th"); t.textContent = c[1]; h.appendChild(t); });
+  keys.forEach(function (k) {
+    var r = tb.insertRow(); var d = r.insertCell(); d.textContent = nice(parse(k));
+    TESTCOLS.forEach(function (c) { var td = r.insertCell(); td.className = "n"; td.textContent = tests[k][c[0]] != null ? String(tests[k][c[0]]).replace(".", ",") : "–"; });
+  });
+  if (keys.length > 1) {
+    var a = tests[keys[0]], b = tests[keys[keys.length - 1]], r2 = tb.insertRow(), d2 = r2.insertCell(); d2.innerHTML = "<b>Verschil</b>";
+    TESTCOLS.forEach(function (c) {
+      var td = r2.insertCell(); td.className = "n";
+      if (a[c[0]] == null || b[c[0]] == null) { td.textContent = "–"; return; }
+      var diff = Math.round((b[c[0]] - a[c[0]]) * 10) / 10, better = c[2] ? diff < 0 : diff > 0;
+      td.textContent = (diff > 0 ? "+" : "") + String(diff).replace(".", ",") + (diff !== 0 && better ? " 👍" : "");
+    });
+  }
+}
+
+function saveTest(e) {
+  e.preventDefault();
+  var key = $("tDate").value; if (!key) return;
+  var rec = { datum: key, brug: numOrNull($("tBrug").value, true), helling: numOrNull($("tHel").value), stoel: numOrNull($("tStoel").value, true),
+    plank: numOrNull($("tPlank").value, true), opdrukken: numOrNull($("tOp").value, true), hartslag: numOrNull($("tHr").value, true),
+    notitie: $("tNote").value.trim() || null, updated_at: new Date().toISOString() };
+  txt($("tMsg"), "Opslaan…");
+  sb.from("loopband_test").upsert(rec, { onConflict: "user_id,datum" }).then(function (res) {
+    if (res.error) { txt($("tMsg"), "Niet opgeslagen: " + res.error.message); return; }
+    tests[key] = rec; txt($("tMsg"), "Opgeslagen!"); renderTests();
+  });
+}
+
+function fillTestForm() {
+  var k = $("tDate").value, t = tests[k] || {};
+  $("tBrug").value = t.brug != null ? t.brug : ""; $("tHel").value = t.helling != null ? t.helling : ""; $("tStoel").value = t.stoel != null ? t.stoel : "";
+  $("tPlank").value = t.plank != null ? t.plank : ""; $("tOp").value = t.opdrukken != null ? t.opdrukken : ""; $("tHr").value = t.hartslag != null ? t.hartslag : ""; $("tNote").value = t.notitie || "";
 }
 
 function numOrNull(v, int) { if (v === "" || v == null) return null; var n = int ? parseInt(v, 10) : parseFloat(String(v).replace(",", ".")); return isNaN(n) ? null : n; }
@@ -383,8 +496,9 @@ function save(e) {
   var key = ymd(sel);
   var rec = {
     datum: key, gedaan: state.done, kracht: state.kracht, gevoel: state.gevoel,
+    energie: state.energie, slaap: state.slaap,
     minuten: numOrNull($("fMin").value, true), helling: numOrNull($("fHel").value),
-    gewicht: numOrNull($("fKg").value), kcal: numOrNull($("fKcal").value, true),
+    kcal: numOrNull($("fKcal").value, true),
     notitie: $("fNote").value.trim() || null, updated_at: new Date().toISOString()
   };
   txt($("saveMsg"), "Opslaan…");
@@ -401,6 +515,12 @@ function load() {
     if (res.error) { txt($("saveMsg"), "Kon gegevens niet laden: " + res.error.message); return; }
     rows = {}; (res.data || []).forEach(function (r) { rows[r.datum] = r; });
     renderDay(); renderStats();
+  }).then(function () {
+    return sb.from("loopband_test").select("*").order("datum").then(function (res) {
+      if (res.error) return;
+      tests = {}; (res.data || []).forEach(function (r) { tests[r.datum] = r; });
+      renderTests(); fillTestForm();
+    });
   });
 }
 
@@ -412,12 +532,15 @@ function summary() {
     if (r.minuten != null) parts.push(r.minuten + " min");
     if (r.helling != null) parts.push("helling " + r.helling);
     if (r.kracht) parts.push("kracht ✓");
-    if (r.gewicht != null) parts.push(r.gewicht + " kg");
+    if (r.energie) parts.push("energie " + r.energie + "/5");
+    if (r.slaap) parts.push("slaap " + r.slaap + "/5");
     if (r.kcal != null) parts.push(r.kcal + " kcal");
-    if (r.gevoel) parts.push("gevoel " + r.gevoel + "/5");
+    if (r.gevoel) parts.push("training " + r.gevoel + "/5");
     if (r.notitie) parts.push('"' + r.notitie + '"');
     lines.push("- " + parts.join(", "));
   });
+  var tk = Object.keys(tests).sort();
+  if (tk.length) { lines.push("", "Testjes:"); tk.forEach(function (k) { var t = tests[k]; lines.push("- " + nice(parse(k)) + ": " + TESTCOLS.map(function (c) { return c[1] + " " + (t[c[0]] != null ? t[c[0]] : "–"); }).join(", ") + (t.notitie ? ', "' + t.notitie + '"' : "")); }); }
   return lines.join("\n");
 }
 
@@ -431,7 +554,13 @@ function showApp(on) {
 // events
 $("done").addEventListener("click", function () { state.done = !state.done; paintToggles(); });
 $("strength").addEventListener("click", function () { state.kracht = !state.kracht; paintToggles(); });
-$("feel").addEventListener("click", function (e) { var v = e.target && e.target.dataset ? +e.target.dataset.v : 0; if (v) { state.gevoel = state.gevoel === v ? null : v; paintToggles(); } });
+Array.prototype.forEach.call(document.querySelectorAll(".feel"), function (f) {
+  for (var v = 1; v <= 5; v++) { var b = document.createElement("button"); b.type = "button"; b.dataset.v = v; b.textContent = v; b.setAttribute("aria-label", f.dataset.k + " " + v); f.appendChild(b); }
+  f.addEventListener("click", function (e) { var v = e.target && e.target.dataset ? +e.target.dataset.v : 0, k = f.dataset.k; if (v) { state[k] = state[k] === v ? null : v; paintToggles(); } });
+});
+$("tDate").value = (TESTDATES.filter(function (d) { return d >= ymd(today()); })[0]) || ymd(today());
+$("tDate").addEventListener("change", fillTestForm);
+$("testForm").addEventListener("submit", saveTest);
 $("logForm").addEventListener("submit", save);
 $("prev").addEventListener("click", function () { sel = addDays(sel, -1); renderDay(); });
 $("next").addEventListener("click", function () { sel = addDays(sel, 1); renderDay(); });
@@ -466,7 +595,7 @@ else {
     var u = session ? session.user : null;
     if ((u && u.id) === (user && user.id)) return;
     user = u;
-    if (user) { showApp(true); sel = today(); load(); } else { rows = {}; showApp(false); }
+    if (user) { showApp(true); sel = today(); load(); } else { rows = {}; tests = {}; showApp(false); }
   });
   sb.auth.getSession().then(function (r) { if (!r.data.session) showApp(false); });
 }
