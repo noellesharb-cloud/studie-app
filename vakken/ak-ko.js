@@ -49,6 +49,7 @@ c7h:[['Welke methode?','druppel',0],['Waarom gaat bij de andere methode water ve
 c8a:[['Hoeveel neerslag valt er? (atlas)','neerslag|100/woestijn/weinig',0],['Wat ontbreekt er nog meer, en wat zou je dan verwachten?','rivier|weinig mensen/bijna geen/niemand',1]],
 c10c:[['Jouw oplossing','druppel/ontzilt/afvalwater/tank/stuwmeer/aanvoer/cloud/bezuinig',0],['Waarom werkt die goed? Vergelijk eventueel met een andere.','vraag/aanbod/duur/energie/verdamp/goedkop',1]],
 c9b:[['Uitspraak 1: waarom gaat water nooit verloren? Gebruik een begrip.','kringloop|verdamp/neerslag',1],['Uitspraak 2: waarom is grondwater een spaarrekening?','langzaam/aangevuld|op/meer',1]],
+d1g:[["Hoeveel korter is de route?", "5.000/5000/5 000|km/kilometer", 0], ["Hoeveel scheepvaart gaat erdoor?", "20.000/20000/20 000/33/een derde", 0]],
 d1b:[["Wat levert het kanaal op? Denk aan de route.", "afrika/kaap/goede hoop/omweg/kortst/korste/kortere route|tijd/5.000/5000/korter/sneller/snelste/kilometer/km", 1], ["Wat is het gevolg van een blokkade?", "wacht/om afrika/omvaren/omweg/kaap/goede hoop/heen varen|tijd/geld/brandstof/duur/langer/kost", 1]],
 d3d:[['Bij welk knelpunt?','suez',0],['Hoe zie je het in de bron?','minder/af|kaap/meer/toe',0],['Wat betekent de andere route voor tijd en kosten?','langer/afstand|tijd/kost/brandstof',1]],
 d4a:[['Wat ligt er op de zeebodem?','kabel',0],['Wat is het gevolg als die stuk gaan?','filmpje/nederland/niet meer',1]],
