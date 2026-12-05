@@ -129,14 +129,18 @@ button{cursor:pointer}
 .toggle .box{width:30px;height:30px;border-radius:9px;border:2px solid var(--soft);display:grid;place-items:center;flex:none;color:#fff;font-size:18px}
 .toggle[aria-pressed=true]{border-color:var(--ok)}
 .toggle[aria-pressed=true] .box{background:var(--ok);border-color:var(--ok)}
-.grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-top:14px}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-top:14px}
+.habits{display:grid;gap:8px}
+.hab{font-size:16px;min-height:50px}
+.hab small{display:block;font-weight:500;font-size:13px;color:var(--soft)}
+.stat b small{font-size:.55em;color:var(--soft)}
 .grid .field{margin:0}
 .feel{display:flex;gap:6px}
 .feel button{flex:1;min-height:44px;border-radius:10px;border:1px solid var(--line);background:var(--bg);font-weight:700}
 .feel button[aria-pressed=true]{background:var(--acc);color:#fff;border-color:var(--acc)}
 .saverow{display:flex;align-items:center;gap:12px;margin-top:14px;flex-wrap:wrap}
 textarea.inp{min-height:70px;resize:vertical}
-@media(max-width:520px){.grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+
 </style>
 <form id="logForm" class="log">
   <button type="button" id="done" class="toggle" aria-pressed="false"><span class="box" aria-hidden="true"></span><span id="doneTxt">Gedaan</span></button>
@@ -144,7 +148,14 @@ textarea.inp{min-height:70px;resize:vertical}
   <div class="grid">
     <label class="field"><span>Minuten gelopen</span><input id="fMin" class="inp" type="number" inputmode="numeric" min="0" max="600"></label>
     <label class="field"><span>Helling (niveau)</span><input id="fHel" class="inp" type="number" inputmode="decimal" min="0" max="15" step="0.5"></label>
-    <label class="field"><span>Gegeten (kcal)</span><input id="fKcal" class="inp" type="number" inputmode="numeric" min="0" max="10000" placeholder="optioneel"></label>
+  </div>
+  <div class="field" style="margin-top:14px"><span>Eetgewoontes vandaag</span>
+    <div class="habits">
+      <button type="button" class="toggle hab" data-h="eiwit" aria-pressed="false"><span class="box" aria-hidden="true"></span><span>Eiwit bij ontbijt <small>kwark, eieren, yoghurt of shake</small></span></button>
+      <button type="button" class="toggle hab" data-h="groente" aria-pressed="false"><span class="box" aria-hidden="true"></span><span>Half bord groente <small>bij lunch en diner</small></span></button>
+      <button type="button" class="toggle hab" data-h="chocola" aria-pressed="false"><span class="box" aria-hidden="true"></span><span>Chocola: één portie</span></button>
+      <button type="button" class="toggle hab" data-h="avond" aria-pressed="false"><span class="box" aria-hidden="true"></span><span>Geen snacks na het avondeten</span></button>
+    </div>
   </div>
   <div class="field" style="margin-top:14px"><span>Hoe ging de training? (1 = zwaar, 5 = top)</span><div class="feel" data-k="gevoel"></div></div>
   <div class="field"><span>Energie vandaag (1 = leeg, 5 = vol)</span><div class="feel" data-k="energie"></div></div>
@@ -174,7 +185,7 @@ textarea.inp{min-height:70px;resize:vertical}
   <div class="stat"><b id="sDays">0</b><span>dagen gedaan</span></div>
   <div class="stat"><b id="sStreak">0</b><span>dagen op rij</span></div>
   <div class="stat"><b id="sWeek">0</b><span>min deze week</span></div>
-  <div class="stat"><b id="sTot">0</b><span>min totaal</span></div>
+  <div class="stat"><b id="sHab">0</b><span>eetvinkjes deze week</span></div>
 </div>
 <h3 class="sub">Minuten per week</h3>
 <div id="bars" class="bars"></div>
@@ -324,6 +335,7 @@ function txt(el, s) { el.textContent = s == null ? "" : String(s); }
 
 var sb = null, user = null, rows = {}, tests = {}, sel = today(), state = { done: false, kracht: false, gevoel: null, energie: null, slaap: null };
 var SCALES = ["gevoel", "energie", "slaap"];
+var HABITS = ["eiwit", "groente", "chocola", "avond"];
 
 function planText(p) {
   if (!p) return "Vrije dag: loop wat goed voelt";
@@ -358,9 +370,9 @@ function renderDay() {
   // form
   state.done = !!r.gedaan; state.kracht = !!r.kracht;
   SCALES.forEach(function (k) { state[k] = r[k] || null; });
+  HABITS.forEach(function (k) { state[k] = !!r[k]; });
   $("fMin").value = r.minuten != null ? r.minuten : (p ? p.m : "");
   $("fHel").value = r.helling != null ? r.helling : (p && p.h != null ? p.h : "");
-  $("fKcal").value = r.kcal != null ? r.kcal : "";
   $("fNote").value = r.notitie || "";
   $("kbox").classList.toggle("hidden", !(p && p.k));
   if (p && p.k) txt($("kr"), p.k);
@@ -375,6 +387,9 @@ function paintToggles() {
   txt($("doneTxt"), state.done ? "Gedaan!" : "Gedaan");
   $("strength").setAttribute("aria-pressed", state.kracht);
   $("strength").querySelector(".box").textContent = state.kracht ? "✓" : "";
+  Array.prototype.forEach.call(document.querySelectorAll(".hab"), function (b) {
+    var on = !!state[b.dataset.h]; b.setAttribute("aria-pressed", String(on)); b.querySelector(".box").textContent = on ? "✓" : "";
+  });
   Array.prototype.forEach.call(document.querySelectorAll(".feel"), function (f) {
     Array.prototype.forEach.call(f.children, function (b) { b.setAttribute("aria-pressed", String(+b.dataset.v === state[f.dataset.k])); });
   });
@@ -416,8 +431,8 @@ function renderStats() {
   var mon = addDays(today(), -((today().getDay() + 6) % 7)), wm = 0;
   for (var i = 0; i < 7; i++) { var r = rows[ymd(addDays(mon, i))]; if (r && r.gedaan && r.minuten) wm += r.minuten; }
   txt($("sWeek"), wm);
-  var tot = 0; done.forEach(function (k) { tot += rows[k].minuten || 0; });
-  txt($("sTot"), tot);
+  var hv = 0; for (var j = 0; j < 7; j++) { var rr = rows[ymd(addDays(mon, j))]; if (rr) HABITS.forEach(function (k) { if (rr[k]) hv++; }); }
+  var sh = $("sHab"); sh.textContent = hv; var sm = document.createElement("small"); sm.textContent = " / 28"; sh.appendChild(sm);
   renderBars();
   drawChart(keys.filter(function (k) { return rows[k].energie || rows[k].slaap; }).map(function (k) { return { d: parse(k), e: rows[k].energie, s: rows[k].slaap }; }));
 }
@@ -522,8 +537,8 @@ function save(e) {
   var rec = {
     datum: key, gedaan: state.done, kracht: state.kracht, gevoel: state.gevoel,
     energie: state.energie, slaap: state.slaap,
+    eiwit: state.eiwit, groente: state.groente, chocola: state.chocola, avond: state.avond,
     minuten: numOrNull($("fMin").value, true), helling: numOrNull($("fHel").value),
-    kcal: numOrNull($("fKcal").value, true),
     notitie: $("fNote").value.trim() || null, updated_at: new Date().toISOString()
   };
   txt($("saveMsg"), "Opslaan…");
@@ -559,7 +574,7 @@ function summary() {
     if (r.kracht) parts.push("kracht ✓");
     if (r.energie) parts.push("energie " + r.energie + "/5");
     if (r.slaap) parts.push("slaap " + r.slaap + "/5");
-    if (r.kcal != null) parts.push(r.kcal + " kcal");
+    var hb = HABITS.filter(function (k) { return r[k]; }); if (hb.length) parts.push("eetgewoontes " + hb.length + "/4 (" + hb.join(", ") + ")");
     if (r.gevoel) parts.push("training " + r.gevoel + "/5");
     if (r.notitie) parts.push('"' + r.notitie + '"');
     lines.push("- " + parts.join(", "));
@@ -583,6 +598,7 @@ Array.prototype.forEach.call(document.querySelectorAll(".feel"), function (f) {
   for (var v = 1; v <= 5; v++) { var b = document.createElement("button"); b.type = "button"; b.dataset.v = v; b.textContent = v; b.setAttribute("aria-label", f.dataset.k + " " + v); f.appendChild(b); }
   f.addEventListener("click", function (e) { var v = e.target && e.target.dataset ? +e.target.dataset.v : 0, k = f.dataset.k; if (v) { state[k] = state[k] === v ? null : v; paintToggles(); } });
 });
+Array.prototype.forEach.call(document.querySelectorAll(".hab"), function (b) { b.addEventListener("click", function () { state[b.dataset.h] = !state[b.dataset.h]; paintToggles(); }); });
 $("tDate").value = (TESTDATES.filter(function (d) { return d >= ymd(today()); })[0]) || ymd(today());
 $("tDate").addEventListener("change", fillTestForm);
 $("testForm").addEventListener("submit", saveTest);
