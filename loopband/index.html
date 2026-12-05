@@ -209,20 +209,20 @@ td.n{white-space:nowrap}
 <form id="testForm">
 <label class="field"><span>Datum</span><input id="tDate" class="inp" type="date" required></label>
 <div class="tgrid">
-<label class="field"><span>Erasmusbrug: hoe zwaar? (1–10)</span><input id="tBrug" class="inp" type="number" inputmode="numeric" min="1" max="10"></label>
+<label class="field"><span>Vaste proef: hoe zwaar? (1–10)</span><input id="tBrug" class="inp" type="number" inputmode="numeric" min="1" max="10"></label>
 <label class="field"><span>Praattest: hoogste helling</span><input id="tHel" class="inp" type="number" inputmode="decimal" min="0" max="15" step="0.5"></label>
 <label class="field"><span>Stoeltest: keer in 30 sec</span><input id="tStoel" class="inp" type="number" inputmode="numeric" min="0" max="100"></label>
 <label class="field"><span>Plank: seconden</span><input id="tPlank" class="inp" type="number" inputmode="numeric" min="0" max="1800"></label>
 <label class="field"><span>Opdrukken aanrecht: aantal</span><input id="tOp" class="inp" type="number" inputmode="numeric" min="0" max="200"></label>
 <label class="field"><span>Rusthartslag (optioneel)</span><input id="tHr" class="inp" type="number" inputmode="numeric" min="30" max="150"></label>
 </div>
-<label class="field" style="margin-top:12px"><span>Hoe zit je kleding, wat valt je op?</span><textarea id="tNote" class="inp" maxlength="1000" placeholder="Bijv. spijkerbroek zit losser, trap op zonder hijgen"></textarea></label>
+<label class="field" style="margin-top:12px"><span>Hoe zit je kleding, wat valt je op?</span><textarea id="tNote" class="inp" maxlength="1000" placeholder="Bijv. spijkerbroek zit losser, Erasmusbrug ging makkelijker"></textarea></label>
 <div class="saverow"><button class="btn main" type="submit">Test opslaan</button><span id="tMsg" class="muted" role="status"></span></div>
 </form>
 </details>
 <details><summary>Zo doe je de testjes</summary>
 <ul>
-<li><b>Erasmusbrug:</b> op een gewone fietsdag. Hoe zwaar voelde de brug op, van 1 (makkelijk) tot 10 (loodzwaar)?</li>
+<li><b>Vaste proef:</b> na 5 min opwarmen loop je 5 minuten op 5 km/u bij helling 5. Hoe zwaar voelde dat, van 1 (makkelijk) tot 10 (loodzwaar)? Elke keer precies hetzelfde, dus je ziet goed of het makkelijker wordt. Doe deze vóór de praattest.</li>
 <li><b>Praattest op de loopband:</b> 5 min opwarmen, dan 5 km/u. Zet elke minuut de helling 1 hoger. Noteer het hoogste niveau waarop je nog in hele zinnen kon praten.</li>
 <li><b>Stoeltest:</b> armen gekruist, 30 seconden zo vaak mogelijk volledig opstaan van een stoel en weer gaan zitten.</li>
 <li><b>Plank:</b> op je onderarmen, zo lang je lichaam in één lijn blijft.</li>
@@ -454,7 +454,7 @@ function drawChart(pts) {
   svg.innerHTML = s;
 }
 
-var TESTCOLS = [["brug", "Brug (1–10)", "lager is beter"], ["helling", "Praattest helling"], ["stoel", "Stoeltest"], ["plank", "Plank (sec)"], ["opdrukken", "Opdrukken"], ["hartslag", "Rusthartslag", "lager is beter"]];
+var TESTCOLS = [["zwaarte", "Vaste proef (1–10)", "lager is beter"], ["helling", "Praattest helling"], ["stoel", "Stoeltest"], ["plank", "Plank (sec)"], ["opdrukken", "Opdrukken"], ["hartslag", "Rusthartslag", "lager is beter"]];
 var TESTDATES = ["2026-12-06", "2026-12-20", "2027-01-03"];
 function renderTests() {
   var keys = Object.keys(tests).sort(), tb = $("testTable"); tb.innerHTML = "";
@@ -481,7 +481,7 @@ function renderTests() {
 function saveTest(e) {
   e.preventDefault();
   var key = $("tDate").value; if (!key) return;
-  var rec = { datum: key, brug: numOrNull($("tBrug").value, true), helling: numOrNull($("tHel").value), stoel: numOrNull($("tStoel").value, true),
+  var rec = { datum: key, zwaarte: numOrNull($("tBrug").value, true), helling: numOrNull($("tHel").value), stoel: numOrNull($("tStoel").value, true),
     plank: numOrNull($("tPlank").value, true), opdrukken: numOrNull($("tOp").value, true), hartslag: numOrNull($("tHr").value, true),
     notitie: $("tNote").value.trim() || null, updated_at: new Date().toISOString() };
   txt($("tMsg"), "Opslaan…");
@@ -493,7 +493,7 @@ function saveTest(e) {
 
 function fillTestForm() {
   var k = $("tDate").value, t = tests[k] || {};
-  $("tBrug").value = t.brug != null ? t.brug : ""; $("tHel").value = t.helling != null ? t.helling : ""; $("tStoel").value = t.stoel != null ? t.stoel : "";
+  $("tBrug").value = t.zwaarte != null ? t.zwaarte : ""; $("tHel").value = t.helling != null ? t.helling : ""; $("tStoel").value = t.stoel != null ? t.stoel : "";
   $("tPlank").value = t.plank != null ? t.plank : ""; $("tOp").value = t.opdrukken != null ? t.opdrukken : ""; $("tHr").value = t.hartslag != null ? t.hartslag : ""; $("tNote").value = t.notitie || "";
 }
 
