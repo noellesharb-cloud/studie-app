@@ -145,6 +145,7 @@ textarea.inp{min-height:70px;resize:vertical}
 <form id="logForm" class="log">
   <button type="button" id="done" class="toggle" aria-pressed="false"><span class="box" aria-hidden="true"></span><span id="doneTxt">Gedaan</span></button>
   <button type="button" id="strength" class="toggle" aria-pressed="false" style="margin-top:10px"><span class="box" aria-hidden="true"></span><span>Krachtcircuit gedaan</span></button>
+  <button type="button" id="bike" class="toggle" aria-pressed="false" style="margin-top:10px"><span class="box" aria-hidden="true"></span><span>Naar werk gefietst <small>heen en terug, ca. 5 km</small></span></button>
   <div class="grid">
     <label class="field"><span>Minuten gelopen</span><input id="fMin" class="inp" type="number" inputmode="numeric" min="0" max="600"></label>
     <label class="field"><span>Helling (niveau)</span><input id="fHel" class="inp" type="number" inputmode="decimal" min="0" max="15" step="0.5"></label>
@@ -334,7 +335,7 @@ function nice(d) { return wd(d) + " " + d.getDate() + " " + MONTHS[d.getMonth()]
 function today() { var n = new Date(); return new Date(n.getFullYear(), n.getMonth(), n.getDate()); }
 function txt(el, s) { el.textContent = s == null ? "" : String(s); }
 
-var sb = null, user = null, rows = {}, tests = {}, sel = today(), state = { done: false, kracht: false, gevoel: null, energie: null, slaap: null };
+var sb = null, user = null, rows = {}, tests = {}, sel = today(), state = { done: false, kracht: false, fiets: false, gevoel: null, energie: null, slaap: null };
 var SCALES = ["gevoel", "energie", "slaap"];
 var HABITS = ["eiwit", "groente", "chocola", "avond"];
 
@@ -369,7 +370,7 @@ function renderDay() {
     var s = document.createElement("span"); s.className = "chip"; s.textContent = c[0] + ": " + c[1]; chips.appendChild(s);
   });
   // form
-  state.done = !!r.gedaan; state.kracht = !!r.kracht;
+  state.done = !!r.gedaan; state.kracht = !!r.kracht; state.fiets = !!r.fiets;
   SCALES.forEach(function (k) { state[k] = r[k] || null; });
   HABITS.forEach(function (k) { state[k] = !!r[k]; });
   $("fMin").value = r.minuten != null ? r.minuten : (p ? p.m : "");
@@ -389,6 +390,8 @@ function paintToggles() {
   txt($("doneTxt"), state.done ? "Gedaan!" : "Gedaan");
   $("strength").setAttribute("aria-pressed", state.kracht);
   $("strength").querySelector(".box").textContent = state.kracht ? "✓" : "";
+  $("bike").setAttribute("aria-pressed", state.fiets);
+  $("bike").querySelector(".box").textContent = state.fiets ? "✓" : "";
   Array.prototype.forEach.call(document.querySelectorAll(".hab"), function (b) {
     var on = !!state[b.dataset.h]; b.setAttribute("aria-pressed", String(on)); b.querySelector(".box").textContent = on ? "✓" : "";
   });
@@ -537,7 +540,7 @@ function save(e) {
   if (e) e.preventDefault();
   var key = ymd(sel);
   var rec = {
-    datum: key, gedaan: state.done, kracht: state.kracht, gevoel: state.gevoel,
+    datum: key, gedaan: state.done, kracht: state.kracht, fiets: state.fiets, gevoel: state.gevoel,
     energie: state.energie, slaap: state.slaap,
     eiwit: state.eiwit, groente: state.groente, chocola: state.chocola, avond: state.avond,
     minuten: numOrNull($("fMin").value, true), helling: numOrNull($("fHel").value),
@@ -576,6 +579,7 @@ function summary() {
     if (r.helling != null) parts.push("helling " + r.helling);
     if (r.stappen != null) parts.push(r.stappen + " stappen");
     if (r.kracht) parts.push("kracht ✓");
+    if (r.fiets) parts.push("naar werk gefietst (ca. 5 km)");
     if (r.energie) parts.push("energie " + r.energie + "/5");
     if (r.slaap) parts.push("slaap " + r.slaap + "/5");
     var hb = HABITS.filter(function (k) { return r[k]; }); if (hb.length) parts.push("eetgewoontes " + hb.length + "/4 (" + hb.join(", ") + ")");
@@ -598,6 +602,7 @@ function showApp(on) {
 // events
 $("done").addEventListener("click", function () { state.done = !state.done; paintToggles(); });
 $("strength").addEventListener("click", function () { state.kracht = !state.kracht; paintToggles(); });
+$("bike").addEventListener("click", function () { state.fiets = !state.fiets; paintToggles(); });
 Array.prototype.forEach.call(document.querySelectorAll(".feel"), function (f) {
   for (var v = 1; v <= 5; v++) { var b = document.createElement("button"); b.type = "button"; b.dataset.v = v; b.textContent = v; b.setAttribute("aria-label", f.dataset.k + " " + v); f.appendChild(b); }
   f.addEventListener("click", function (e) { var v = e.target && e.target.dataset ? +e.target.dataset.v : 0, k = f.dataset.k; if (v) { state[k] = state[k] === v ? null : v; paintToggles(); } });
