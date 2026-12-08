@@ -148,6 +148,7 @@ textarea.inp{min-height:70px;resize:vertical}
   <div class="grid">
     <label class="field"><span>Minuten gelopen</span><input id="fMin" class="inp" type="number" inputmode="numeric" min="0" max="600"></label>
     <label class="field"><span>Helling (niveau)</span><input id="fHel" class="inp" type="number" inputmode="decimal" min="0" max="15" step="0.5"></label>
+    <label class="field"><span>Stappen vandaag</span><input id="fStap" class="inp" type="number" inputmode="numeric" min="0" max="100000" placeholder="optioneel"></label>
   </div>
   <div class="field" style="margin-top:14px"><span>Eetgewoontes vandaag</span>
     <div class="habits">
@@ -373,6 +374,7 @@ function renderDay() {
   HABITS.forEach(function (k) { state[k] = !!r[k]; });
   $("fMin").value = r.minuten != null ? r.minuten : (p ? p.m : "");
   $("fHel").value = r.helling != null ? r.helling : (p && p.h != null ? p.h : "");
+  $("fStap").value = r.stappen != null ? r.stappen : "";
   $("fNote").value = r.notitie || "";
   $("kbox").classList.toggle("hidden", !(p && p.k));
   if (p && p.k) txt($("kr"), p.k);
@@ -539,6 +541,7 @@ function save(e) {
     energie: state.energie, slaap: state.slaap,
     eiwit: state.eiwit, groente: state.groente, chocola: state.chocola, avond: state.avond,
     minuten: numOrNull($("fMin").value, true), helling: numOrNull($("fHel").value),
+    stappen: numOrNull($("fStap").value, true),
     notitie: $("fNote").value.trim() || null, updated_at: new Date().toISOString()
   };
   txt($("saveMsg"), "Opslaan…");
@@ -571,6 +574,7 @@ function summary() {
     parts.push(r.gedaan ? "gedaan" : "niet gedaan");
     if (r.minuten != null) parts.push(r.minuten + " min");
     if (r.helling != null) parts.push("helling " + r.helling);
+    if (r.stappen != null) parts.push(r.stappen + " stappen");
     if (r.kracht) parts.push("kracht ✓");
     if (r.energie) parts.push("energie " + r.energie + "/5");
     if (r.slaap) parts.push("slaap " + r.slaap + "/5");
