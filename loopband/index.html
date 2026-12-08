@@ -149,7 +149,7 @@ textarea.inp{min-height:70px;resize:vertical}
   <div class="grid">
     <label class="field"><span>Minuten gelopen</span><input id="fMin" class="inp" type="number" inputmode="numeric" min="0" max="600"></label>
     <label class="field"><span>Helling (niveau)</span><input id="fHel" class="inp" type="number" inputmode="decimal" min="0" max="15" step="0.5"></label>
-    <label class="field"><span>Stappen vandaag</span><input id="fStap" class="inp" type="number" inputmode="numeric" min="0" max="100000" placeholder="optioneel"></label>
+    <label class="field"><span>Stappen vandaag</span><input id="fStap" class="inp" type="number" inputmode="numeric" min="0" max="100000" placeholder="optioneel"><small id="stapHint" class="stapHint"></small></label>
   </div>
   <div class="field" style="margin-top:14px"><span>Eetgewoontes vandaag</span>
     <div class="habits">
@@ -167,11 +167,13 @@ textarea.inp{min-height:70px;resize:vertical}
 </form>
 
 <style>
-.stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+.stats{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px}
 .stat{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:12px}
 .stat b{display:block;font-size:clamp(22px,6vw,30px);font-weight:800;line-height:1.1;font-variant-numeric:tabular-nums}
 .stat span{font-size:13px;color:var(--soft)}
-@media(max-width:560px){.stats{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.stapHint{display:block;font-size:13px;color:var(--soft);margin-top:4px;min-height:1.2em}
+.stapHint.ok{color:var(--ok);font-weight:700}
+@media(max-width:560px){.stats{grid-template-columns:repeat(2,minmax(0,1fr))}.stats .stat:last-child{grid-column:1/-1}}
 .sub{font-size:16px;margin:18px 0 8px}
 .bars{display:grid;gap:8px}
 .bar{display:grid;grid-template-columns:4.5em minmax(0,1fr) auto;gap:10px;align-items:center;font-size:14px}
@@ -188,6 +190,7 @@ textarea.inp{min-height:70px;resize:vertical}
   <div class="stat"><b id="sStreak">0</b><span>dagen op rij</span></div>
   <div class="stat"><b id="sWeek">0</b><span>min deze week</span></div>
   <div class="stat"><b id="sHab">0</b><span>eetvinkjes deze week</span></div>
+  <div class="stat"><b id="sStap">0</b><span>dagen 10.000 stappen deze week</span></div>
 </div>
 <h3 class="sub">Minuten per week</h3>
 <div id="bars" class="bars"></div>
@@ -376,6 +379,7 @@ function renderDay() {
   $("fMin").value = r.minuten != null ? r.minuten : (p ? p.m : "");
   $("fHel").value = r.helling != null ? r.helling : (p && p.h != null ? p.h : "");
   $("fStap").value = r.stappen != null ? r.stappen : "";
+  stapHint();
   $("fNote").value = r.notitie || "";
   $("kbox").classList.toggle("hidden", !(p && p.k));
   if (p && p.k) txt($("kr"), p.k);
@@ -438,6 +442,8 @@ function renderStats() {
   txt($("sWeek"), wm);
   var hv = 0; for (var j = 0; j < 7; j++) { var rr = rows[ymd(addDays(mon, j))]; if (rr) HABITS.forEach(function (k) { if (rr[k]) hv++; }); }
   var sh = $("sHab"); sh.textContent = hv; var sm = document.createElement("small"); sm.textContent = " / 28"; sh.appendChild(sm);
+  var sv = 0; for (var q = 0; q < 7; q++) { var rq = rows[ymd(addDays(mon, q))]; if (rq && rq.stappen >= 10000) sv++; }
+  var ss = $("sStap"); ss.textContent = sv; var sm2 = document.createElement("small"); sm2.textContent = " / 7"; ss.appendChild(sm2);
   renderBars();
   drawChart(keys.filter(function (k) { return rows[k].energie || rows[k].slaap; }).map(function (k) { return { d: parse(k), e: rows[k].energie, s: rows[k].slaap }; }));
 }
@@ -534,6 +540,12 @@ function fillTestForm() {
   $("tPlank").value = t.plank != null ? t.plank : ""; $("tOp").value = t.opdrukken != null ? t.opdrukken : ""; $("tHr").value = t.hartslag != null ? t.hartslag : ""; $("tNote").value = t.notitie || "";
 }
 
+function stapHint() {
+  var n = numOrNull($("fStap").value, true), h = $("stapHint");
+  if (n == null) { h.className = "stapHint"; txt(h, "Doel: 10.000"); return; }
+  if (n >= 10000) { h.className = "stapHint ok"; txt(h, "10.000 gehaald! 🎉"); return; }
+  h.className = "stapHint"; txt(h, "Nog " + (10000 - n).toLocaleString("nl-NL") + " tot 10.000" + (n >= 7000 ? ", en dit is al een goede dag" : ""));
+}
 function numOrNull(v, int) { if (v === "" || v == null) return null; var n = int ? parseInt(v, 10) : parseFloat(String(v).replace(",", ".")); return isNaN(n) ? null : n; }
 
 function save(e) {
@@ -602,6 +614,7 @@ function showApp(on) {
 // events
 $("done").addEventListener("click", function () { state.done = !state.done; paintToggles(); });
 $("strength").addEventListener("click", function () { state.kracht = !state.kracht; paintToggles(); });
+$("fStap").addEventListener("input", stapHint);
 $("bike").addEventListener("click", function () { state.fiets = !state.fiets; paintToggles(); });
 Array.prototype.forEach.call(document.querySelectorAll(".feel"), function (f) {
   for (var v = 1; v <= 5; v++) { var b = document.createElement("button"); b.type = "button"; b.dataset.v = v; b.textContent = v; b.setAttribute("aria-label", f.dataset.k + " " + v); f.appendChild(b); }
