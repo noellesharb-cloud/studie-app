@@ -51,7 +51,14 @@ window.PrintToets=(()=>{
     const pool=V.Q.filter(q=>si.has(q.o)).map(q=>({q,v:vorm(q)})).filter(x=>x.v);
     const N=V.printN||(REKEN[vid]?12:20),uit=[],soort=x=>x.q.id.replace(/\d+$/,''),neem=x=>{if(x&&!uit.includes(x)&&uit.length<N)uit.push(x)};
     const fout=new Set(st&&st.wrong||[]);
-    shuf(pool.filter(x=>fout.has(x.q.id))).slice(0,6).forEach(neem);
+    /* V.printMoet (natuurkunde, 9 dec 2026): onderdelen met echte rekensommen komen er altijd in, met een som met getallen.
+       Fout: 12 vragen voor 17 onderdelen, op volgorde van het boek, dus de warmtesommen van §5.1 (kelvin/Fahrenheit, Q = m × c × ΔT,
+       smeltwarmte) vielen bijna altijd weg. */
+    const som=x=>x.v.soort==='reken'&&/\d/.test(String(x.q.q||'').replace(/<[^>]+>/g,''));
+    (V.printMoet||[]).forEach(id=>{const l=shuf(pool.filter(x=>x.q.o===id&&!uit.includes(x)));neem(l.find(som)||l[0])});
+    shuf(pool.filter(x=>fout.has(x.q.id))).slice(0,REKEN[vid]?4:6).forEach(neem);
+    /* elke paragraaf van de toetsstof minstens één vraag */
+    [...new Set(S.map(s=>s.par))].forEach(pr=>{if(uit.some(x=>(secOf(V,x.q.o)||{}).par===pr))return;const l=shuf(pool.filter(x=>(secOf(V,x.q.o)||{}).par===pr&&!uit.includes(x)));neem(l.find(x=>x.v.soort==='open')||l[0])});
     /* uit elk onderdeel minstens één, met voorkeur voor een open vraag (op de toets de meeste punten) */
     S.forEach(s=>{if(uit.some(x=>x.q.o===s.id))return;const l=shuf(pool.filter(x=>x.q.o===s.id&&!uit.includes(x)));neem(l.find(x=>x.v.soort==='open')||l[0])});
     /* daarna eerst soorten die er nog niet in zitten (gegenereerde sommen: ot2top1, ot2top2 … zijn dezelfde soort) */

@@ -2328,6 +2328,6 @@ const SPRINT=[
  ()=>{const m=R(1,5),d=R(1,8)*10;return {q:`$${m}$ kg water, $${d}$ °C warmer ($c = 4,2$). Warmte = … kJ`,a:+(m*4.2*d).toFixed(1),e:'kJ'}},
  ()=>{const g=R(1,10)*10;return {q:`$${g}$ g ijs smelten (334 kJ/kg). Warmte = … kJ`,a:+(g/1000*334).toFixed(2),e:'kJ'}}
 ];
-return {pracSlot:true,id:'na',naam:'Natuurkunde',afk:'NA',kop:'Hoofdstuk 3 Stoffen en 5 Warmte',SECS,SNAP,BEG,Q,snapHtml,sprint:SPRINT,
+return {pracSlot:true,printMoet:['eh','dh','kel','sw','smw'],printN:16,id:'na',naam:'Natuurkunde',afk:'NA',kop:'Hoofdstuk 3 Stoffen en 5 Warmte',SECS,SNAP,BEG,Q,snapHtml,sprint:SPRINT,
  PN:{'3.1':'§3.1 Stoffen en stofeigenschappen','3.2':'§3.2 Dichtheid','3.3':'§3.3 Bouwstenen van stoffen','3.4':'§3.4 Faseovergangen','5.1':'§5.1 Warmte en temperatuur','5.2':'§5.2 Warmtetransport','5.3':'§5.3 Verbranden en blussen','5.4':'§5.4 Chemische reacties','5.5':'§5.5 Klimaatverandering','prac':'Practica','mix':'Door elkaar'}};
 })();
