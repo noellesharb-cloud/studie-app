@@ -64,6 +64,7 @@ const SECS=[
    ['Klopt iets niet? Reken dat ene vakje opnieuw uit, met haakjes','','Kijk eerst naar de vakjes met een negatieve x.']]},
  {id:'tg5',par:'tg',nr:'T5',name:'Snijpunten: zelf bepalen hoe vaak',c:'--c1',sub:'Eerst hoe vaak, dan waar',
   rules:[
+   [`Het afdektrucje: welk getal moet in het doosje?`,`$[[6|x]] + 2 = 0$: ${DZ()} + 2 = 0, dus $[[6|x]] = -2$, dus $6 : $${DZ()}$ = -2$ en $x = -3$`,'Dek steeds het stuk met de x af. Kan het getal in het doosje niet (wortel negatief, kwadraat negatief, breuk 0)? Dan 0 keer. Een kwadraat dat 9 moet zijn: 3 én −3, dus 2 keer.'],
    ['Snijpunt met de x-as: daar is $y = 0$','Los op: formule $= 0$',''],
    ['Snijpunt met de y-as: daar is $x = 0$','Vul $x = 0$ in','Mag je $x = 0$ niet invullen (wortel, hyperbool)? Dan geen snijpunt met de y-as.'],
    ['Lijn: snijdt de x-as 1 keer. Een horizontale lijn $y = 3$: 0 keer','',''],
@@ -212,7 +213,7 @@ const SN={
    why:`Een wortel is nooit negatief. ${s>0?`$√{…}${pl(q)}$ is dus minstens $${q}$.`:`$-√{…}${pl(q)}$ is dus hoogstens $${q}$.`} `+(een?`Hij kan 0 worden: $${s<0?'-':''}√{x${pl(p)}} = ${-q}$ → $√{x${pl(p)}} = ${Math.abs(q)}$ → $x${pl(p)} = ${q*q}$ → $x = ${x}$. 1 keer.`:`Hij wordt nooit 0: 0 keer.`)}},
  hypx:(c,m)=>{c=c??pick([0,1,-1,2,-2,3]);m=m??(R(1,4)*pick([1,-1]));const k=c?-c*m:pick([6,-4,8]);
   return {tex:`y = ${k<0?'-':''}[[${Math.abs(k)}|x]]${pl(c)}`,as:'x',sol:c?[m]:[],
-   why:c?`$${k<0?'-':''}[[${Math.abs(k)}|x]] = ${-c}$ → $x = ${k} : ${P(-c)} = ${m}$. 1 keer.`:`$[[${Math.abs(k)}|x]]$ wordt nooit 0: een breuk is alleen 0 als er boven 0 staat. 0 keer (de x-as is de asymptoot).`}},
+   why:c?`Afdekken: ${DZ()} $${pl(c).trim()} = 0$, dus in het doosje $${-c}$: $${k<0?'-':''}[[${Math.abs(k)}|x]] = ${-c}$. Dek de x af: $${k} : $${DZ()}$ = ${-c}$ → $x = ${k} : ${P(-c)} = ${m}$. 1 keer. Controle: $${k} : ${P(m)}${pl(c)} = ${-c}${pl(c)} = 0$ ✓`:`$[[${Math.abs(k)}|x]]$ wordt nooit 0: een breuk is alleen 0 als er boven 0 staat. 0 keer (de x-as is de asymptoot).`}},
  worty:(s,p,q,m)=>{s=s??pick([1,-1]);m=m??pick([1,-1]);q=q??R(-4,4);const mag=Math.random()<.65;p=p??(mag?pick([0,1,4,9]):-R(1,5));
   const ok=p>=0;
   return {tex:`y = ${s<0?'-':''}√{${m<0?'-x':'x'}${pl(p)}}${pl(q)}`,as:'y',sol:ok?[s*Math.sqrt(p)+q]:[],
@@ -223,9 +224,11 @@ const SN={
  kwy:(a,b,c)=>{a=a??pick([1,-1,2,0.5]);b=b??R(-6,6);c=c??R(-9,9);
   return {tex:`y = ${a===1?'':a===-1?'-':nf(a)}x^2${b?pl(b)+'x':''}${pl(c)}`,as:'y',sol:[c],why:`Elke parabool snijdt de y-as 1 keer. Vul $x = 0$ in: alleen het losse getal blijft over, $y = ${c}$.`}}
 };
+/* 10 dec 2026: afdektrucje = het doosje achterstevoren */
+const AFDEK=`<b>Het afdektrucje.</b> Op de x-as is $y = 0$, dus zet de formule gelijk aan 0. Dek het stuk met de x af (een doosje) en vraag: <b>welk getal moet hier staan?</b><br>Bijvoorbeeld $[[6|x]] + 2 = 0$: ${DZ()} + 2 = 0, dus in het doosje $-2$. Dan $6 : $${DZ()}$ = -2$, dus $x = -3$. Eén getal: 1 keer.<br><b>Hoe vaak?</b> Kan het niet (een wortel die negatief moet zijn, een kwadraat dat negatief moet zijn, een breuk met een getal boven die 0 moet zijn)? Dan 0 keer. Moet een kwadraat een positief getal zijn, zoals $(x + 2)^2 = 9$? Dan twee getallen ($3$ en $-3$): 2 keer.`;
 function SQ(kind,...a){const z=SN[kind](...a),as=z.as;
  const q={type:'snij',sn:z,q:`Hoe vaak snijdt de grafiek van $${z.tex}$ de <b>${as}-as</b>? En waar?`,
-  denk:as==='x'?'Op de x-as is $y = 0$. Kies eerst zelf hoe vaak, dan pas de punten.':'Op de y-as is $x = 0$. Mag je $x = 0$ invullen?',
+  denk:as==='x'?AFDEK:'Op de y-as is $x = 0$. Mag je $x = 0$ invullen?',
   a:z.sol.length?`${z.sol.length} keer: ${z.sol.map(v=>as==='x'?`$(${nf(v)}, 0)$`:`$(0, ${nf(v)})$`).join(' en ')}`:`0 keer`,
   u:z.why,st:[S('Zo zit het.',z.why)]};
  return q}
