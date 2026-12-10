@@ -174,9 +174,9 @@ const G={
    st:[S('Tussen de haakjes 0.',`$x${pl(-p)} = 0$ → $x = ${p}$`),S('Top.',`$(${p}, ${q})$`)],
    a:`$x = ${p}$`,in:[{lab:'x =',v:p,fx:[[-p,`$x${pl(-p)} = 0$ bij $x = ${p}$. Het teken in de formule is omgekeerd.`]]}]}},
  nmag:(k,p,c)=>{k=k??pick([6,8,12]);p=p??(R(1,5)*pick([1,-1]));c=c??R(-3,3);
-  return {q:`Je maakt een tabel bij $y = [[${k}|x${pl(-p)}]]${pl(c)}$. Welke x mag je niet invullen?`,denk:'Delen door 0 kan niet. Wanneer is de noemer 0?',
-   st:[S('Noemer 0.',`$x${pl(-p)} = 0$ → $x = ${p}$`),S('Daar zit de verticale asymptoot.',`$x = ${p}$`)],
-   a:`$x = ${p}$`,in:[{lab:'x =',v:p,fx:[[-p,`Vul $x = ${-p}$ in: $${-p}${pl(-p)} = ${-2*p}$, geen 0. De noemer is 0 bij $x = ${p}$.`]]}]}}
+  return {q:`Je maakt een tabel bij $y = [[${k}|x${pl(-p)}]]${pl(c)}$. Welke x mag je niet invullen?`,denk:`Delen door 0 kan niet. Gebruik het doosje: de noemer is ${DZ()} $${pl(-p).trim()}$. Welk getal in het doosje maakt dat 0?`,
+   st:[S('Noemer 0: welk getal moet in het doosje?',`${DZ(MIN(p))} $${pl(-p).trim()} = 0$ → $x = ${p}$`),S('Waarom mag dat niet? Delen door 0 kan niet.',`$${k} : 0$ = ? Dan moet ? × 0 = ${k}. Maar alles keer 0 is 0. Zo'n getal bestaat niet.`),S('Daar zit de verticale asymptoot.',`VA: $x = ${p}$`)],
+   a:`$x = ${p}$`,in:[{lab:'x =',v:p,fx:[[-p,`Je zag $${pl(-p).trim()}$ staan en koos ${MIN(-p)}. Maar bij $x${pl(-p)}$ hoort het tegengestelde getal. Gebruik het doosje: ${DZ(MIN(-p))} $${pl(-p).trim()} = ${-2*p}$, geen 0. Met ${DZ(MIN(p))} $${pl(-p).trim()} = 0$. Dus $x = ${p}$ mag niet. Bij $x = ${-p}$ staat er gewoon $${k} : ${-2*p}$, dat mag.`]]}]}}
 };
 
 /* ---------- T5: snijpunten, eigen vraagsoort 'snij' ----------
