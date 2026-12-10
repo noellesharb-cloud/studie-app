@@ -310,13 +310,22 @@ V.leer=[...(V.leer||[]).filter(p=>p!=='ot'),'ot'];
 /* nieuwe getallen voor elke toets (de engine roept dit aan vóór een paragraaftoets en proeftoets; de print ook) */
 /* printen (oefen/print.js): alleen deze oefentoets, 16 vragen, plus twee tekenopdrachten zoals op de toets (tekenen kan niet in de app) */
 V.printPar='ot';V.printN=16;
-V.printExtra=()=>{const h=hypvb(),w=wv(),a=Math.floor(h.x0)-10,b=Math.floor(h.x0)+14,xs=[];
- for(let x=a;x<=b;x+=2)if(x!==h.x0&&dec(h.f(x),2))xs.push(x);
+V.printExtra=()=>{
+ /* 10 dec 2026: om te tekenen een hyperbool met een nette VA (heel of half getal) en genoeg punten met hooguit 1 decimaal; eerder bleef de antwoordtabel soms leeg (VA x = −0,1875) */
+ let h,xs=[],a,b;for(let t=0;t<60;t++){h=hypvb();if(!dec(h.x0*2,0))continue;a=Math.floor(h.x0)-10;b=Math.floor(h.x0)+14;xs=[];
+  for(let x=a;x<=b;x++)if(x!==h.x0&&dec(h.f(x),1))xs.push(x);if(xs.length>=6)break}
+ if(xs.length>9){const l=xs.filter(x=>x<h.x0),r=xs.filter(x=>x>h.x0);xs=[...l.slice(-4),...r.slice(0,5)]}
+ const w=wv();
  const wx=[0,1,4,9,16].map(k=>w.xr(k)),lo=Math.min(...wx,w.t)-2,hi=Math.max(...wx,w.t)+2;
  const rij=(X,f)=>`<div class="tw"><table class="tb"><tr><th>x</th>${X.map(x=>`<td>${MIN(x)}</td>`).join('')}</tr><tr><th>y</th>${X.map(x=>`<td>${MIN(+f(x).toFixed(2))}</td>`).join('')}</tr></table></div>`;
- return [{q:`Teken de grafiek van $h: ${h.tex}$ in het gebied $x = ${a}$ tot en met $x = ${b}$. Teken ook de asymptoten (stippellijn). Kies zelf een handige stapgrootte voor x.`,soort:'teken',par:'ot',
-   ant:`VA $x = ${fr(h.x0)}$, HA $y = ${h.c}$. Bijvoorbeeld deze punten:${rij(xs.slice(0,9),h.f)}<small>Links en rechts van de VA ligt een tak; de grafiek komt steeds dichter bij de asymptoten maar raakt ze nooit.</small>`},
-  {q:`Teken de grafiek van $j: ${w.tex}$ in het gebied $x = ${lo}$ tot en met $x = ${hi}$. Begin bij het randpunt en kies x zo dat onder de wortel 0, 1, 4, 9 of 16 staat.`,soort:'teken',par:'ot',
+ /* 10 dec 2026 (ouder): op de toets kiest ze de x-waarden meestal zelf. Daarom een lege tabel (x én y leeg) en een parabool erbij. */
+ const leeg=n=>`<div class="tw"><table class="tb" style="margin-top:6px"><tr><th>x</th>${'<td style="min-width:38px;height:26px"></td>'.repeat(n)}</tr><tr><th>y</th>${'<td style="min-width:38px;height:26px"></td>'.repeat(n)}</tr></table></div><small>Maak eerst een tabel. Kies zelf de x-waarden.</small>`;
+ const pa=pick([1,-1,2,-2,0.5,-0.5]),pp=R(-4,4),pq=R(-6,6),pf=x=>pa*(x-pp)**2+pq,px=[-3,-2,-1,0,1,2,3].map(d=>pp+d);
+ return [{q:`Teken de grafiek van $f: y = ${co(pa,xp(pp)+'^2')}${pl(pq)}$.${leeg(7)}`,soort:'teken',par:'ot',
+   ant:`Top $(${pp}, ${pq})$, ${pa>0?'dal':'berg'}parabool. Zet de top in het midden van je tabel:${rij(px,pf)}<small>Links en rechts van de top dezelfde y.</small>`},
+  {q:`Teken de grafiek van $h: ${h.tex}$ in het gebied $x = ${a}$ tot en met $x = ${b}$. Teken ook de asymptoten (stippellijn). Kies zelf een handige stapgrootte voor x.${leeg(9)}`,soort:'teken',par:'ot',
+   ant:`VA: $x = ${fr(h.x0)}$, HA: $y = ${h.c}$. Bijvoorbeeld deze punten:${rij(xs.slice(0,9),h.f)}<small>Links en rechts van de VA ligt een tak; de grafiek komt steeds dichter bij de asymptoten maar raakt ze nooit.</small>`},
+  {q:`Teken de grafiek van $j: ${w.tex}$ in het gebied $x = ${lo}$ tot en met $x = ${hi}$. Begin bij het randpunt en kies x zo dat onder de wortel 0, 1, 4, 9 of 16 staat.${leeg(5)}`,soort:'teken',par:'ot',
    ant:`Randpunt $(${w.t}, ${w.q})$. Roosterpunten:${rij(wx.slice().sort((a,b)=>a-b),w.f)}<small>Vanaf het randpunt gaat de grafiek naar ${w.dir<0?'links':'rechts'}.</small>`}]};
 V.vers=()=>{Q.forEach(q=>{const f=FN[q.id.replace(/\d+$/,'')];if(f)vul(q,f)})};
 /* breuktip ook bij de sommen en varianten van V1, §3.4 en §3.5 */
