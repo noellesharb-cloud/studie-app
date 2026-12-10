@@ -40,7 +40,7 @@ const SECS=[
    ['Startpunt van een wortelgrafiek: wat onder de wortel staat is 0',`$y = -√{-x + 1} - 1$: onder de wortel staat ${MD()} + 1. Welk getal moet in het doosje om 0 te krijgen?`,'Je zoekt iets wat samen met $+ 1$ nul is: dat is $-1$. Dus $-x$ moet $-1$ zijn. Het tegenovergestelde van x is $-1$, dus $x = 1$. Startpunt $(1, -1)$.'],
    ['Controleer je startpunt: zet x in het doosje, niet $-x$',`$x = 1$: ${MD('1')} + 1 = $-1 + 1 = 0$ ✓`,'In het doosje komt x, en dat is $1$, een positief getal. Dan staat er maar één minteken: $-(1) = -1$. Min min is plus geldt alleen als het getal in het doosje zelf negatief is. Zet je er $-1$ in, dan reken je met $x = -1$: '+MD('−1')+' + 1 $= 1 + 1 = 2$. Dat is fout.'],
    ['$(-3)^2 = 9$ maar $-3^2 = -9$','$-x^2$ met $x = -3$: $-(-3)^2 = -9$','Eerst het kwadraat, dan het minteken ervoor.']]},
- {id:'tg2',par:'tg',nr:'T2',name:'Slimme x-waarden kiezen',c:'--c4',sub:'Niet altijd −1, 0, 1, 2, 3',
+ {id:'tg2',par:'tg',nr:'T2',name:'Slimme x-waarden kiezen',c:'--c4',sub:'Zoals bij Teken de grafiek: met welke x begin je je tabel?',
   rules:[
    [`Terugrekenen: welk getal moet in het doosje?`,`$(x + 8) = 0$: ${DZ('?')} + 8 = 0, dus in het doosje $-8$`,'Bij $-x = -7$: het tegenovergestelde van x is $-7$, dus $x = 7$. Delen door $-1$ is niet nodig. Controleer altijd door je antwoord terug in te vullen.'],
    ['Lijn: kies een paar x-waarden rond 0','$y = -2x + 3$: $x = -2, -1, 0, 1, 2$',''],
@@ -159,23 +159,27 @@ const G={
    a:`$(${x}, ${q})$`,in:[{lab:'x',v:x,fx:x?[[-x,`Vul $x = ${-x}$ in: ${m<0?`$-(${-x})${pl(p)} = ${x+p}$`:`$${P(-x)}${pl(p)} = ${-x+p}$`}, geen 0. Het startpunt ligt bij $x = ${x}$.`]]:[]},{lab:'y',v:q}]}},
  /* T2 */
  kies:(m,p,s,q)=>{m=m??pick([-1,-1,1]);p=p??R(-3,3);s=s??pick([1,-1]);q=q??R(-3,3);const xs=[0,1,4,9].map(k=>m<0?p-k:k-p);
-  return {q:`Je maakt een tabel bij $y = ${s<0?'-':''}√{${m<0?'-x':'x'}${pl(p)}}${pl(q)}$. Welke x moet je invullen zodat onder de wortel 0, 1, 4 en 9 staat?`,
+  const kf=`${s<0?'-':''}√{${m<0?'-x':'x'}${pl(p)}}${pl(q)}`;
+  return {q:`Op je toets staat: <b>Teken de grafiek van $y = ${kf}$.</b> Je begint met een tabel. Welke x-waarden zet je erin? Kies ze zo dat onder de wortel 0, 1, 4 en 9 staat: dan krijg je hele getallen.`,
    denk:m<0?'Los op: $-x'+pl(p)+' = 0$, $= 1$, $= 4$ en $= 9$. Let op het minteken bij $-x$.':'Los op: $x'+pl(p)+' = 0$, $= 1$, $= 4$ en $= 9$.',
-   st:[0,1,4,9].map((k,i)=>S(`Onder de wortel ${k}.`,m<0?`$-x${pl(p)} = ${k}$ → $-x = ${k-p}$ → $x = ${xs[i]}$`:`$x${pl(p)} = ${k}$ → $x = ${xs[i]}$`)),
+   st:[...[0,1,4,9].map((k,i)=>S(`Onder de wortel ${k}.`,m<0?`$-x${pl(p)} = ${k}$ → $-x = ${k-p}$ → $x = ${xs[i]}$`:`$x${pl(p)} = ${k}$ → $x = ${xs[i]}$`)),S('Zo ziet je tabel eruit. Daarna teken je de punten.',tbl(xs,[0,1,2,3].map(r=>s*r+q)))],
    a:`$x = ${xs.join('$; $')}$`,in:[0,1,4,9].map((k,i)=>({lab:`onder de wortel ${k}:  x =`,v:xs[i],fx:xs[i]?[[-xs[i],m<0?`$-x = ${-xs[i]}$, dus $x = ${xs[i]}$. Het laatste minteken draait het om.`:`$x = ${k} - ${P(p)} = ${xs[i]}$.`]]:[]}))}},
  midden:(a,m,n)=>{a=a??pick([1,2,-1,0.5]);m=m??R(1,8);n=n??-R(1,8);if(m===-n)n--;const t=(m+n)/2;
-  return {q:`Je maakt een tabel bij $y = ${a===1?'':a===-1?'-':nf(a)}(x${pl(-m)})(x${pl(-n)})$. Welke x zet je in het midden van je tabel?`,
+  const mx=Number.isInteger(t)?[-2,-1,0,1,2].map(d=>t+d):[-2,-1,0,1,2,3].map(d=>Math.floor(t)+d);
+  return {q:`Op je toets staat: <b>Teken de grafiek van $y = ${a===1?'':a===-1?'-':nf(a)}(x${pl(-m)})(x${pl(-n)})$.</b> Je begint met een tabel. Bij een parabool zet je de top in het midden, dan wordt de tabel mooi symmetrisch. Welke x komt in het midden?`,
    denk:'In het midden komt de top. Die ligt precies tussen de twee snijpunten met de x-as. Let op het teken: $(x + 8)$ is 0 bij $x = -8$.',
-   st:[S('Snijpunten met de x-as.',`$x${pl(-m)} = 0$ → $x = ${m}$ en $x${pl(-n)} = 0$ → $x = ${n}$`),S('Midden ertussen.',`$[[${m} + ${P(n)}|2]] = ${nf(t)}$`)],
+   st:[S('Snijpunten met de x-as.',`$x${pl(-m)} = 0$ → $x = ${m}$ en $x${pl(-n)} = 0$ → $x = ${n}$`),S('Midden ertussen.',`$[[${m} + ${P(n)}|2]] = ${nf(t)}$`),S(Number.isInteger(t)?'Zo ziet je tabel eruit: links en rechts van de top dezelfde y. Daarna teken je de punten.':`De top ligt tussen twee hele getallen. Neem hele x-waarden aan beide kanten van $x = ${nf(t)}$, dan krijg je makkelijke getallen. Links en rechts van de top weer dezelfde y. Zet het punt van de top er ook bij.`,tbl(mx,mx.map(x=>+(a*(x-m)*(x-n)).toFixed(3))))],
    a:`$x = ${nf(t)}$`,in:[{lab:'x =',v:t,fx:[[(m-n)/2,`Bij $(x${pl(-n)})$ hoort $x = ${n}$, niet $${-n}$: $${n}${pl(-n)} = 0$.`],[(-m+n)/2,`Bij $(x${pl(-m)})$ hoort $x = ${m}$, niet $${-m}$.`],[-t,'De tekens zijn omgedraaid. $(x - 7) = 0$ bij $x = 7$ en $(x + 8) = 0$ bij $x = -8$.']].filter(e=>e[0]!==t)}]}},
  top:(a,p,q)=>{a=a??pick([1,2,-1,3]);p=p??(R(1,6)*pick([1,-1]));q=q??R(-6,6);
-  return {q:`Je maakt een tabel bij $y = ${a===1?'':a===-1?'-':a}(x${pl(-p)})^2${pl(q)}$. Welke x zet je in het midden van je tabel?`,
+  const tx=[-2,-1,0,1,2].map(d=>p+d);
+  return {q:`Op je toets staat: <b>Teken de grafiek van $y = ${a===1?'':a===-1?'-':a}(x${pl(-p)})^2${pl(q)}$.</b> Je begint met een tabel. Bij een parabool zet je de top in het midden. Welke x komt in het midden?`,
    denk:'In het midden komt de top. Wanneer is wat tussen de haakjes staat 0?',
-   st:[S('Tussen de haakjes 0.',`$x${pl(-p)} = 0$ → $x = ${p}$`),S('Top.',`$(${p}, ${q})$`)],
+   st:[S('Tussen de haakjes 0.',`$x${pl(-p)} = 0$ → $x = ${p}$`),S('Top.',`$(${p}, ${q})$`),S('Zo ziet je tabel eruit: links en rechts van de top dezelfde y. Daarna teken je de punten.',tbl(tx,tx.map(x=>a*(x-p)*(x-p)+q)))],
    a:`$x = ${p}$`,in:[{lab:'x =',v:p,fx:[[-p,`$x${pl(-p)} = 0$ bij $x = ${p}$. Het teken in de formule is omgekeerd.`]]}]}},
  nmag:(k,p,c)=>{k=k??pick([6,8,12]);p=p??(R(1,5)*pick([1,-1]));c=c??R(-3,3);
-  return {q:`Je maakt een tabel bij $y = [[${k}|x${pl(-p)}]]${pl(c)}$. Welke x mag je niet invullen?`,denk:`Delen door 0 kan niet. Gebruik het doosje: de noemer is ${DZ()} $${pl(-p).trim()}$. Welk getal in het doosje maakt dat 0?`,
-   st:[S('Noemer 0: welk getal moet in het doosje?',`${DZ(MIN(p))} $${pl(-p).trim()} = 0$ → $x = ${p}$`),S('Waarom mag dat niet? Delen door 0 kan niet.',`$${k} : 0$ = ? Dan moet ? × 0 = ${k}. Maar alles keer 0 is 0. Zo'n getal bestaat niet.`),S('Daar zit de verticale asymptoot.',`VA: $x = ${p}$`)],
+  const nx=[-3,-2,-1,0,1,2,3].map(d=>p+d);
+  return {q:`Op je toets staat: <b>Teken de grafiek van $y = [[${k}|x${pl(-p)}]]${pl(c)}$.</b> Je begint met een tabel. Eén x kun je niet in je tabel zetten, want dan deel je door 0. Welke x is dat? <i>(Op die x teken je ook de verticale asymptoot.)</i>`,denk:`Delen door 0 kan niet. Gebruik het doosje: de noemer is ${DZ()} $${pl(-p).trim()}$. Welk getal in het doosje maakt dat 0?`,
+   st:[S('Noemer 0: welk getal moet in het doosje?',`${DZ(MIN(p))} $${pl(-p).trim()} = 0$ → $x = ${p}$`),S('Waarom mag dat niet? Delen door 0 kan niet.',`$${k} : 0$ = ? Dan moet ? × 0 = ${k}. Maar alles keer 0 is 0. Zo'n getal bestaat niet.`),S('Daar zit de verticale asymptoot.',`VA: $x = ${p}$`),S('Zo ziet je tabel eruit: x-waarden aan beide kanten, maar niet die ene. Daarna teken je de asymptoten en de punten.',tbl(nx,nx.map(x=>x===p?'—':+(k/(x-p)+c).toFixed(2))))],
    a:`$x = ${p}$`,in:[{lab:'x =',v:p,fx:[[-p,`Je zag $${pl(-p).trim()}$ staan en koos ${MIN(-p)}. Maar bij $x${pl(-p)}$ hoort het tegengestelde getal. Gebruik het doosje: ${DZ(MIN(-p))} $${pl(-p).trim()} = ${-2*p}$, geen 0. Met ${DZ(MIN(p))} $${pl(-p).trim()} = 0$. Dus $x = ${p}$ mag niet. Bij $x = ${-p}$ staat er gewoon $${k} : ${-2*p}$, dat mag.`]]}]}}
 };
 
