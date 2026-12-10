@@ -45,7 +45,7 @@ const SECS=[
    [`Terugrekenen: welk getal moet in het doosje?`,`$(x + 8) = 0$: ${DZ('?')} + 8 = 0, dus in het doosje $-8$`,'Bij $-x = -7$: het tegenovergestelde van x is $-7$, dus $x = 7$. Delen door $-1$ is niet nodig. Controleer altijd door je antwoord terug in te vullen.'],
    ['Lijn: kies een paar x-waarden rond 0','$y = -2x + 3$: $x = -2, -1, 0, 1, 2$',''],
    ['Parabool: zet de top in het midden','$y = (x - 3)^2 - 4$: top bij $x = 3$, dus $x = 1, 2, 3, 4, 5$','Bij $y = a(x - m)(x - n)$ ligt de top midden tussen m en n. Let op het teken: $(x + 8)$ hoort bij $x = -8$.'],
-   ['Wortel: begin bij het startpunt en kies x zo dat onder de wortel 0, 1, 4 of 9 staat','$y = -√{-x + 1} - 1$: $x = 1, 0, -3, -8$','Dan krijg je hele getallen, geen kommagetallen.'],
+   ['Wortel: begin bij het startpunt en kies x zo dat onder de wortel 0, 1, 4 of 9 staat','$y = -√{-x + 1} - 1$: $x = 1, 0, -3, -8$','Dan krijg je hele getallen, geen kommagetallen. Dat werkt bij elke wortelsom: 0, 1, 4, 9, 16, 25 zijn kwadraten ($√{9} = 3$). Het moet niet, het is handig: elke andere x mag ook, als er maar 0 of meer onder de wortel staat. Dan krijg je kommagetallen, zoals $√{2} ≈ 1,4$. Geeft de toets zelf de x-waarden in de tabel? Dan gebruik je die, ook als er kommagetallen uitkomen.'],
    ['Wortel met $-x$: de grafiek gaat naar links','$-x + 1$ is alleen 0 of meer bij $x ≤ 1$','$x = 3$ kan niet: $-3 + 1 = -2$ en $√{-2}$ bestaat niet.'],
    ['Hyperbool: de x die de noemer 0 maakt, mag niet','$y = [[6|x - 2]]$: $x = 2$ mag niet','Kies x-waarden aan beide kanten van die x.']]},
  {id:'tg3',par:'tg',nr:'T3',name:'Tabel invullen',c:'--c2',sub:'Elk vakje apart nagekeken',
