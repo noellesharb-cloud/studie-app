@@ -71,7 +71,16 @@ const SECS=[
    ['Parabool: bereken de top. Dal met top onder de x-as: 2 keer. Top op de x-as: 1 keer. Top erboven: 0 keer','Bij een berg andersom',''],
    ['Snijpuntvorm $a(x - m)(x - n)$: snijpunten bij $x = m$ en $x = n$','$y = 2(x - 7)(x + 8)$: $x = 7$ en $x = -8$','$(x + 8) = 0$ bij $x = -8$. Het teken draait om.'],
    ['Wortel $y = √{…} + q$: een wortel is nooit negatief','$q > 0$: nooit 0, dus 0 keer. $q < 0$: 1 keer',''],
-   ['Hyperbool $y = [[k|x]] + c$: $c = 0$ geeft 0 keer, anders 1 keer','','']]}
+   ['Hyperbool $y = [[k|x]] + c$: $c = 0$ geeft 0 keer, anders 1 keer','','']]},
+ {id:'tg6',par:'tg',nr:'T6',name:'Afdektrucje: snijpunten met de x-as',c:'--c4',sub:'Hoe vaak en waar? Vinger op het stuk met de x',
+  rules:[
+   ['1. Op de x-as is $y = 0$','Schrijf de formule op met $= 0$ erachter: $[[6|x]] + 2 = 0$','De x-as is de liggende lijn op hoogte 0. Elk punt daarop heeft $y = 0$.'],
+   [`2. Leg je vinger op het stuk met de x`,`Er staat nog: ${DZ()} + 2 = 0`,'Welk getal plus 2 is 0? Probeer: $2 + 2 = 4$ ✗, $0 + 2 = 2$ ✗, $-2 + 2 = 0$ ✓. Dus $[[6|x]] = -2$.'],
+   [`3. Doe het nog een keer, tot x alleen staat`,`$6 : $${DZ()}$ = -2$`,'Eerst zonder minteken: $6 : 3 = 2$. Je wilt $-2$, dus $x = -3$.'],
+   ['4. Controleer door in te vullen','$6 : (-3) + 2 = -2 + 2 = 0$ ✓',''],
+   ['5. Tel hoeveel getallen je vond','Eén getal: 1 keer, het punt $(-3, 0)$','Op de x-as is y altijd 0, dus het punt is (x, 0).'],
+   ['Geen getal te vinden: 0 keer','$[[6|x]] = 0$ kan niet: 6 koekjes verdelen, iedereen krijgt iets, nooit 0','Ook nooit: een wortel die negatief moet zijn, of een kwadraat dat negatief moet zijn.'],
+   ['Twee getallen bij een kwadraat: 2 keer','$(x - 1)^2 = 9$: $3 · 3 = 9$ én $(-3) · (-3) = 9$','Dus $x - 1 = 3$ of $x - 1 = -3$: $x = 4$ of $x = -2$. Is het kwadraat 0? Dan alleen $0 · 0$: 1 keer.']]}
 ];
 
 const SNAP={
@@ -199,18 +208,26 @@ const G={
    q.sn = {as:'x'|'y', sol:[…], tex, why}. Eerst kiest ze zelf hoe vaak; daarna pas komen er vakjes. */
 const SN={
  lijn:(a,r)=>{a=a??pick([2,-2,3,-3,-1,1]);r=r??(R(1,6)*pick([1,-1]));const b=-a*r,tex=`y = ${co(a,'x')}${pl(b)}`;
-  return {tex,as:'x',sol:[r],why:`Een schuine lijn snijdt de x-as altijd 1 keer. $${co(a,'x')}${pl(b)} = 0$ → $${co(a,'x')} = ${-b}$ → $x = ${r}$.`}},
+  return {tex,as:'x',sol:[r],why:`<b>1.</b> Op de x-as is $y = 0$: $${co(a,'x')}${pl(b)} = 0$.<br><b>2.</b> Vinger op $${co(a,'x')}$: ${DZ()} $${pl(b).trim()} = 0$. Welk getal ${b>0?'plus '+b:'min '+(-b)} is 0? Dat is $${-b}$. Dus $${co(a,'x')} = ${-b}$.<br><b>3.</b> ${a===1?'':a===-1?'Het tegenovergestelde van x':a+' keer welk getal'} is $${-b}$? $x = ${r}$.<br><b>4.</b> Controle: $${co(a,'')+(a===1||a===-1?'':' · ')}${P(r)}${pl(b)} = ${a*r}${pl(b)} = 0$ ✓<br><b>5.</b> Een schuine lijn: altijd 1 keer, bij $(${r}, 0)$.`}},
  hor:(c)=>{c=c??(R(1,6)*pick([1,-1]));return {tex:`y = ${c}`,as:'x',sol:[],why:`y is altijd ${nf(c)}, nooit 0. Een horizontale lijn die niet óp de x-as ligt, snijdt de x-as nooit.`}},
  svorm:(a,m,n)=>{a=a??pick([1,2,-1,0.5,3]);m=m??R(-8,8);n=n??R(-8,8);const sol=m===n?[m]:[m,n].sort((u,v)=>u-v);
   const tex=m===n?`y = ${a===1?'':a===-1?'-':nf(a)}(x${pl(-m)})^2`:`y = ${a===1?'':a===-1?'-':nf(a)}(x${pl(-m)})(x${pl(-n)})`;
   return {tex,as:'x',sol,why:m===n?`$(x${pl(-m)})^2 = 0$ alleen bij $x = ${m}$. De top ligt óp de x-as: 1 keer.`:`$y = 0$ als één van de haakjes 0 is: $x${pl(-m)} = 0$ → $x = ${m}$, en $x${pl(-n)} = 0$ → $x = ${n}$. Het teken draait om.`}},
  tvorm:(a,p,n)=>{a=a??pick([1,-1,2,-2]);p=p??R(-4,4);n=n??pick([0,1,2,2]);const d=R(1,3);
   const q=n===2?-a*d*d:n===1?0:a*R(1,5),sol=n===2?[p-d,p+d]:n===1?[p]:[];
-  const tex=`y = ${a===1?'':a===-1?'-':a}(x${pl(-p)})^2${pl(q)}`,dal=a>0,pos=q>0?'boven':q<0?'onder':'op';
-  return {tex,as:'x',sol,why:`Top $(${p}, ${q})$. $a ${dal?'> 0':'< 0'}$: ${dal?'dal':'berg'}parabool. De top ligt ${pos} de x-as, dus ${sol.length} keer.`+(n===2?` Oplossen: $${a===1?'':a===-1?'-':a}(x${pl(-p)})^2 = ${-q}$ → $(x${pl(-p)})^2 = ${d*d}$ → $x${pl(-p)} = ${d}$ of $${-d}$ → $x = ${p+d}$ of $x = ${p-d}$.`:n===1?` Het snijpunt is de top: $x = ${p}$.`:'')}},
- wortx:(s,p,q)=>{s=s??pick([1,-1]);p=p??R(-4,4);q=q??(R(1,4)*pick([1,-1]));const een=s*q<0,x=q*q-p;
-  return {tex:`y = ${s<0?'-':''}√{x${pl(p)}}${pl(q)}`,as:'x',sol:een?[x]:[],
-   why:`Een wortel is nooit negatief. ${s>0?`$√{…}${pl(q)}$ is dus minstens $${q}$.`:`$-√{…}${pl(q)}$ is dus hoogstens $${q}$.`} `+(een?`Hij kan 0 worden: $${s<0?'-':''}√{x${pl(p)}} = ${-q}$ → $√{x${pl(p)}} = ${Math.abs(q)}$ → $x${pl(p)} = ${q*q}$ → $x = ${x}$. 1 keer.`:`Hij wordt nooit 0: 0 keer.`)}},
+  const A=a===1?'':a===-1?'-':a,tex=`y = ${A}(x${pl(-p)})^2${pl(q)}`,v=-q/a;
+  const s1=`<b>1.</b> Op de x-as is $y = 0$: $${A}(x${pl(-p)})^2${pl(q)} = 0$.<br>`;
+  const s2=q?`<b>2.</b> Vinger op $${A}(x${pl(-p)})^2$: ${DZ()} $${pl(q).trim()} = 0$. Welk getal ${q>0?'plus '+q:'min '+(-q)} is 0? Dat is $${-q}$. Dus $${A}(x${pl(-p)})^2 = ${-q}$.<br>`:'';
+  const s3=a!==1?`<b>${q?3:2}.</b> ${a===-1?'Min het kwadraat':'$'+a+'$ keer het kwadraat'} is $${-q}$. Het kwadraat zelf is dus $${-q} : ${P(a)} = ${nf(v)}$ (keer wordt gedeeld door als je terugrekent): $(x${pl(-p)})^2 = ${nf(v)}$.<br>`:'';
+  const k0=(q?3:2)+(a!==1?1:0);
+  const s4=n===2?`<b>${k0}.</b> Welk getal keer zichzelf is $${d*d}$? $${d} · ${d} = ${d*d}$ én $(${-d}) · (${-d}) = ${d*d}$. Dus $x${pl(-p)} = ${d}$ of $x${pl(-p)} = ${-d}$: $x = ${p+d}$ of $x = ${p-d}$.<br><b>${k0+1}.</b> Twee getallen: 2 keer.`
+   :n===1?`<b>${k0}.</b> Welk getal keer zichzelf is 0? Alleen $0 · 0$. Dus $x${pl(-p)} = 0$: $x = ${p}$.<br><b>${k0+1}.</b> Eén getal: 1 keer. Hier raakt de top de x-as.`
+   :`<b>${k0}.</b> Een kwadraat moet hier $${nf(v)}$ zijn, maar een getal keer zichzelf is nooit negatief ($2 · 2 = 4$, $(-2) · (-2) = 4$).<br><b>${k0+1}.</b> Geen getal te vinden: 0 keer.`;
+  return {tex,as:'x',sol,why:s1+s2+s3+s4}},
+ wortx:(s,p,q)=>{s=s??pick([1,-1]);p=p??R(-4,4);q=q??(R(1,4)*pick([1,-1]));const een=s*q<0,x=q*q-p,V=-q*s;
+  const W=`√{x${pl(p)}}`;
+  return {tex:`y = ${s<0?'-':''}${W}${pl(q)}`,as:'x',sol:een?[x]:[],
+   why:`<b>1.</b> Op de x-as is $y = 0$: $${s<0?'-':''}${W}${pl(q)} = 0$.<br><b>2.</b> Vinger op ${s<0?'de min-wortel':'de wortel'}: ${s<0?'−':''}${DZ()} $${pl(q).trim()} = 0$. ${s<0?`Dan moet de wortel zelf $${V}$ zijn: $-${V} ${pl(q).trim()} = 0$.`:`Welk getal ${q>0?'plus '+q:'min '+(-q)} is 0? Dat is $${V}$.`} Dus $${W} = ${V}$.<br>`+(een?`<b>3.</b> Van welk getal is de wortel $${V}$? $√{${V*V}} = ${V}$. Dus $x${pl(p)} = ${V*V}$, en dan $x = ${x}$.<br><b>4.</b> Controle: $${s<0?'-':''}√{${V*V}}${pl(q)} = ${s*V}${pl(q)} = 0$ ✓<br><b>5.</b> Eén getal: 1 keer, bij $(${x}, 0)$.`:`<b>3.</b> Een wortel is nooit negatief ($√{4} = 2$, nooit $-2$). Hij kan dus nooit $${V}$ zijn.<br><b>4.</b> Geen getal te vinden: 0 keer.`)}},
  hypx:(c,m)=>{c=c??pick([0,1,-1,2,-2,3]);m=m??(R(1,4)*pick([1,-1]));const k=c?-c*m:pick([6,-4,8]);
   return {tex:`y = ${k<0?'-':''}[[${Math.abs(k)}|x]]${pl(c)}`,as:'x',sol:c?[m]:[],
    why:c?`<b>1.</b> Op de x-as is $y = 0$: $${k<0?'-':''}[[${Math.abs(k)}|x]]${pl(c)} = 0$.<br><b>2.</b> Vinger op de breuk: ${DZ()} $${pl(c).trim()} = 0$. Welk getal ${c>0?'plus '+c:'min '+(-c)} is 0? Dat is $${-c}$. Dus $${k<0?'-':''}[[${Math.abs(k)}|x]] = ${-c}$.<br><b>3.</b> $${k} : $${DZ()}$ = ${-c}$. Zonder mintekens: $${Math.abs(k)} : ${Math.abs(m)} = ${Math.abs(c)}$. ${m<0?'Je wilt een minteken in de uitkomst, dus':'Dus'} $x = ${m}$.<br><b>4.</b> Controle: $${k} : ${P(m)}${pl(c)} = ${-c}${pl(c)} = 0$ ✓<br><b>5.</b> Eén getal gevonden: 1 keer, bij $(${m}, 0)$.`:`Op de x-as is $y = 0$: $${k<0?'-':''}[[${Math.abs(k)}|x]] = 0$. Dus ${Math.abs(k)} gedeeld door een getal moet 0 zijn. Dat kan nooit: ${Math.abs(k)} koekjes verdelen, iedereen krijgt altijd iets, nooit 0. Geen getal te vinden: 0 keer. (De x-as is hier de horizontale asymptoot.)`}},
@@ -233,6 +250,18 @@ const AFDEK=`<b>Het afdektrucje, stap voor stap</b> (voorbeeld $[[6|x]] + 2$):<b
 <b>5.</b> Je vond één getal: 1 keer. Het punt is $(-3, 0)$: op de x-as is y altijd 0.<br>
 <b>Geen getal te vinden?</b> Dan 0 keer. Bijvoorbeeld $[[6|x]] = 0$: 6 koekjes verdelen, iedereen krijgt altijd iets, nooit 0. Een wortel kan nooit negatief zijn. Een kwadraat ook niet.<br>
 <b>Twee getallen?</b> Bij een kwadraat: $(x + 2)^2 = 9$ kan met $3 · 3 = 9$ én $(-3) · (-3) = 9$. Dus 2 keer.`;
+/* T6 opwarmers: alleen het afdekken */
+const AF={
+ plus:(c)=>{c=c??(R(1,9)*pick([1,-1]));return {q:`Welk getal moet in het doosje? ${DZ()} $${pl(c).trim()} = 0$`,denk:`Welk getal ${c>0?'plus '+c:'min '+(-c)} is 0? Probeer een paar getallen.`,
+  st:[S('Proberen.',`$${-c}${pl(c)} = 0$ ✓, dus $${-c}$`)],a:`$${-c}$`,in:[{lab:'In het doosje:',v:-c,fx:[[c,`Probeer het: $${c}${pl(c)} = ${2*c}$, geen 0. Je hebt het tegengestelde getal nodig: $${-c}$.`]]}]}},
+ deel:(k,x)=>{k=k??pick([6,8,12,-6,-12]);x=x??pick([1,2,3,4,6].filter(d=>k%d===0))*pick([1,-1]);const u=k/x;
+  return {q:`Welk getal moet in het doosje? $${k} : $${DZ()}$ = ${u}$`,denk:`Eerst zonder mintekens: $${Math.abs(k)} : ? = ${Math.abs(u)}$. Zet daarna het minteken goed.`,
+  st:[S('Zonder mintekens.',`$${Math.abs(k)} : ${Math.abs(x)} = ${Math.abs(u)}$`),S('Mintekens goed zetten.',`$${k} : ${P(x)} = ${u}$ ✓, dus $${x}$`)],a:`$${x}$`,
+  in:[{lab:'In het doosje:',v:x,fx:[[-x,`Bijna! $${k} : ${P(-x)} = ${-u}$, niet $${u}$. Het minteken moet andersom.`],[u?k*u:NaN,'Je hebt keer gerekend in plaats van gedeeld.']].filter(e=>Number.isFinite(e[0])&&e[0]!==x)}]}},
+ kw:(d)=>{d=d??R(1,5);return {q:`Welke twee getallen kunnen in het doosje? ${DZ()}$^2 = ${d*d}$`,denk:`Welk getal keer zichzelf is $${d*d}$? Denk ook aan een negatief getal: min keer min is plus.`,
+  st:[S('Positief.',`$${d} · ${d} = ${d*d}$`),S('Negatief.',`$(${-d}) · (${-d}) = ${d*d}$`)],a:`$${d}$ en $${-d}$`,
+  in:[{lab:'positief:',v:d},{lab:'negatief:',v:-d}]}}
+};
 function SQ(kind,...a){const z=SN[kind](...a),as=z.as;
  const q={type:'snij',sn:z,q:`Hoe vaak snijdt de grafiek van $${z.tex}$ de <b>${as}-as</b>? En waar?`,
   denk:as==='x'?AFDEK:'Op de y-as is $x = 0$. Mag je $x = 0$ invullen?',
@@ -313,7 +342,22 @@ const Q=[
  mk('tg5k','tg5',k=>SQ('worty',1,-4,2,1),[],{v:gen(()=>SQ('worty'))}),
  mk('tg5l','tg5',k=>SQ('hypy',6,0,1),[],{v:gen(()=>SQ('hypy')),fu:{voor:'op de y-as is x = 0. Mag je dat hier invullen?',na:'Op de y-as is $x = 0$. Maar bij $[[6|x]]$ mag x geen 0 zijn: delen door nul kan niet.<br>Daarom raakt de grafiek de y-as nooit: <b>0 keer</b>. De y-as is hier juist de verticale asymptoot (VA: $x = 0$).<br>Jij vulde toch $x = 0$ in en kreeg $(0, 1)$. Dat punt bestaat niet.'}}),
  mk('tg5m','tg5',k=>SQ('hypy',6,2,-1),[],{v:gen(()=>SQ('hypy'))}),
- mk('tg5n','tg5',k=>SQ('kwy',-1,4,-5),[],{v:gen(()=>SQ('kwy'))})
+ mk('tg5n','tg5',k=>SQ('kwy',-1,4,-5),[],{v:gen(()=>SQ('kwy'))}),
+ /* T6 Afdektrucje (10 dec 2026) */
+ mk('tg6a','tg6',AF.plus,[2],{v:gen(()=>AF.plus())}),
+ mk('tg6b','tg6',AF.plus,[-5],{v:gen(()=>AF.plus())}),
+ mk('tg6c','tg6',AF.deel,[6,-3],{v:gen(()=>AF.deel())}),
+ mk('tg6d','tg6',AF.deel,[-12,4],{v:gen(()=>AF.deel())}),
+ mk('tg6e','tg6',AF.kw,[3],{v:gen(()=>AF.kw())}),
+ mk('tg6f','tg6',k=>SQ('hypx',2,-3),[],{v:gen(()=>SQ('hypx',pick([1,-1,2,-2,3])))}),
+ mk('tg6g','tg6',k=>SQ('hypx',-1,4),[],{v:gen(()=>SQ('hypx',pick([1,-1,2,-2,3])))}),
+ mk('tg6h','tg6',k=>SQ('hypx',0),[],{v:gen(()=>SQ('hypx'))}),
+ mk('tg6i','tg6',k=>SQ('lijn',2,-3),[],{v:gen(()=>SQ('lijn'))}),
+ mk('tg6j','tg6',k=>SQ('tvorm',1,1,2),[],{v:gen(()=>SQ('tvorm',null,null,2))}),
+ mk('tg6k','tg6',k=>SQ('tvorm',-2,-1,0),[],{v:gen(()=>SQ('tvorm'))}),
+ mk('tg6l','tg6',k=>SQ('tvorm',2,3,1),[],{v:gen(()=>SQ('tvorm'))}),
+ mk('tg6m','tg6',k=>SQ('wortx',1,-2,-3),[],{v:gen(()=>SQ('wortx'))}),
+ mk('tg6n','tg6',k=>SQ('wortx',1,2,1),[],{v:gen(()=>SQ('wortx'))})
 ];
 
 /* ---------- toevoegen aan wiskunde: vóór de toetsvoorbereiding, en vooraan in de leervolgorde (voorrang in het dagplan) ---------- */
@@ -327,7 +371,18 @@ V.leer=['tg',...(V.leer||[]).filter(p=>p!=='tg')];
 V.custom=Object.assign(V.custom||{},{snij:drawSnij});
 V.GENT={K,G,SN,TB,FE,SQ};
 /* uitleg vooraf, de eerste keer (afspraak 24 nov 2026): de minregel lezen en twee controlesommetjes */
-V.intro=(V.intro||[]).concat([{id:'tg-doosje',o:[...SECS.map(s=>s.id),'ot1','ot2','ot3','ot4','ot5'],titel:'Het trucje: het doosje',
+V.intro=(V.intro||[]).concat([{id:'tg-afdek',o:['tg6'],titel:'Het afdektrucje: snijpunten met de x-as',
+ html:`<p>Bij "Hoe vaak snijdt de grafiek de x-as?" gebruik je het doosje <b>achterstevoren</b>. Bij een tabel weet je x en zoek je y. Hier weet je y (dat is 0) en zoek je x.</p>
+  <p><b>1. Op de x-as is $y = 0$.</b> De x-as is de liggende lijn op hoogte 0. Schrijf: $[[6|x]] + 2 = 0$.</p>
+  <p><b>2. Leg je vinger op het stuk met de x.</b> Er staat nog: ${DZ()} + 2 = 0.<br>Welk getal plus 2 is 0? Probeer: $2 + 2 = 4$ ✗, $0 + 2 = 2$ ✗, $-2 + 2 = 0$ ✓.<br>Dus $[[6|x]] = -2$.</p>
+  <p><b>3. Nog een keer, tot x alleen staat.</b> $6 : $${DZ()}$ = -2$. Eerst zonder minteken: $6 : 3 = 2$. Je wilt $-2$, dus $x = -3$.</p>
+  <p><b>4. Controleer.</b> $6 : (-3) + 2 = -2 + 2 = 0$ ✓</p>
+  <p><b>5. Tel.</b> Eén getal gevonden: 1 keer, het punt $(-3, 0)$.</p>
+  <p><b>Geen getal te vinden?</b> 0 keer. Een breuk met een getal boven is nooit 0 (6 koekjes verdelen: iedereen krijgt iets). Een wortel en een kwadraat zijn nooit negatief.<br><b>Een kwadraat dat 9 moet zijn?</b> $3 · 3$ én $(-3) · (-3)$: twee getallen, 2 keer.</p>`,
+ check:[{q:'Welk getal plus 3 is 0?',v:-3,u:'$-3 + 3 = 0$ ✓',fout:[[3,'Probeer het: $3 + 3 = 6$, geen 0. Je hebt $-3$ nodig: $-3 + 3 = 0$.']]},
+  {q:'12 gedeeld door welk getal is $-4$?',v:-3,u:'Zonder mintekens: $12 : 3 = 4$. Je wilt $-4$, dus $-3$: $12 : (-3) = -4$ ✓',fout:[[3,'Bijna: $12 : 3 = 4$, niet $-4$. Het minteken moet erbij: $-3$.'],[-48,'Je rekende keer. Gedeeld door: $12 : (-3) = -4$.']]}],
+ nog:`<p>Nog één keer kort: <b>vinger op het stuk met de x</b>, en vraag: <b>welk getal moet hier staan?</b> Probeer gewoon een paar getallen.</p><p>${DZ()} + 3 = 0 → $-3$, want $-3 + 3 = 0$.</p><p>$12 : $${DZ()}$ = -4$ → eerst $12 : 3 = 4$, dan het minteken erbij: $-3$.</p>`},
+ {id:'tg-doosje',o:[...SECS.map(s=>s.id),'ot1','ot2','ot3','ot4','ot5'],titel:'Het trucje: het doosje',
  html:`<p>Bijna al je foutjes bij tabellen komen door één ding: <b>een minteken dat wegvalt of omdraait.</b> Daarom voelt een tabel eng: het zijn zes sommetjes achter elkaar, en als er één misgaat, ziet je grafiek er raar uit. Met het doosje gebeurt dat niet meer.</p>
   <p><b>1. Maak van elke x een leeg doosje.</b><br>$y = -x + 3$ wordt y = ${MD()} + 3</p>
   <p><b>2. Zet het getal erin, mét zijn teken.</b><br>$x = -2$: ${MD('−2')} + 3</p>
