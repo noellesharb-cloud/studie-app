@@ -27,17 +27,18 @@ const tbl=(xs,ys)=>`<div class="tw"><table class="tb"><tr><th><i>x</i></th>${xs.
 const sq=n=>Number.isInteger(Math.sqrt(n));
 const gen=f=>()=>Object.assign({gen:1,f:[]},f());
 /* doosje (10 dec 2026): elke x wordt een leeg doosje, het getal gaat er mét teken in */
+const MD=(t='')=>`<span style="white-space:nowrap">${MD(t)}</span>`;
 const DZ=(t='')=>`<span style="display:inline-block;min-width:1.5em;height:1.25em;line-height:1.25em;padding:0 3px;border:2px solid currentColor;border-radius:5px;text-align:center;vertical-align:-4px;font-weight:700">${t||'&nbsp;'}</span>`;
 
 /* ---------- onderdelen ---------- */
 const SECS=[
  {id:'tg1',par:'tg',nr:'T1',name:'Min x invullen',c:'--c3',sub:'Waar het bij jou misging: −x met een negatief getal',
   rules:[
-   [`Het doosje: maak van elke x een leeg doosje`,`$y = -x + 3$ wordt y = −${DZ()} + 3`,'Zet het getal er mét zijn teken in: bij $x = -2$ staat er −'+DZ('−2')+' + 3. Een min vóór het doosje betekent: het tegenovergestelde van wat erin zit. Dus $2 + 3 = 5$.'],
+   [`Het doosje: maak van elke x een leeg doosje`,`$y = -x + 3$ wordt y = ${MD()} + 3`,'Zet het getal er mét zijn teken in: bij $x = -2$ staat er '+MD('−2')+' + 3. Een min vóór het doosje betekent: het tegenovergestelde van wat erin zit. Dus $2 + 3 = 5$.'],
    ['$-x$ betekent: het tegenovergestelde van x','$x = -1$: $-x = -(-1) = 1$','Er staan dan twee mintekens. Min keer min is plus.'],
    ['Vul altijd in mét haakjes','$-x + 1$ met $x = -3$: $-(-3) + 1 = 3 + 1 = 4$','Zonder haakjes schrijf je $-3 + 1$ en dan verdwijnt een minteken.'],
-   ['Startpunt van een wortelgrafiek: wat onder de wortel staat is 0','$y = -√{-x + 1} - 1$: $-x + 1 = 0$, dus $-x = -1$, dus $x = 1$','Startpunt $(1, -1)$. Niet $x = -1$: dat geeft $-(-1) + 1 = 2$.'],
-   ['Controleer je startpunt altijd door het in te vullen','$x = 1$: $-1 + 1 = 0$ ✓','Komt er geen 0 onder de wortel? Dan klopt je startpunt niet.'],
+   ['Startpunt van een wortelgrafiek: wat onder de wortel staat is 0',`$y = -√{-x + 1} - 1$: onder de wortel staat ${MD()} + 1. Welk getal moet in het doosje om 0 te krijgen?`,'Je zoekt iets wat samen met $+ 1$ nul is: dat is $-1$. Dus $-x$ moet $-1$ zijn. Het tegenovergestelde van x is $-1$, dus $x = 1$. Startpunt $(1, -1)$.'],
+   ['Controleer je startpunt: zet x in het doosje, niet $-x$',`$x = 1$: ${MD('1')} + 1 = $-1 + 1 = 0$ ✓`,'In het doosje komt x, en dat is $1$, een positief getal. Dan staat er maar één minteken: $-(1) = -1$. Min min is plus geldt alleen als het getal in het doosje zelf negatief is. Zet je er $-1$ in, dan reken je met $x = -1$: '+MD('−1')+' + 1 $= 1 + 1 = 2$. Dat is fout.'],
    ['$(-3)^2 = 9$ maar $-3^2 = -9$','$-x^2$ met $x = -3$: $-(-3)^2 = -9$','Eerst het kwadraat, dan het minteken ervoor.']]},
  {id:'tg2',par:'tg',nr:'T2',name:'Slimme x-waarden kiezen',c:'--c4',sub:'Niet altijd −1, 0, 1, 2, 3',
   rules:[
@@ -72,9 +73,10 @@ const SECS=[
 
 const SNAP={
  tg1:[
-  ['Wat is het doosje?',`Teken voor elke x een leeg doosje: $y = -x + 3$ wordt y = −${DZ()} + 3. Daarna zet je het getal erin, mét zijn minteken: −${DZ('−2')} + 3. Nu zie je de twee mintekens staan. Het tegenovergestelde van $-2$ is $2$, dus $2 + 3 = 5$.<br>Bij een tabel doe je dat voor elk vakje. Begin met de negatieve x. Gaat één vakje fout? Reken alleen dat vakje opnieuw uit.`],
+  ['Wat is het doosje?',`Teken voor elke x een leeg doosje: $y = -x + 3$ wordt y = ${MD()} + 3. Daarna zet je het getal erin, mét zijn minteken: ${MD('−2')} + 3. Nu zie je de twee mintekens staan. Het tegenovergestelde van $-2$ is $2$, dus $2 + 3 = 5$.<br>Bij een tabel doe je dat voor elk vakje. Begin met de negatieve x. Gaat één vakje fout? Reken alleen dat vakje opnieuw uit.`],
+  ['Bij $x = 1$ krijg ik toch $1 + 1 = 2$?',`Dan heb je $-1$ in het doosje gezet. Maar in het doosje komt <b>x</b>, en x is $1$.<br>${MD('1')} + 1 = $-1 + 1 = 0$ ✓<br>Er staat maar één minteken, dus het blijft min. Twee mintekens (min min is plus) krijg je alleen als x zelf negatief is, zoals bij $x = -1$: ${MD('−1')} + 1 = $1 + 1 = 2$.<br>Let op: $-x = -1$ en $x = 1$ zeggen hetzelfde. In het doosje zet je altijd het getal van x.`],
   ['Waarom is $-(-1) = 1$?','$-x$ is "het tegenovergestelde van x". Het tegenovergestelde van $-1$ is $1$. Op de getallenlijn spiegel je om 0.'],
-  ['Waarom ging mijn startpunt mis?','Bij $y = -√{-x + 1} - 1$ moet onder de wortel 0 staan. Vul je $x = -1$ in, dan staat er $-(-1) + 1 = 1 + 1 = 2$, geen 0.<br>Met $x = 1$: $-1 + 1 = 0$ ✓. Daarom is het startpunt $(1, -1)$.<br>De grafiek liet je dat ook zien. Nu zie je het al in de tabel.']],
+  ['Waarom ging mijn startpunt mis?','Bij $y = -√{-x + 1} - 1$ moet onder de wortel 0 staan. Vul je $x = -1$ in, dan staat er $-(-1) + 1 = 1 + 1 = 2$, geen 0.<br>Met $x = 1$: $-(1) + 1 = -1 + 1 = 0$ ✓. In het doosje staat 1, een positief getal, dus er is maar één minteken. Daarom is het startpunt $(1, -1)$.<br>De grafiek liet je dat ook zien. Nu zie je het al in de tabel.']],
  tg4:[
   ['Waarom kan ik de tabel controleren zonder te tekenen?','Elke soort grafiek heeft een patroon in de tabel. Een lijn: steeds even grote stappen. Een parabool: links en rechts van de top hetzelfde. Een fout vakje valt dan op, nog vóór je tekent.']],
  tg5:[
@@ -301,20 +303,20 @@ V.GENT={K,G,SN,TB,FE,SQ};
 /* uitleg vooraf, de eerste keer (afspraak 24 nov 2026): de minregel lezen en twee controlesommetjes */
 V.intro=(V.intro||[]).concat([{id:'tg-doosje',o:[...SECS.map(s=>s.id),'ot1','ot2','ot3','ot4','ot5'],titel:'Het trucje: het doosje',
  html:`<p>Bijna al je foutjes bij tabellen komen door één ding: <b>een minteken dat wegvalt of omdraait.</b> Daarom voelt een tabel eng: het zijn zes sommetjes achter elkaar, en als er één misgaat, ziet je grafiek er raar uit. Met het doosje gebeurt dat niet meer.</p>
-  <p><b>1. Maak van elke x een leeg doosje.</b><br>$y = -x + 3$ wordt y = −${DZ()} + 3</p>
-  <p><b>2. Zet het getal erin, mét zijn teken.</b><br>$x = -2$: −${DZ('−2')} + 3</p>
+  <p><b>1. Maak van elke x een leeg doosje.</b><br>$y = -x + 3$ wordt y = ${MD()} + 3</p>
+  <p><b>2. Zet het getal erin, mét zijn teken.</b><br>$x = -2$: ${MD('−2')} + 3</p>
   <p><b>3. Een min vóór het doosje = het tegenovergestelde van wat erin zit.</b><br>Het tegenovergestelde van $-2$ is $2$, dus $2 + 3 = 5$.</p>
   <p><b>4. Terugrekenen? Vraag: welk getal moet in het doosje?</b><br>$(x + 8) = 0$: ${DZ('?')} + 8 = 0, dus $x = -8$.<br>$-x = -7$: het tegenovergestelde van x is $-7$, dus $x = 7$. Delen door $-1$ hoeft niet.</p>
   <p><b>5. Controleer.</b> Vul je antwoord terug in. En kijk of je tabel een patroon heeft: een lijn maakt even grote stappen, een parabool is links en rechts van de top hetzelfde, bij een hyperbool hoort bij $-x$ de tegengestelde y.</p>
   <p>Teken het doosje ook echt op je toetsblad, vooral bij een negatieve x.</p>`,
  check:[{q:'Reken uit met het doosje: $-x + 3$ bij $x = -2$.',v:5,u:'−(−2) + 3 = 2 + 3 = 5.',fout:[[1,'Je rekende $-2 + 3$: het minteken vóór het doosje viel weg. In het doosje staat $-2$, het tegenovergestelde is $2$. Dus $2 + 3 = 5$.']]},
   {q:'Welk getal moet in het doosje zodat $(x + 8) = 0$?',v:-8,u:'$-8 + 8 = 0$ ✓, dus $x = -8$.',fout:[[8,'Vul 8 in: $8 + 8 = 16$, geen 0. Je hebt $-8$ nodig: $-8 + 8 = 0$.']]}],
- nog:`<p>Nog één keer kort:</p><p>y = −${DZ()} + 3 &nbsp;→&nbsp; zet het getal erin mét teken &nbsp;→&nbsp; −${DZ('−2')} + 3 = 2 + 3 = 5.</p><p>Bij $(x + 8) = 0$: welk getal plus 8 is 0? Dat is $-8$.</p>`},
+ nog:`<p>Nog één keer kort:</p><p>y = ${MD()} + 3 &nbsp;→&nbsp; zet het getal erin mét teken &nbsp;→&nbsp; ${MD('−2')} + 3 = 2 + 3 = 5.</p><p>Bij $(x + 8) = 0$: welk getal plus 8 is 0? Dat is $-8$.</p>`},
  {id:'tg-min',o:SECS.map(s=>s.id),titel:'De minregel: −x met een negatief getal',
  html:`<p><b>$-x$ betekent: het tegenovergestelde van x.</b> Is x positief, dan wordt $-x$ negatief. Is x negatief, dan wordt $-x$ positief.</p>
   <p>$x = 3$ → $-x = -3$<br>$x = -3$ → $-x = -(-3) = 3$ &nbsp;(twee mintekens: plus)</p>
   <p><b>Vul daarom altijd in mét haakjes.</b> $-x + 1$ met $x = -3$ wordt $-(-3) + 1 = 3 + 1 = 4$.<br>Zonder haakjes schrijf je snel $-3 + 1$, en dan verdwijnt er een minteken. Dat gebeurde bij je oefenopdracht.</p>
-  <p><b>Een vergelijking met $-x$:</b> $-x + 1 = 0$ → $-x = -1$ → $x = 1$. Het laatste minteken draait het om. Controleer door in te vullen: $-1 + 1 = 0$ ✓.</p>
+  <p><b>Een vergelijking met $-x$:</b> $-x + 1 = 0$ → $-x = -1$ → $x = 1$. Het laatste minteken draait het om. Controleer door in te vullen: $x = 1$ geeft $-(1) + 1 = -1 + 1 = 0$ ✓. Er staat maar één minteken, want x is positief.</p>
   <p><b>Kwadraat:</b> $(-3)^2 = 9$, maar $-3^2 = -9$. En $-x^2$ met $x = -3$ is $-(-3)^2 = -9$: eerst het kwadraat, dan het minteken.</p>`,
  check:[{q:'Reken uit: $-x$ bij $x = -4$.',v:4,u:'$-x = -(-4) = 4$. Twee mintekens: plus.',fout:[[-4,'Je schreef de $-4$ gewoon over. Maar $-x$ is het tegenovergestelde: $-(-4) = 4$.']]},
   {q:'Voor welke x is $-x + 1 = 0$?',v:1,u:'$-x = -1$, dus $x = 1$. Controle: $-1 + 1 = 0$ ✓.',fout:[[-1,'Vul $x = -1$ in: $-(-1) + 1 = 1 + 1 = 2$. Geen 0. Bij $-x = -1$ hoort $x = 1$.']]}],
