@@ -27,7 +27,7 @@ const tbl=(xs,ys)=>`<div class="tw"><table class="tb"><tr><th><i>x</i></th>${xs.
 const sq=n=>Number.isInteger(Math.sqrt(n));
 const gen=f=>()=>Object.assign({gen:1,f:[]},f());
 /* doosje (10 dec 2026): elke x wordt een leeg doosje, het getal gaat er mét teken in */
-const MD=(t='')=>`<span style="white-space:nowrap">${MD(t)}</span>`;
+const MD=(t='')=>`<span style="white-space:nowrap">−${DZ(t)}</span>`;
 const DZ=(t='')=>`<span style="display:inline-block;min-width:1.5em;height:1.25em;line-height:1.25em;padding:0 3px;border:2px solid currentColor;border-radius:5px;text-align:center;vertical-align:-4px;font-weight:700">${t||'&nbsp;'}</span>`;
 
 /* ---------- onderdelen ---------- */
