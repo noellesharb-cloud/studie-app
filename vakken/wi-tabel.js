@@ -213,7 +213,7 @@ const SN={
    why:`Een wortel is nooit negatief. ${s>0?`$√{…}${pl(q)}$ is dus minstens $${q}$.`:`$-√{…}${pl(q)}$ is dus hoogstens $${q}$.`} `+(een?`Hij kan 0 worden: $${s<0?'-':''}√{x${pl(p)}} = ${-q}$ → $√{x${pl(p)}} = ${Math.abs(q)}$ → $x${pl(p)} = ${q*q}$ → $x = ${x}$. 1 keer.`:`Hij wordt nooit 0: 0 keer.`)}},
  hypx:(c,m)=>{c=c??pick([0,1,-1,2,-2,3]);m=m??(R(1,4)*pick([1,-1]));const k=c?-c*m:pick([6,-4,8]);
   return {tex:`y = ${k<0?'-':''}[[${Math.abs(k)}|x]]${pl(c)}`,as:'x',sol:c?[m]:[],
-   why:c?`Afdekken: ${DZ()} $${pl(c).trim()} = 0$, dus in het doosje $${-c}$: $${k<0?'-':''}[[${Math.abs(k)}|x]] = ${-c}$. Dek de x af: $${k} : $${DZ()}$ = ${-c}$ → $x = ${k} : ${P(-c)} = ${m}$. 1 keer. Controle: $${k} : ${P(m)}${pl(c)} = ${-c}${pl(c)} = 0$ ✓`:`$[[${Math.abs(k)}|x]]$ wordt nooit 0: een breuk is alleen 0 als er boven 0 staat. 0 keer (de x-as is de asymptoot).`}},
+   why:c?`<b>1.</b> Op de x-as is $y = 0$: $${k<0?'-':''}[[${Math.abs(k)}|x]]${pl(c)} = 0$.<br><b>2.</b> Vinger op de breuk: ${DZ()} $${pl(c).trim()} = 0$. Welk getal ${c>0?'plus '+c:'min '+(-c)} is 0? Dat is $${-c}$. Dus $${k<0?'-':''}[[${Math.abs(k)}|x]] = ${-c}$.<br><b>3.</b> $${k} : $${DZ()}$ = ${-c}$. Zonder mintekens: $${Math.abs(k)} : ${Math.abs(m)} = ${Math.abs(c)}$. ${m<0?'Je wilt een minteken in de uitkomst, dus':'Dus'} $x = ${m}$.<br><b>4.</b> Controle: $${k} : ${P(m)}${pl(c)} = ${-c}${pl(c)} = 0$ ✓<br><b>5.</b> Eén getal gevonden: 1 keer, bij $(${m}, 0)$.`:`Op de x-as is $y = 0$: $${k<0?'-':''}[[${Math.abs(k)}|x]] = 0$. Dus ${Math.abs(k)} gedeeld door een getal moet 0 zijn. Dat kan nooit: ${Math.abs(k)} koekjes verdelen, iedereen krijgt altijd iets, nooit 0. Geen getal te vinden: 0 keer. (De x-as is hier de horizontale asymptoot.)`}},
  worty:(s,p,q,m)=>{s=s??pick([1,-1]);m=m??pick([1,-1]);q=q??R(-4,4);const mag=Math.random()<.65;p=p??(mag?pick([0,1,4,9]):-R(1,5));
   const ok=p>=0;
   return {tex:`y = ${s<0?'-':''}√{${m<0?'-x':'x'}${pl(p)}}${pl(q)}`,as:'y',sol:ok?[s*Math.sqrt(p)+q]:[],
@@ -225,7 +225,14 @@ const SN={
   return {tex:`y = ${a===1?'':a===-1?'-':nf(a)}x^2${b?pl(b)+'x':''}${pl(c)}`,as:'y',sol:[c],why:`Elke parabool snijdt de y-as 1 keer. Vul $x = 0$ in: alleen het losse getal blijft over, $y = ${c}$.`}}
 };
 /* 10 dec 2026: afdektrucje = het doosje achterstevoren */
-const AFDEK=`<b>Het afdektrucje.</b> Op de x-as is $y = 0$, dus zet de formule gelijk aan 0. Dek het stuk met de x af (een doosje) en vraag: <b>welk getal moet hier staan?</b><br>Bijvoorbeeld $[[6|x]] + 2 = 0$: ${DZ()} + 2 = 0, dus in het doosje $-2$. Dan $6 : $${DZ()}$ = -2$, dus $x = -3$. Eén getal: 1 keer.<br><b>Hoe vaak?</b> Kan het niet (een wortel die negatief moet zijn, een kwadraat dat negatief moet zijn, een breuk met een getal boven die 0 moet zijn)? Dan 0 keer. Moet een kwadraat een positief getal zijn, zoals $(x + 2)^2 = 9$? Dan twee getallen ($3$ en $-3$): 2 keer.`;
+const AFDEK=`<b>Het afdektrucje, stap voor stap</b> (voorbeeld $[[6|x]] + 2$):<br>
+<b>1.</b> De x-as is de liggende lijn op hoogte 0. Daar is $y = 0$. Schrijf: $[[6|x]] + 2 = 0$.<br>
+<b>2.</b> Leg je vinger op het stuk met de x. Er staat nog: ${DZ()} + 2 = 0. Welk getal plus 2 is 0? Probeer: $2 + 2 = 4$ ✗, $0 + 2 = 2$ ✗, $-2 + 2 = 0$ ✓. Dus $[[6|x]] = -2$.<br>
+<b>3.</b> $[[6|x]]$ is 6 gedeeld door x: $6 : $${DZ()}$ = -2$. Eerst zonder minteken: $6 : 3 = 2$. Je wilt $-2$, dus $x = -3$.<br>
+<b>4.</b> Controleer: $6 : (-3) = -2$ en $-2 + 2 = 0$ ✓<br>
+<b>5.</b> Je vond één getal: 1 keer. Het punt is $(-3, 0)$: op de x-as is y altijd 0.<br>
+<b>Geen getal te vinden?</b> Dan 0 keer. Bijvoorbeeld $[[6|x]] = 0$: 6 koekjes verdelen, iedereen krijgt altijd iets, nooit 0. Een wortel kan nooit negatief zijn. Een kwadraat ook niet.<br>
+<b>Twee getallen?</b> Bij een kwadraat: $(x + 2)^2 = 9$ kan met $3 · 3 = 9$ én $(-3) · (-3) = 9$. Dus 2 keer.`;
 function SQ(kind,...a){const z=SN[kind](...a),as=z.as;
  const q={type:'snij',sn:z,q:`Hoe vaak snijdt de grafiek van $${z.tex}$ de <b>${as}-as</b>? En waar?`,
   denk:as==='x'?AFDEK:'Op de y-as is $x = 0$. Mag je $x = 0$ invullen?',
