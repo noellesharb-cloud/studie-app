@@ -79,6 +79,8 @@ const SECS=[
    [`3. Doe het nog een keer, tot x alleen staat`,`$6 : $${DZ()}$ = -2$`,'Eerst zonder minteken: $6 : 3 = 2$. Je wilt $-2$, dus $x = -3$.'],
    ['4. Controleer door in te vullen','$6 : (-3) + 2 = -2 + 2 = 0$ ✓',''],
    ['5. Tel hoeveel getallen je vond','Eén getal: 1 keer, het punt $(-3, 0)$','Op de x-as is y altijd 0, dus het punt is (x, 0).'],
+   ['Stap 3 is per soort anders: maak de laatste bewerking ongedaan',`<b>Breuk</b> $6 : $${DZ()}$ = -2$: deel 6 door de uitkomst, $6 : (-2) = -3$.<br><b>Wortel</b> √${DZ()} $= 3$: uitkomst keer zichzelf, $3 · 3 = 9$.<br><b>Kwadraat</b> ${DZ()}$^2 = 9$: $3$ én $-3$. Bij ${DZ()}$^2 = 0$ alleen $0$.`,'0 keer: een breuk die 0 moet zijn, een wortel die negatief moet zijn, een kwadraat dat negatief moet zijn.'],
+   ['Snijpunt met de y-as? Dan juist het doosje vooruit','Vul $x = 0$ in, zoals bij een tabel: $y = -√{-0 + 1} - 1 = -1 - 1 = -2$','Het minteken vóór de wortel blijft staan.'],
    ['Geen getal te vinden: 0 keer','$[[6|x]] = 0$ kan niet: 6 koekjes verdelen, iedereen krijgt iets, nooit 0','Ook nooit: een wortel die negatief moet zijn, of een kwadraat dat negatief moet zijn.'],
    ['Twee getallen bij een kwadraat: 2 keer','$(x - 1)^2 = 9$: $3 · 3 = 9$ én $(-3) · (-3) = 9$','Dus $x - 1 = 3$ of $x - 1 = -3$: $x = 4$ of $x = -2$. Is het kwadraat 0? Dan alleen $0 · 0$: 1 keer.']]}
 ];
