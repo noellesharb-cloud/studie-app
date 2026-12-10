@@ -50,6 +50,7 @@ const SECS=[
    ['Hyperbool: de x die de noemer 0 maakt, mag niet','$y = [[6|x - 2]]$: $x = 2$ mag niet','Kies x-waarden aan beide kanten van die x.']]},
  {id:'tg3',par:'tg',nr:'T3',name:'Tabel invullen',c:'--c2',sub:'Elk vakje apart nagekeken',
   rules:[
+   [`Meer x'en in één formule? Ze zijn allemaal hetzelfde getal`,`$y = x^2 - 2x - 3$ wordt y = ${DZ()}² − 2 · ${DZ()} − 3`,'Bij $x = -1$ komt in elk doosje $(-1)$: $(-1)^2 - 2 · (-1) - 3 = 1 + 2 - 3 = 0$. Het getal staat boven in de kolom van je tabel: er is niets onbekend.'],
    ['Schrijf bij elke x de invulling op, met haakjes','$y = x^2 - 2x$, $x = -2$: $(-2)^2 - 2 · (-2) = 4 + 4 = 8$',''],
    ['Reken in de goede volgorde','Haakjes, machten en wortels, keer en delen, plus en min',''],
    ['Bij een negatieve x: tel de mintekens','$-2 · (-3) = 6$ en $6 : (-2) = -3$','']]},
@@ -118,11 +119,12 @@ const K={
 };
 const KS=Object.keys(K);
 
-/* T3: de hele tabel invullen */
-function TB(kind,...a){const k=K[kind](...a);
- return {q:`Vul de tabel in bij $${k.tex}$.${tbl(k.xs,k.xs.map(()=>'…'))}<small>Reken elk vakje uit in je schrift, met haakjes om een negatieve x.</small>`,
-  denk:'Schrijf bij elke x de invulling op met haakjes. Begin met de negatieve x: daar zitten de mintekens.',
-  st:[...k.xs.map(x=>S(`$x = ${x}$`,k.st(x))),S('Controle',k.ctl)],
+/* T3: de hele tabel invullen. 10 dec: 'meerdere x'en' verwarde haar; elke x is hetzelfde getal (doosje) */
+const MEER='<b>Staan er meer x\'en in de formule?</b> Die zijn allemaal hetzelfde getal: het getal boven in de kolom. Zet dat getal in <b>elk</b> doosje, met haakjes.';
+function TB(kind,...a){const k=K[kind](...a),n=(k.tex.match(/x/g)||[]).length;
+ return {q:`Vul de tabel in bij $${k.tex}$.${tbl(k.xs,k.xs.map(()=>'…'))}<small>Reken elk vakje uit in je schrift, met haakjes om een negatieve x.${n>1?' Alle x\'en in de formule zijn hetzelfde getal: het getal boven in de kolom.':''}</small>`,
+  denk:(n>1?MEER+' ':'')+'Schrijf bij elke x de invulling op met haakjes. Begin met de negatieve x: daar zitten de mintekens.',
+  st:[...k.xs.map((x,i)=>S(i===0&&n>1?`$x = ${x}$: zet ${MIN(x)} op elke plek waar x staat. Typ je antwoord als y = …`:i===0?`$x = ${x}$. Typ je antwoord als y = …`:`$x = ${x}$`,k.st(x))),S('Controle',k.ctl)],
   a:tbl(k.xs,k.xs.map(k.f)),in:k.xs.map(x=>({lab:xl(x)+':  y =',v:k.f(x),fx:k.fx(x).filter(e=>e[0]!==k.f(x))}))}}
 
 /* T4: vind de fout (één vakje heeft de typische minfout) */
