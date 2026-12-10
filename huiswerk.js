@@ -39,7 +39,7 @@ window.HUISWERK=[
 
   /* vrijdag 6 november */
   /* id blijft 2026-11-04-gr zodat afvinken bewaard blijft; volgens SOMtoday moet het af op vrijdag 6 nov */
-  {id:'2026-11-04-gr',d:'2026-11-06',vak:'grieks',t:'Les 9 en tekst 9 t/m regel 19',wat:['# Leerwerk','Woorden van les 9','Herhalen: alle rijtjes van het persoonlijk voornaamwoord (HB p. 106)','# Maakwerk','Benoemen en vertalen (B&V): tekst 9 t/m regel 19','# Meenemen','Argo Tekstboek en Argo Hulpboek','Benoemblad tekst 9 en kleurtjes','Schrift en schrijfmateriaal'],min:35,app:'gr',par:'9t',leer:[{titel:'Woorden les 9',o:'w9l'},{titel:'Persoonlijk voornaamwoord 1e en 2e persoon',o:'pv12'},{titel:'Persoonlijk voornaamwoord 3e persoon',o:'pv3'}],beh:['t9b','iq17']},
+  {id:'2026-11-04-gr',d:'2026-11-06',vak:'grieks',t:'Les 9 en tekst 9 t/m regel 19',wat:['# Leerwerk','Woorden van les 9','Herhalen: alle rijtjes van het persoonlijk voornaamwoord (HB p. 106)','# Maakwerk','Benoemen en vertalen (B&V): tekst 9 t/m regel 19','# Meenemen','Argo Tekstboek en Argo Hulpboek','Benoemblad tekst 9 en kleurtjes','Schrift en schrijfmateriaal'],min:35,app:'gr',par:'9t',leer:[{titel:'Woorden les 9',o:'w9l'},{titel:'Persoonlijk voornaamwoord 1e en 2e persoon',o:'pv12'},{titel:'Persoonlijk voornaamwoord 3e persoon',o:'pv3'}],beh:['t9b','iq17','pvd']},
   {id:'2026-11-06-fa',d:'2026-11-06',vak:'frans',t:'Exercices digitaal via Noordhoff',wat:['Maak digitaal via Noordhoff:','Exercice 5e','Exercice 7b','Exercice 8a'],min:20},
 
   /* volgende week (nog niet compleet) */

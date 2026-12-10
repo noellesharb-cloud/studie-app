@@ -67,6 +67,10 @@ N.forEach(([w,nl,les,gr],i)=>{
    f:F.slice(1).map((x,j)=>[G(x),`${G(x)} is de ${nm[j]}.`]),
    u:`${G(lw)}, ${G(F[0])}: stam ${G(F[0].replace(/ος$|ός$/,'')+'-')}. Die stam zie je niet aan de nominativus, daarom moet je de genitivus uit je hoofd kennen.`,
    v:{q:`${G(F[0])} is een genitivus enkelvoud. Van welk woord?`,a:G(lw),f:andere.map(x=>[G(x),`Daarvan is de genitivus ${G(G3[x][0])}.`])}})}});
+/* D-toets 24 nov: bij ἡ ὁδός geen groep ingevuld, bij λιμήν 'λιμηνος' geschreven */
+{const fu=(w,id,x)=>{const i=N.findIndex(n=>kaal(n[0])===w);const q=Q.find(q=>q.id===id+i);if(q)q.fu=x};
+ fu('ἡ ὁδός','vg',{voor:'Kijk naar de uitgang, niet naar het lidwoord.',na:'Op de D-toets liet je de groep bij ἡ ὁδός open. ἡ ὁδός is vrouwelijk, maar eindigt op -ος: <b>groep 2</b>, net als ὁ λόγος (τῆς ὁδοῦ).'});
+ fu('ὁ λιμήν','vgg',{voor:'Let op de klinker in de stam.',na:'Op de D-toets schreef je λιμηνος. De η van λιμήν wordt in de andere naamvallen een ε: <b>λιμένος</b> (stam λιμεν-).'});}
 V.SECS.push(...SECS);V.Q.push(...Q);
 /* direct na het onderdeel 6.1 Verbuigen en verbuigingsgroepen */
 {const k=V.SECS.findIndex(s=>s.id==='g61'),me=V.SECS.findIndex(s=>s.id==='vg');

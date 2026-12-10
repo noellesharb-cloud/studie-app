@@ -188,6 +188,40 @@ PV.forEach((p,i)=>{const pool=PV.filter(x=>x!==p);const o=p[1].startsWith('3')?'
   Q.push({id:'pv'+i,o,nr:'HB p. 106',q:`Wat is ${G(p[0])}?`,a:`${p[1]}: ${p[2]}`,f:pick(pool.map(x=>`${x[1]}: ${x[2]}`),3),
     u:`${G(p[0])} = ${p[1]}, vertaal met "${p[2]}".`,
     v:{q:`Welke vorm is <b>${p[1]}</b> (${p[2]})?`,a:G(p[0]),f:pick(pool.map(x=>G(x[0])),3)}})});
+/* D-toets-vorm (10 dec 2026, D-toets 24 nov, 5 van 8 bij dit onderdeel terwijl de paragraaftoets in de app een 10 gaf):
+   de app vroeg 'Wat is αὐτῷ?' met naamval erbij (herkennen), de D-toets vraagt alleen de vertaling, bij (2x) twee verschillende.
+   Haar fouten: ἐμέ = (voor/aan) mij (dat in plaats van acc), αὐτῶν = (van) hem (ev in plaats van mv), αὐτῷ = (voor/aan) haar (vrl is αὐτῇ).
+   Bij (2x) zijn de twee vertalingen mannelijk en onzijdig (of: hen en hun), nooit 'haar' bij -ῷ/-οῦ. */
+{
+  const DT=[
+   ['ἐμέ',0,'mij / me',[['(voor/aan) mij','(voor/aan) hoort bij de dativus: ἐμοί / μοι. ἐμέ is accusativus: zonder voorzetsel.'],['(van) mij','(van) hoort bij de genitivus: ἐμοῦ / μου.'],['ik','ik is ἐγώ (nominativus).']],'ἐμέ is accusativus (lijdend voorwerp): <b>mij / me</b>, zonder (voor/aan) of (van).'],
+   ['ἐμοί',0,'(voor/aan) mij',[['mij / me','Dat is ἐμέ / με (accusativus).'],['(van) mij','Dat is ἐμοῦ / μου (genitivus).'],['ik','Dat is ἐγώ.']],'ἐμοί is dativus: <b>(voor/aan) mij</b>. Herken het aan de -οι, net als in τῷ … -ῳ / -οι.'],
+   ['σέ',0,'jou / je / u',[['(voor/aan) jou','Dat is σοί (dativus).'],['(van) jou','Dat is σοῦ (genitivus).'],['jij','Dat is σύ (nominativus).']],'σέ is accusativus: <b>jou / je / u</b>.'],
+   ['ὑμῖν',0,'(voor/aan) jullie',[['(van) jullie','Dat is ὑμῶν (genitivus, -ῶν).'],['jullie (lijdend voorwerp)','Dat is ὑμᾶς (accusativus, -ᾶς).'],['(voor/aan) ons','Dat is ἡμῖν: ἡμ- = wij/ons, ὑμ- = jullie.']],'-ῖν = dativus meervoud: <b>(voor/aan) jullie</b>.'],
+   ['ἡμεῖς',0,'wij / we',[['ons','Dat is ἡμᾶς (accusativus).'],['jullie','Dat is ὑμεῖς: ὑμ- = jullie.'],['(van) ons','Dat is ἡμῶν.']],'ἡμεῖς is nominativus: <b>wij</b>.'],
+   ['αὐτούς',0,'hen',[['(van) hen','Dat is αὐτῶν (genitivus).'],['(voor/aan) hen','Dat is αὐτοῖς (dativus).'],['hem','Dat is αὐτόν (enkelvoud).']],'αὐτούς is accusativus meervoud mannelijk: <b>hen</b>.'],
+   ['αὐτό',0,'het',[['hem','Dat is αὐτόν (mannelijk).'],['haar','Dat is αὐτήν.'],['ze','Dat is αὐτά (meervoud).']],'αὐτό is accusativus enkelvoud onzijdig: <b>het</b>.'],
+   ['αὐτῇ',0,'(voor/aan) haar',[['(voor/aan) hem','Dat is αὐτῷ, met een ω.'],['(van) haar','Dat is αὐτῆς (genitivus).'],['haar','Dat is αὐτήν (accusativus).']],'αὐτῇ (met ῃ) is dativus vrouwelijk: <b>(voor/aan) haar</b>.'],
+   ['αὐτοῦ',1,'(van) hem en ervan',[['(van) hem en (van) haar','(van) haar is αὐτῆς, met een η. -οῦ is mannelijk of onzijdig.'],['(voor/aan) hem en ervoor','Dat is αὐτῷ (dativus).'],['hem en het','Dat zijn αὐτόν en αὐτό (accusativus).']],'αὐτοῦ is genitivus enkelvoud, mannelijk of onzijdig. Mannelijk: <b>(van) hem</b> (zijn). Onzijdig: <b>ervan</b>.',['(van) hem en (van) het','zijn en ervan']],
+   ['αὐτῷ',1,'(voor/aan) hem en ervoor',[['(voor/aan) hem en (voor/aan) haar','(voor/aan) haar is αὐτῇ, met een ῃ. αὐτῷ met een ῳ is mannelijk of onzijdig, nooit vrouwelijk.'],['(van) hem en ervan','Dat is αὐτοῦ (genitivus).'],['(voor/aan) hen en ervoor','Dat is αὐτοῖς (meervoud).']],'αὐτῷ is dativus enkelvoud, mannelijk of onzijdig. Mannelijk: <b>(voor/aan) hem</b>. Onzijdig: <b>ervoor</b> ((voor/aan) het). Vrouwelijk zou αὐτῇ zijn.',['(voor/aan) hem en (voor/aan) het']],
+   ['αὐτῶν',1,'(van) hen en ervan',[['(van) hen en (van) hem','(van) hem is enkelvoud (αὐτοῦ). -ῶν is altijd meervoud.'],['(voor/aan) hen en ervoor','Dat is αὐτοῖς (dativus).'],['hen en ze','Dat is de accusativus: αὐτούς / αὐτάς en αὐτά.']],'αὐτῶν is genitivus meervoud, voor alle geslachten: <b>(van) hen</b> (hun) of onzijdig <b>ervan</b>. Altijd meervoud, dus nooit hem of haar.',['(van) hen en hun','hun en ervan']],
+   ['αὐτοῖς',1,'(voor/aan) hen en ervoor',[['(van) hen en ervan','Dat is αὐτῶν (genitivus).'],['(voor/aan) hem en ervoor','Dat is αὐτῷ (enkelvoud).'],['hen en ze','Dat is de accusativus.']],'αὐτοῖς is dativus meervoud, mannelijk of onzijdig: <b>(voor/aan) hen</b> of <b>ervoor</b>.',['(voor/aan) hen en (voor/aan) ze']]];
+  const iP=SECS.findIndex(x=>x.id==='pv3');
+  SECS.splice(iP+1,0,{id:'pvd',par:'pv',nr:'4+',name:'Zoals op de D-toets: alleen de vertaling',c:'--c5',sub:'Geen naamval erbij · (2x) = twee verschillende vertalingen',
+   rules:[['(voor/aan) …','alleen bij de dativus: -οι, -ῖν, -ῷ, -ῇ, -οῖς','ἐμοί = (voor/aan) mij'],['(van) …','alleen bij de genitivus: -οῦ, -ῆς, -ῶν','ἐμοῦ = (van) mij'],
+    ['niets ervoor','accusativus: -έ, -όν, -ήν, -ούς, -άς','ἐμέ = mij / me'],
+    ['(2x) bij αὐτοῦ, αὐτῷ, αὐτῶν, αὐτοῖς','mannelijk én onzijdig: hem / ervan, ervoor','αὐτῷ = (voor/aan) hem en ervoor. Haar is αὐτῆς / αὐτῇ, met een η.'],
+    ['-ῶν, -οῖς, -ούς','altijd meervoud','dus hen, nooit hem of haar']].map(x=>[x[0],x[1],G(x[2])])});
+  DT.forEach(([w,twee,a,f,u,alt],i)=>{const vr=`${G(w)}${twee?' (2x)':''}: geef ${twee?'twee verschillende vertalingen':'de vertaling'}, zoals op de D-toets.`;
+    const ander=DT.filter(x=>x[0]!==w&&x[1]===twee).slice(0,6).sort(()=>Math.random()-.5).slice(0,3);
+    Q.push({id:'pvd'+i,o:'pvd',nr:'D-toets',q:vr,tv:vr,a,tvAlt:alt||[],f,u,
+      v:{q:`Welke vorm vertaal je met <b>${a}</b>?`,a:G(w),f:ander.map(x=>[G(x[0]),`${G(x[0])} = ${x[2]}.`])}})});
+  /* uitleg bij de vragen die ze op de D-toets fout had, voor als ze ze in de app fout heeft */
+  const FU={'ἐμέ / με':{voor:'Accusativus of dativus?',na:'Op de D-toets schreef je bij ἐμέ "(voor/aan) mij". (voor/aan) hoort bij ἐμοί (dativus). ἐμέ is accusativus: gewoon <b>mij / me</b>.'},
+   'αὐτῷ':{voor:'Welke geslachten kan αὐτῷ zijn?',na:'Op de D-toets schreef je bij αὐτῷ "(voor/aan) haar". Haar is αὐτῇ (met een η). αὐτῷ (met een ω) is mannelijk of onzijdig: <b>(voor/aan) hem</b> of <b>ervoor</b>.'},
+   'αὐτῶν':{voor:'Enkelvoud of meervoud?',na:'Op de D-toets schreef je bij αὐτῶν "(van) hem". -ῶν is meervoud: <b>(van) hen</b> (hun) of <b>ervan</b>. (van) hem is αὐτοῦ.'}};
+  PV.forEach((p,i)=>{if(FU[p[0]]){const q=Q.find(x=>x.id==='pv'+i);if(q)q.fu=FU[p[0]]}});
+}
 /* voornaamwoorden in de tekst: naar wie verwijst het? */
 const PT=[
  ['pt1','t9a','r. 3',`${G('Ἐπερωτᾶν γὰρ αὐτὸν ἐθέλουσι')}<br>Naar wie verwijst ${G('αὐτόν')}?`,'Naar Phineus',['Naar de Argonauten','Naar Iason','Naar de Harpijen'],'αὐτόν = 3 ev mnl acc: "hem". De Argonauten willen Phineus raadplegen.','Wie willen de Argonauten raadplegen?'],
