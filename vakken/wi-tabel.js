@@ -50,6 +50,7 @@ const SECS=[
    ['Hyperbool: de x die de noemer 0 maakt, mag niet','$y = [[6|x - 2]]$: $x = 2$ mag niet','Kies x-waarden aan beide kanten van die x.']]},
  {id:'tg3',par:'tg',nr:'T3',name:'Tabel invullen',c:'--c2',sub:'Elk vakje apart nagekeken',
   rules:[
+   ['Eerst: welke grafiek wordt het? Kijk waar de x staat','Gewoon → lijn. Kwadraat of $(x - m)(x - n)$ → parabool. Onder de wortel → wortelgrafiek. Onder de breukstreep → hyperbool.','Dan weet je welk patroon je tabel moet hebben. Een hyperbool springt bij de asymptoot: dat is goed.'],
    [`Meer x'en in één formule? Ze zijn allemaal hetzelfde getal`,`$y = x^2 - 2x - 3$ wordt y = ${DZ()}² − 2 · ${DZ()} − 3`,'Bij $x = -1$ komt in elk doosje $(-1)$: $(-1)^2 - 2 · (-1) - 3 = 1 + 2 - 3 = 0$. Het getal staat boven in de kolom van je tabel: er is niets onbekend.'],
    ['Schrijf bij elke x de invulling op, met haakjes','$y = x^2 - 2x$, $x = -2$: $(-2)^2 - 2 · (-2) = 4 + 4 = 8$',''],
    ['Reken in de goede volgorde','Haakjes, machten en wortels, keer en delen, plus en min',''],
@@ -124,7 +125,8 @@ const SOORTG={lin:'een <b>lijn</b>: y verandert bij elke stap met hetzelfde geta
  negkw:'een <b>parabool</b> (berg): y gaat omhoog tot de top en daarna weer omlaag, links en rechts van de top dezelfde getallen.',
  wort:'een <b>wortelgrafiek</b>: hij begint bij het startpunt en de stappen worden steeds kleiner.',
  hyp:'een <b>hyperbool</b>: twee losse stukken. Bij $x = 0$ zit de verticale asymptoot, dus tussen $x = -1$ en $x = 1$ (of de x-waarden om 0 heen) <b>springt</b> y van heel groot naar heel klein of andersom. Dat hoort zo!'};
-const soortTxt=(kind,fe)=>SOORTG[kind]?`<div class="card" style="margin-top:8px;padding:8px 10px"><b>Dit wordt</b> ${SOORTG[kind]}${fe?' Welk vakje past niet in dat patroon?':' Klopt je som, maar ziet het er raar uit? Vertrouw je som en kijk of het patroon past.'}</div>`:'';
+const HERKEN='<b>Kijk waar de x staat:</b><br>gewoon (zoals $2x + 1$) → <b>lijn</b><br>met een kwadraat of twee haakjes met x keer elkaar → <b>parabool</b> (plus ervoor: dal, min ervoor: berg)<br>onder de wortel → <b>wortelgrafiek</b><br>onder de breukstreep → <b>hyperbool</b>';
+const soortTxt=(kind,fe)=>SOORTG[kind]?`<details class="card" style="margin-top:8px;padding:8px 10px"><summary><b>Welke grafiek wordt het?</b> Bedenk het eerst zelf, klik dan.</summary><div style="margin-top:6px">${HERKEN}</div><div style="margin-top:6px"><b>Hier wordt het</b> ${SOORTG[kind]}${fe?' Welk vakje past niet in dat patroon?':' Klopt je som, maar ziet het er raar uit? Vertrouw je som en kijk of het patroon past.'}</div></details>`:'';
 
 /* T3: de hele tabel invullen. 10 dec: 'meerdere x'en' verwarde haar; elke x is hetzelfde getal (doosje) */
 const MEER='<b>Staan er meer x\'en in de formule?</b> Die zijn allemaal hetzelfde getal: het getal boven in de kolom. Zet dat getal in <b>elk</b> doosje, met haakjes.';
