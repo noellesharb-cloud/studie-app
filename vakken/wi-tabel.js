@@ -118,11 +118,18 @@ const K={
    st:x=>`$y = ${k} : ${P(x)}${pl(c)} = ${k/x}${pl(c)} = ${f(x)}$`,ctl:`Hyperbool: bij $-x$ hoort de tegengestelde ${c?'(y − '+nf(c)+')':'y'}.`}}
 };
 const KS=Object.keys(K);
+/* 10 dec 2026: ze twijfelde bij een hyperbool aan de sprong van 7 naar −5 en vulde toen maar wat in. Vooraf zeggen welke grafiek het wordt en welk patroon klopt. */
+const SOORTG={lin:'een <b>lijn</b>: y verandert bij elke stap met hetzelfde getal.',minx:'een <b>lijn</b>: y verandert bij elke stap met hetzelfde getal.',
+ kw:'een <b>parabool</b> (dal): y gaat omlaag tot de top en daarna weer omhoog, links en rechts van de top dezelfde getallen.',
+ negkw:'een <b>parabool</b> (berg): y gaat omhoog tot de top en daarna weer omlaag, links en rechts van de top dezelfde getallen.',
+ wort:'een <b>wortelgrafiek</b>: hij begint bij het startpunt en de stappen worden steeds kleiner.',
+ hyp:'een <b>hyperbool</b>: twee losse stukken. Bij $x = 0$ zit de verticale asymptoot, dus tussen $x = -1$ en $x = 1$ (of de x-waarden om 0 heen) <b>springt</b> y van heel groot naar heel klein of andersom. Dat hoort zo!'};
+const soortTxt=(kind,fe)=>SOORTG[kind]?`<div class="card" style="margin-top:8px;padding:8px 10px"><b>Dit wordt</b> ${SOORTG[kind]}${fe?' Welk vakje past niet in dat patroon?':' Klopt je som, maar ziet het er raar uit? Vertrouw je som en kijk of het patroon past.'}</div>`:'';
 
 /* T3: de hele tabel invullen. 10 dec: 'meerdere x'en' verwarde haar; elke x is hetzelfde getal (doosje) */
 const MEER='<b>Staan er meer x\'en in de formule?</b> Die zijn allemaal hetzelfde getal: het getal boven in de kolom. Zet dat getal in <b>elk</b> doosje, met haakjes.';
 function TB(kind,...a){const k=K[kind](...a),n=(k.tex.match(/x/g)||[]).length;
- return {q:`Vul de tabel in bij $${k.tex}$.${tbl(k.xs,k.xs.map(()=>'…'))}<small>Reken elk vakje uit in je schrift, met haakjes om een negatieve x.${n>1?' Alle x\'en in de formule zijn hetzelfde getal: het getal boven in de kolom.':''}</small>`,
+ return {q:`Vul de tabel in bij $${k.tex}$.${tbl(k.xs,k.xs.map(()=>'…'))}${soortTxt(kind)}<small>Reken elk vakje uit in je schrift, met haakjes om een negatieve x.${n>1?' Alle x\'en in de formule zijn hetzelfde getal: het getal boven in de kolom.':''}</small>`,
   denk:(n>1?MEER+' ':'')+'Schrijf bij elke x de invulling op met haakjes. Begin met de negatieve x: daar zitten de mintekens.',
   st:[...k.xs.map((x,i)=>S(i===0&&n>1?`$x = ${x}$: zet ${MIN(x)} op elke plek waar x staat. Typ je antwoord als y = …`:i===0?`$x = ${x}$. Typ je antwoord als y = …`:`$x = ${x}$`,k.st(x))),S('Controle',k.ctl)],
   a:tbl(k.xs,k.xs.map(k.f)),in:k.xs.map(x=>({lab:xl(x)+':  y =',v:k.f(x),fx:k.fx(x).filter(e=>e[0]!==k.f(x))}))}}
@@ -131,7 +138,7 @@ function TB(kind,...a){const k=K[kind](...a),n=(k.tex.match(/x/g)||[]).length;
 function FE(kind,...a){
  for(let i=0;i<30;i++){const k=K[kind](...a),cand=k.xs.filter(x=>k.fx(x).some(e=>e[0]!==k.f(x)&&Number.isFinite(e[0])));if(!cand.length)continue;
   const x=pick(cand),e=k.fx(x).find(e=>e[0]!==k.f(x)),ys=k.xs.map(z=>z===x?e[0]:k.f(z));
-  return {q:`Iemand maakte deze tabel bij $${k.tex}$. Eén vakje is fout.${tbl(k.xs,ys)}Bij welke x staat de fout, en wat moet daar staan?`,
+  return {q:`Iemand maakte deze tabel bij $${k.tex}$. Eén vakje is fout.${tbl(k.xs,ys)}${soortTxt(kind,1)}Bij welke x staat de fout, en wat moet daar staan?`,
    denk:k.ctl+' Controleer daarna de vakjes met een negatieve x.',
    st:[S('Kijk naar het patroon.',k.ctl),S(`Reken $x = ${x}$ opnieuw uit.`,k.st(x)),S('Wat ging er mis?',e[1])],
    a:`Bij $x = ${x}$ hoort $y = ${nf(k.f(x))}$. ${e[1]}`,in:[{lab:'fout bij x =',v:x},{lab:'goede y =',v:k.f(x),fx:[[e[0],'Dat is het getal dat er al stond. Reken het opnieuw uit, met haakjes.']]}]}}
