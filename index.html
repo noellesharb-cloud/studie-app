@@ -1690,6 +1690,7 @@ function rCijfers(){
     <div class="stat"><b>${risk}</b><span>${risk===1?'vak moet':'vakken moeten'} hoger dan je doel</span></div></div>`:''}
   ${(()=>{const L=sucLijst();if(!L.length&&isOuder())return '';return `<div class="card stack"><span class="tag">${isOuder()?'Wat ze al kon':'Wat ik al kon'}</span>${L.length?L.slice(0,3).map(sucKaart).join('')+(L.length>3?`<details><summary class="sub" style="cursor:pointer">Alle ${L.length} bekijken</summary><div class="stack" style="margin-top:8px">${L.slice(3).map(sucKaart).join('')}</div></details>`:''):'<span class="sub">Nog leeg. Lukt er iets op school? Schrijf het op bij Vandaag → Iets gelukt op school?</span>'}</div>`})()}
   ${(()=>{const L=awLijst();if(!L.length&&!isOuder())return '';return `<div class="card stack" id="aw-cijf"><span class="tag">${isOuder()?'Haar awards':'Mijn awards'}</span>${L.filter(a=>!a.dicht||isOuder()).map(a=>awKaart(a,false)).join('')}${awVerzameling()}${katBeheer()}</div>`})()}
+  ${bevKaart(cs)}
   ${order.map(i=>vakHtml(VAK[i],cs[i],i)).join('')}
   <div class="note">
     <b>Zo rekent deze pagina</b>
@@ -1705,6 +1706,30 @@ function rCijfers(){
   document.querySelectorAll('#v-cijfers details.tt').forEach(d=>d.ontoggle=()=>{d.open?open.add(d.dataset.v):open.delete(d.dataset.v)});
   document.querySelectorAll('#v-cijfers details.stof').forEach(d=>d.ontoggle=()=>{d.open?STOF_OPEN.add(d.dataset.k):STOF_OPEN.delete(d.dataset.k)});
 }
+/* Bevorderingsnormen onderbouw klas 2 (ouder, 11 dec 2026). Schatting: huidig gemiddelde per vak, afgerond op een heel cijfer.
+   Tekortpunten: 5 = 1, 4 = 2, 3 = 3 enz. Grieks (gr) + Latijn (la) samen minstens 11. */
+function bevStand(cs){const r=VAK.map((v,i)=>{const g=cs[i].gem;if(g==null)return null;const a=Math.round(Math.round(g*10)/10);return {v,a,tk:Math.max(0,6-a)}}).filter(Boolean);
+  const tk=r.reduce((s,x)=>s+x.tk,0),gl=['gr','la'].map(id=>r.find(x=>x.v.id===id)),glS=gl.every(Boolean)?gl[0].a+gl[1].a:null;
+  let k,t;
+  if(!tk){k='ok';t='Bevorderd: geen onvoldoendes.'}
+  else if(tk<=3&&glS!=null&&glS>=11){k='ok';t=`Bevorderd: ${tk} tekortpunt${tk===1?'':'en'} en Grieks + Latijn samen ${glS}.`}
+  else if(tk<=4){k='warn';t=`Bespreking: ${tk} tekortpunt${tk===1?'':'en'}${tk<=3?(glS==null?' (Grieks + Latijn nog onbekend)':`, maar Grieks + Latijn samen ${glS} (minstens 11 nodig)`):''}.`}
+  else{k='bad';t=`Niet bevorderd: ${tk} tekortpunten.${tk<=9?' Doubleren mag (maximaal 9 tekortpunten).':''}`}
+  return {r,tk,glS,k,t}}
+function bevKaart(cs){const B=bevStand(cs),ond=B.r.filter(x=>x.tk);/* stand alleen voor de ouder (11 dec): na P1 komt er 'niet bevorderd' uit, dat ontmoedigt haar */
+  return `<div class="card stack"><span class="tag">Overgang naar klas 3</span>
+  ${!isOuder()?'':B.r.length?`<div class="need ${B.k}"><span class="sub" style="font-size:.85rem">${isOuder()?'Als dit haar eindrapport was':'Als dit je eindrapport was'} · alleen zichtbaar voor ouders</span><span class="big">${esc(B.t)}</span></div>
+  <span class="sub" style="font-size:.85rem">Gemiddelde per vak tot nu toe, afgerond op een heel cijfer.${ond.length?` Tekortpunten: ${ond.map(x=>`${esc(x.v.naam)} ${x.a} (${x.tk})`).join(', ')}.`:''} Het echte eindrapport telt het hele jaar; er komen nog toetsen.</span>`:'<span class="sub">Nog geen cijfers, dus nog geen stand.</span>'}
+  <details><summary class="sub" style="cursor:pointer">Bevorderingsnormen onderbouw klas 2</summary><div class="stack" style="margin-top:8px;font-size:.92rem">
+    <span>Een leerling is <b>bevorderd</b> als:</span>
+    <ul style="margin:0;padding-left:20px"><li>er geen onvoldoendes op het eindrapport staan, of</li>
+    <li>er 1, 2 of 3 tekortpunten op het eindrapport staan én Grieks en Latijn samen minstens 11 punten hebben.</li></ul>
+    <span>Voldoet een leerling hier niet aan:</span>
+    <ul style="margin:0;padding-left:20px"><li>maximaal 4 tekortpunten: de leerling wordt <b>besproken</b>;</li>
+    <li>5 of meer tekortpunten: de leerling wordt <b>niet bevorderd</b>.</li></ul>
+    <span>Wie niet naar klas 3 kan, mag <b>doubleren</b> als het aantal tekortpunten maximaal 9 is.</span>
+    <span class="sub" style="font-size:.85rem">Tekortpunten: een 5 is 1 tekortpunt, een 4 is 2, een 3 is 3.</span>
+  </div></details></div>`}
 function vakHtml(v,c,i){
   const s=status(c,SET.doel);
   const alt=c.Wr?[6,7,8].map(d=>{const n=c.nodig(d);return `voor een ${d}: ${n<=1?'al goed':n>10?'niet haalbaar':f1(n)}`}).join(' · '):'';
