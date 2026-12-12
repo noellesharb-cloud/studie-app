@@ -32,7 +32,9 @@ window.Oefen=(()=>{
   const uitl=q=>hasSt(q)?uitw(q):q.u?`<div>${fmt(q.u)}</div>`:'';
   const begVan=p=>V.BEG.filter(b=>b[2]===p);
   const uitw=q=>`<ol class="uitw">${q.st.map(x=>`<li><div><div class="why">${fmt(x.t)}</div><div class="res">${fmt(x.s)}</div></div></li>`).join('')}</ol>`;
-  const form=(q,alt)=>(!alt||!q.v)?q:typeof q.v==='function'?Object.assign({},q,{denk:''},q.v()):Object.assign({},q,{q:q.v.q,a:q.v.a??q.a,f:q.v.f??q.f,st:q.v.st??q.st});
+  /* tv, tvAlt en model horen bij de gewone vraag. Heeft de andere versie een eigen antwoord, dan gelden ze niet (12 dec 2026) */
+  const form=(q,alt)=>(!alt||!q.v)?q:typeof q.v==='function'?Object.assign({},q,{denk:''},q.v()):Object.assign({},q,{q:q.v.q,a:q.v.a??q.a,f:q.v.f??q.f,st:q.v.st??q.st,
+    tv:q.v.tv,tvAlt:q.v.a!=null?q.v.tvAlt:(q.v.tvAlt??q.tvAlt),model:q.v.a!=null?q.v.model:(q.v.model??q.model)});
   /* getypt antwoord: komma, punt, minteken of breuk (3/4, -2/3) */
   const lees=v=>{v=String(v).trim().replace(/\s/g,'').replace(/[−–‐]/g,'-').replace(/^[a-zA-Zρ]=/,'').replace(/^\((.*)\)$/,'$1');const b=v.match(/^(-?\d+(?:[.,]\d+)?)\/(-?\d+)$/);if(b)return parseFloat(b[1].replace(',','.'))/+b[2];return v===''?NaN:Number(v.replace(',','.'))};
   /* vakje met vgl:'x' of 'y': ze typt de hele vergelijking van de lijn (x = -6, of VA: x = -6). Alleen een getal, of VA = -6, is fout
@@ -421,6 +423,11 @@ window.Oefen=(()=>{
     <div class="stack"><button class="btn" id="tvbegin">Begin de toets</button><button class="btn ghost" id="tvterug">Terug</button></div>`;
     el.querySelector('#back').onclick=home;el.querySelector('#tvterug').onclick=home;
     el.querySelector('#tvbegin').onclick=()=>{ST.tvIntro=1;save();verder()};scrollTo(0,0)}
+  /* welke vragen ze al in een eerdere toetsronde had: ST.tGezien (vanaf 12 dec) plus de oudere rondes in de inzet */
+  const tgKey=(mode,par)=>mode==='ptoets'?'p:'+par:mode==='toets'?'t':null;
+  function toetsGezien(mode,par,title){const k=tgKey(mode,par),s=new Set(k&&ST.tGezien&&ST.tGezien[k]||[]);
+    if(k)(ST.inzet||[]).forEach(r=>{if(r.m===mode&&r.ti===title)(r.q||[]).forEach(x=>s.add(x.i))});return s}
+  function tgZet(id){const k=tgKey(R.mode,R.par);if(!k)return;ST.tGezien=ST.tGezien||{};const l=ST.tGezien[k]=ST.tGezien[k]||[];if(!l.includes(id)){l.push(id);if(l.length>400)l.splice(0,l.length-400)}}
   function start(mode,ids,title,sec,par,hw){
     if((mode==='ptoets'||mode==='toets')&&(V.toetsvorm||tvVak())&&!ST.tvIntro)return tvIntro(()=>start(mode,ids,title,sec,par,hw));
     /* uitleg vooraf (24 nov 2026): V.intro = [{id, o:[onderdelen], titel, html, check:[{q, v, fout:[[getal, uitleg]]}], nog}].
@@ -429,7 +436,11 @@ window.Oefen=(()=>{
       if(I)return introScherm(I,()=>start(mode,ids,title,sec,par,hw))}
     if(mode==='fout'&&ids.length>FOUT_MAX)ids=ids.slice(0,FOUT_MAX);
     const was=new Set(ST.wrong),exam=mode==='toets'||mode==='ptoets'||mode==='ttoets'||mode==='diag';
-    R={rid:exam?Date.now().toString(36):null,nk:0,mode,exam,title,sec,par,ids,was,queue:ids.map(id=>({id,retry:false,alt:!exam&&was.has(id)&&!!QM[id].v,old:!exam&&was.has(id)})),i:0,first:{},cleared:new Set(),total:ids.length,helped:{},stepErr:{},hw,tStart:Date.now()};
+    /* herkansing in andere woorden (afspraak 30 nov, gebouwd 12 dec 2026): bij vakken met toetsVar (ak, gs, lv, na) krijgt ze in een
+       paragraaftoets of proeftoets de vragen die ze al in een eerdere toetsronde had, in de andere versie. Niet bij spelling, woordjes
+       en rijtjes: daar is het goede antwoord onthouden het leren zelf. */
+    const gezien=exam&&(VF||V).toetsVar?toetsGezien(mode,par,title):new Set(),varAan=id=>gezien.has(id)&&!!QM[id].v&&typeof QM[id].v!=='function';
+    R={rid:exam?Date.now().toString(36):null,nk:0,mode,exam,title,sec,par,ids,was,queue:ids.map(id=>({id,retry:false,alt:exam?varAan(id):was.has(id)&&!!QM[id].v,old:!exam&&was.has(id)})),i:0,first:{},cleared:new Set(),total:ids.length,helped:{},stepErr:{},hw,tStart:Date.now()};
     ask();
   }
   /* bronnen uit het boek (29 nov 2026): plaatjes van de uitgever staan niet in de (openbare) repo. Verwijst een vraag naar een bron
@@ -462,6 +473,7 @@ window.Oefen=(()=>{
     if(R.i>=R.queue.length)return end();
     R.t0=Date.now();R.tRev=null;R.zelf=0;
     const it=R.queue[R.i],q=form(QM[it.id],it.alt),s=secOf(q.o);
+    if(R.exam&&!it.retry)tgZet(it.id);
     if(schrijfVorm(q,it))return askSchrijf(q,it,s);
     if(q.type&&V.custom&&V.custom[q.type])return askCustom(q,it,s);
     /* vakken met open toetsen (levensbeschouwing): meerkeuzevraag met open versie wordt open gesteld, behalve bij opwarmen en herkansing */
