@@ -21,7 +21,7 @@ function fig(o){
   const xs=Object.values(P).map(p=>p[0]),ys=Object.values(P).map(p=>p[1]);
   let x0=Math.min(...xs),x1=Math.max(...xs),y0=Math.min(...ys),y1=Math.max(...ys);
   if(o.grid){x0=Math.floor(x0)-1;x1=Math.ceil(x1)+1;y0=Math.floor(y0)-1;y1=Math.ceil(y1)+1}
-  const pad=o.lab===false?8:22,W=(x1-x0)*u+2*pad,H=(y1-y0)*u+2*pad;
+  const pad=o.lab===false&&!o.txt?8:24,W=(x1-x0)*u+2*pad,H=(y1-y0)*u+2*pad;
   const X=x=>+(pad+(x-x0)*u).toFixed(1),Y=y=>+(pad+(y1-y)*u).toFixed(1);
   let g='';
   if(o.grid){for(let x=x0;x<=x1;x++)g+=`<line x1="${X(x)}" y1="${Y(y0)}" x2="${X(x)}" y2="${Y(y1)}" stroke="currentColor" stroke-opacity=".15"/>`;
@@ -32,20 +32,20 @@ function fig(o){
   if(o.lab!==false){const cx=xs.reduce((a,b)=>a+b,0)/xs.length,cy=ys.reduce((a,b)=>a+b,0)/ys.length;
     Object.entries(P).forEach(([n,[x,y]])=>{if(n.startsWith('_'))return;const dx=x-cx,dy=y-cy,l=Math.hypot(dx,dy)||1;
       g+=`<text x="${(X(x)+dx/l*13).toFixed(1)}" y="${(Y(y)-dy/l*13+5).toFixed(1)}" text-anchor="middle" font-style="italic" font-size="14" fill="currentColor">${n}</text>`})}
-  return `<svg viewBox="0 0 ${W.toFixed(0)} ${H.toFixed(0)}" style="max-width:${Math.min(W,o.max||320).toFixed(0)}px;width:100%" role="img" aria-label="${o.aria||'ruimtefiguur'}">${g}</svg>`}
+  return `<span class="h2f"><svg viewBox="0 0 ${W.toFixed(0)} ${H.toFixed(0)}" style="max-width:${Math.min(W,o.max||320).toFixed(0)}px;width:100%" role="img" aria-label="${o.aria||'ruimtefiguur'}">${g}</svg></span>`}
 /* balk ABCD.EFGH: w breed, h hoog, d diep. Verborgen ribben (bij D) gestippeld */
 const BALK=(w,h,d)=>({A:[0,0,0],B:[w,0,0],C:[w,0,d],D:[0,0,d],E:[0,h,0],F:[w,h,0],G:[w,h,d],H:[0,h,d]});
 const BALKR=[['A','B'],['B','C'],['C','D',1],['D','A',1],['E','F'],['F','G'],['G','H'],['H','E'],['A','E'],['B','F'],['C','G'],['D','H',1]];
 const balk=(w,h,d,o={})=>fig(Object.assign({pts:BALK(w,h,d),edges:o.edges||BALKR},o));
 /* tekening van opdracht 10: kubus met ribbe 4 op roosterpapier */
 const K10=(o={})=>{const k=o.k||[0.5,0.25],pts=BALK(4,4,4);let e=o.edges||BALKR;
-  if(o.half)e=[['E','A'],['A','B'],['B','C']];
-  return fig({pts,edges:e,grid:1,k,u:22,max:240,aria:'kubus op roosterpapier'})};
+  let P=pts;if(o.half){e=[['E','A'],['A','B'],['B','C']];P={A:pts.A,B:pts.B,C:pts.C,E:pts.E}}
+  return fig({pts:P,edges:e,grid:1,k,u:22,max:240,aria:'kubus op roosterpapier'})};
 /* veelhoek met n zijden, verdeeld in driehoeken vanuit één hoekpunt */
 function veelhoek(n,diag=true){const r=60,c=75,pt=i=>{const a=-Math.PI/2+i*2*Math.PI/n;return [+(c+r*Math.cos(a)).toFixed(1),+(c+8+r*Math.sin(a)).toFixed(1)]};
   const p=[...Array(n)].map((_,i)=>pt(i));let g=`<polygon points="${p.map(q=>q.join(',')).join(' ')}" fill="#FFB45E" fill-opacity=".3" stroke="currentColor" stroke-width="1.8"/>`;
   if(diag)for(let i=2;i<n-1;i++)g+=`<line x1="${p[0][0]}" y1="${p[0][1]}" x2="${p[i][0]}" y2="${p[i][1]}" stroke="#D93A33" stroke-width="1.6" stroke-dasharray="4 3"/>`;
-  return `<svg viewBox="0 0 150 160" style="max-width:150px;width:100%" role="img" aria-label="${n}-hoek">${g}</svg>`}
+  return `<span class="h2f"><svg viewBox="0 0 150 160" style="max-width:150px;width:100%" role="img" aria-label="${n}-hoek">${g}</svg></span>`}
 /* figuren van opdracht 12 */
 const pent=[...Array(5)].map((_,i)=>{const a=Math.PI/2+i*2*Math.PI/5+0.3;return [2+2*Math.cos(a),0,2+2*Math.sin(a)]});
 const F12A=fig({pts:Object.assign({T:[2,5,2]},Object.fromEntries(pent.map((p,i)=>['_'+i,p]))),lab:false,k:[0.35,0.35],u:24,max:150,aria:'figuur A',
