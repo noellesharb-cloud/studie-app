@@ -78,7 +78,7 @@ window.PTO={
  wi:[
   {p:1,stof:[{t:'H1 Getallen en H8 Algebra, zonder 8.4 (telt 3× mee)'}]},
   {p:2,stof:[{t:'H3 Verbanden (telt 3× mee)',app:'H3 staat in de app'}]},
-  {p:3,stof:[{t:'H2 Ruimtemeetkunde en H7 Meetkundig redeneren (telt 3× mee)'}]},
+  {p:3,stof:[{t:'H2 Ruimtemeetkunde en H7 Meetkundig redeneren (telt 3× mee)',app:'H2 staat in de app, H7 nog niet'}]},
   {p:4,stof:[{t:'H6 Vergelijkingen en ongelijkheden en H8.4 Kwadraat afsplitsen (telt 3× mee)'}]},
   {p:5,k:/PO|smarties|excel/i,stof:[{t:'Praktische opdracht H4: Smarties en Excel (handelingsdeel)'}]},
   {p:5,k:/H4|H5|kans|pythagoras/i,stof:[{t:'H4 Kansrekening en H5 Stelling van Pythagoras (telt 3× mee)'}]}]
