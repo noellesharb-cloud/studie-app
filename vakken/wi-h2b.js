@@ -8,7 +8,7 @@ const V=window.VAKDATA&&VAKDATA.wi;if(!V||!V.H2)return;
 const {fig,BALK,BALKR,balk}=V.H2;
 const R=(a,b)=>a+Math.floor(Math.random()*(b-a+1));
 const pick=a=>a[Math.random()*a.length|0];
-const S=(t,s)=>({t,s});
+const S=(t,s)=>{if(s===undefined&&typeof t==='string'){const i=t.lastIndexOf('<br>');if(i>=0)return {t:t.slice(0,i),s:t.slice(i+4)}}return {t,s}}; /* één argument: laatste regel na <br> = uitkomst */
 const nf=(x,d=2)=>String(+(+x).toFixed(d)).replace('.',',');
 const PI=Math.PI;
 const N='Extra';

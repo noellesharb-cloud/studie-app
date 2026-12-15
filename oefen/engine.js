@@ -31,7 +31,7 @@ window.Oefen=(()=>{
   const esc=x=>String(x??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
   const uitl=q=>hasSt(q)?uitw(q):q.u?`<div>${fmt(q.u)}</div>`:'';
   const begVan=p=>V.BEG.filter(b=>b[2]===p);
-  const uitw=q=>`<ol class="uitw">${q.st.map(x=>`<li><div><div class="why">${fmt(x.t)}</div><div class="res">${fmt(x.s)}</div></div></li>`).join('')}</ol>`;
+  const uitw=q=>`<ol class="uitw">${q.st.map(x=>`<li><div><div class="why">${fmt(x.t)}</div>${x.s!=null&&x.s!==''?`<div class="res">${fmt(x.s)}</div>`:''}</div></li>`).join('')}</ol>`;
   /* tv, tvAlt en model horen bij de gewone vraag. Heeft de andere versie een eigen antwoord, dan gelden ze niet (12 dec 2026) */
   const form=(q,alt)=>(!alt||!q.v)?q:typeof q.v==='function'?Object.assign({},q,{denk:''},q.v()):Object.assign({},q,{q:q.v.q,a:q.v.a??q.a,f:q.v.f??q.f,st:q.v.st??q.st,
     tv:q.v.tv,tvAlt:q.v.a!=null?q.v.tvAlt:(q.v.tvAlt??q.tvAlt),model:q.v.a!=null?q.v.model:(q.v.model??q.model)});
