@@ -162,7 +162,7 @@ textarea.inp{min-height:70px;resize:vertical}
   <div class="field" style="margin-top:14px"><span>Hoe ging de training? (1 = zwaar, 5 = top)</span><div class="feel" data-k="gevoel"></div></div>
   <div class="field"><span>Energie vandaag (1 = leeg, 5 = vol)</span><div class="feel" data-k="energie"></div></div>
   <div class="field"><span>Slaap afgelopen nacht (1 = slecht, 5 = heerlijk)</span><div class="feel" data-k="slaap"></div></div>
-  <label class="field"><span>Notitie</span><textarea id="fNote" class="inp" maxlength="1000" placeholder="Bijv. kuiten stijf, of: intervallen gingen makkelijk"></textarea></label>
+  <label class="field"><span>Notitie</span><textarea id="fNote" class="inp" maxlength="1000" placeholder="Bijv. kuiten stijf, of: broek zit lekkerder"></textarea></label>
   <div class="saverow"><button class="btn main" type="submit">Opslaan</button><span id="saveMsg" class="muted" role="status"></span></div>
 </form>
 
@@ -223,47 +223,6 @@ table{width:100%;border-collapse:collapse;font-size:15px;margin-bottom:14px}
 td,th{text-align:left;padding:7px 6px;border-bottom:1px solid var(--line);vertical-align:top}
 td.n{white-space:nowrap}
 </style>
-<style>
-.tests .scroll{overflow-x:auto;margin-top:10px}
-.tests table{min-width:560px}
-.tests td,.tests th{white-space:nowrap}
-.tests th{font-size:13px;color:var(--soft);font-weight:700}
-.tgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
-.tgrid .field{margin:0}
-.next{background:var(--peach);border-radius:14px;padding:12px 14px;margin:0 0 10px}
-</style>
-<h2>Testjes</h2>
-<section class="tests">
-<p class="next" id="nextTest"></p>
-<p class="muted">Om de twee weken, op zondag: 6 dec (nulmeting), 20 dec en 3 jan. Zo zie je wat je lichaam kan, niet wat het weegt.</p>
-<div class="scroll"><table id="testTable"></table></div>
-<details id="testBox"><summary>Testje invullen</summary>
-<form id="testForm">
-<label class="field"><span>Datum</span><input id="tDate" class="inp" type="date" required></label>
-<div class="tgrid">
-<label class="field"><span>Vaste proef: hoe zwaar? (1–10)</span><input id="tBrug" class="inp" type="number" inputmode="numeric" min="1" max="10"></label>
-<label class="field"><span>Praattest: hoogste helling</span><input id="tHel" class="inp" type="number" inputmode="decimal" min="0" max="15" step="0.5"></label>
-<label class="field"><span>Stoeltest: keer in 30 sec</span><input id="tStoel" class="inp" type="number" inputmode="numeric" min="0" max="100"></label>
-<label class="field"><span>Plank: seconden</span><input id="tPlank" class="inp" type="number" inputmode="numeric" min="0" max="1800"></label>
-<label class="field"><span>Opdrukken aanrecht: aantal</span><input id="tOp" class="inp" type="number" inputmode="numeric" min="0" max="200"></label>
-<label class="field"><span>Rusthartslag (optioneel)</span><input id="tHr" class="inp" type="number" inputmode="numeric" min="30" max="150"></label>
-</div>
-<label class="field" style="margin-top:12px"><span>Hoe zit je kleding, wat valt je op?</span><textarea id="tNote" class="inp" maxlength="1000" placeholder="Bijv. spijkerbroek zit losser, Erasmusbrug ging makkelijker"></textarea></label>
-<div class="saverow"><button class="btn main" type="submit">Test opslaan</button><span id="tMsg" class="muted" role="status"></span></div>
-</form>
-</details>
-<details><summary>Zo doe je de testjes</summary>
-<ul>
-<li><b>Vaste proef:</b> na 5 min opwarmen loop je 5 minuten op 5 km/u bij helling 5. Hoe zwaar voelde dat, van 1 (makkelijk) tot 10 (loodzwaar)? Elke keer precies hetzelfde, dus je ziet goed of het makkelijker wordt. Doe deze vóór de praattest.</li>
-<li><b>Praattest op de loopband:</b> 5 min opwarmen, dan 5 km/u. Zet elke minuut de helling 1 hoger. Noteer het hoogste niveau waarop je nog in hele zinnen kon praten.</li>
-<li><b>Stoeltest:</b> armen gekruist, 30 seconden zo vaak mogelijk volledig opstaan van een stoel en weer gaan zitten.</li>
-<li><b>Plank:</b> op je onderarmen, zo lang je lichaam in één lijn blijft.</li>
-<li><b>Opdrukken tegen het aanrecht:</b> zo vaak mogelijk met goede vorm.</li>
-<li><b>Rusthartslag:</b> 's ochtends in bed, 1 minuut je pols tellen of op je horloge kijken. Daalt meestal als je conditie beter wordt.</li>
-</ul>
-</details>
-</section>
-
 <h2>Uitleg</h2>
 <details><summary>Intervaltraining (25–30 min)</summary>
 <ol>
@@ -290,7 +249,7 @@ td.n{white-space:nowrap}
 <li>Handgrepen loslaten.</li>
 <li>Te zwaar? Blijf een week op dezelfde helling.</li>
 <li>Gemiste dag? Gewoon morgen weer.</li>
-<li>Kijk naar hoe je je voelt en wat je kunt, niet naar één slechte dag.</li>
+<li>Kijk naar hoe je je voelt en hoe je kleren zitten, niet naar één slechte dag.</li>
 </ul>
 </details>
 
@@ -338,7 +297,7 @@ function nice(d) { return wd(d) + " " + d.getDate() + " " + MONTHS[d.getMonth()]
 function today() { var n = new Date(); return new Date(n.getFullYear(), n.getMonth(), n.getDate()); }
 function txt(el, s) { el.textContent = s == null ? "" : String(s); }
 
-var sb = null, user = null, rows = {}, tests = {}, sel = today(), state = { done: false, kracht: false, fiets: false, gevoel: null, energie: null, slaap: null };
+var sb = null, user = null, rows = {}, sel = today(), state = { done: false, kracht: false, fiets: false, gevoel: null, energie: null, slaap: null };
 var SCALES = ["gevoel", "energie", "slaap"];
 var HABITS = ["eiwit", "groente", "chocola", "avond"];
 
@@ -497,49 +456,6 @@ function drawChart(pts) {
   svg.innerHTML = s;
 }
 
-var TESTCOLS = [["zwaarte", "Vaste proef (1–10)", "lager is beter"], ["helling", "Praattest helling"], ["stoel", "Stoeltest"], ["plank", "Plank (sec)"], ["opdrukken", "Opdrukken"], ["hartslag", "Rusthartslag", "lager is beter"]];
-var TESTDATES = ["2026-12-06", "2026-12-20", "2027-01-03"];
-function renderTests() {
-  var keys = Object.keys(tests).sort(), tb = $("testTable"); tb.innerHTML = "";
-  var nt = TESTDATES.filter(function (d) { return d >= ymd(today()) && !tests[d]; })[0];
-  txt($("nextTest"), nt ? "Volgende testje: " + nice(parse(nt)) + (nt === ymd(today()) ? " (vandaag!)" : "") : "Alle testjes van dit blok zijn gedaan. Vraag Claude om de volgende data.");
-  if (!keys.length) { var r0 = tb.insertRow(); var c0 = r0.insertCell(); c0.className = "muted"; c0.textContent = "Nog geen testjes. De nulmeting is op zondag 6 december."; return; }
-  var h = tb.insertRow(); var th = document.createElement("th"); th.textContent = "Datum"; h.appendChild(th);
-  TESTCOLS.forEach(function (c) { var t = document.createElement("th"); t.textContent = c[1]; h.appendChild(t); });
-  keys.forEach(function (k) {
-    var r = tb.insertRow(); var d = r.insertCell(); d.textContent = nice(parse(k));
-    TESTCOLS.forEach(function (c) { var td = r.insertCell(); td.className = "n"; td.textContent = tests[k][c[0]] != null ? String(tests[k][c[0]]).replace(".", ",") : "–"; });
-  });
-  if (keys.length > 1) {
-    var a = tests[keys[0]], b = tests[keys[keys.length - 1]], r2 = tb.insertRow(), d2 = r2.insertCell(); d2.innerHTML = "<b>Verschil</b>";
-    TESTCOLS.forEach(function (c) {
-      var td = r2.insertCell(); td.className = "n";
-      if (a[c[0]] == null || b[c[0]] == null) { td.textContent = "–"; return; }
-      var diff = Math.round((b[c[0]] - a[c[0]]) * 10) / 10, better = c[2] ? diff < 0 : diff > 0;
-      td.textContent = (diff > 0 ? "+" : "") + String(diff).replace(".", ",") + (diff !== 0 && better ? " 👍" : "");
-    });
-  }
-}
-
-function saveTest(e) {
-  e.preventDefault();
-  var key = $("tDate").value; if (!key) return;
-  var rec = { datum: key, zwaarte: numOrNull($("tBrug").value, true), helling: numOrNull($("tHel").value), stoel: numOrNull($("tStoel").value, true),
-    plank: numOrNull($("tPlank").value, true), opdrukken: numOrNull($("tOp").value, true), hartslag: numOrNull($("tHr").value, true),
-    notitie: $("tNote").value.trim() || null, updated_at: new Date().toISOString() };
-  txt($("tMsg"), "Opslaan…");
-  sb.from("loopband_test").upsert(rec, { onConflict: "user_id,datum" }).then(function (res) {
-    if (res.error) { txt($("tMsg"), "Niet opgeslagen: " + res.error.message); return; }
-    tests[key] = rec; txt($("tMsg"), "Opgeslagen!"); renderTests();
-  });
-}
-
-function fillTestForm() {
-  var k = $("tDate").value, t = tests[k] || {};
-  $("tBrug").value = t.zwaarte != null ? t.zwaarte : ""; $("tHel").value = t.helling != null ? t.helling : ""; $("tStoel").value = t.stoel != null ? t.stoel : "";
-  $("tPlank").value = t.plank != null ? t.plank : ""; $("tOp").value = t.opdrukken != null ? t.opdrukken : ""; $("tHr").value = t.hartslag != null ? t.hartslag : ""; $("tNote").value = t.notitie || "";
-}
-
 function stapHint() {
   var n = numOrNull($("fStap").value, true), h = $("stapHint");
   if (n == null) { h.className = "stapHint"; txt(h, "Doel: 10.000"); return; }
@@ -573,12 +489,6 @@ function load() {
     if (res.error) { txt($("saveMsg"), "Kon gegevens niet laden: " + res.error.message); return; }
     rows = {}; (res.data || []).forEach(function (r) { rows[r.datum] = r; });
     renderDay(); renderStats();
-  }).then(function () {
-    return sb.from("loopband_test").select("*").order("datum").then(function (res) {
-      if (res.error) return;
-      tests = {}; (res.data || []).forEach(function (r) { tests[r.datum] = r; });
-      renderTests(); fillTestForm();
-    });
   });
 }
 
@@ -599,8 +509,6 @@ function summary() {
     if (r.notitie) parts.push('"' + r.notitie + '"');
     lines.push("- " + parts.join(", "));
   });
-  var tk = Object.keys(tests).sort();
-  if (tk.length) { lines.push("", "Testjes:"); tk.forEach(function (k) { var t = tests[k]; lines.push("- " + nice(parse(k)) + ": " + TESTCOLS.map(function (c) { return c[1] + " " + (t[c[0]] != null ? t[c[0]] : "–"); }).join(", ") + (t.notitie ? ', "' + t.notitie + '"' : "")); }); }
   return lines.join("\n");
 }
 
@@ -621,9 +529,6 @@ Array.prototype.forEach.call(document.querySelectorAll(".feel"), function (f) {
   f.addEventListener("click", function (e) { var v = e.target && e.target.dataset ? +e.target.dataset.v : 0, k = f.dataset.k; if (v) { state[k] = state[k] === v ? null : v; paintToggles(); } });
 });
 Array.prototype.forEach.call(document.querySelectorAll(".hab"), function (b) { b.addEventListener("click", function () { state[b.dataset.h] = !state[b.dataset.h]; paintToggles(); }); });
-$("tDate").value = (TESTDATES.filter(function (d) { return d >= ymd(today()); })[0]) || ymd(today());
-$("tDate").addEventListener("change", fillTestForm);
-$("testForm").addEventListener("submit", saveTest);
 $("logForm").addEventListener("submit", save);
 $("prev").addEventListener("click", function () { sel = addDays(sel, -1); renderDay(); });
 $("next").addEventListener("click", function () { sel = addDays(sel, 1); renderDay(); });
@@ -660,7 +565,7 @@ else {
     var u = session ? session.user : null;
     if ((u && u.id) === (user && user.id)) return;
     user = u;
-    if (user) { showApp(true); sel = today(); load(); } else { rows = {}; tests = {}; showApp(false); }
+    if (user) { showApp(true); sel = today(); load(); } else { rows = {}; showApp(false); }
   });
   sb.auth.getSession().then(function (r) { if (!r.data.session) showApp(false); });
 }
