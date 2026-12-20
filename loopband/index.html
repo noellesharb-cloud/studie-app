@@ -363,6 +363,9 @@ function paintToggles() {
   });
 }
 
+// Een dag telt als gedaan bij het vinkje, of bij 10.000+ stappen (ook zonder loopband)
+function isDone(r) { return !!(r && (r.gedaan || (r.stappen != null && r.stappen >= 10000))); }
+
 function renderWeeks() {
   var box = $("weeks"); box.innerHTML = "";
   var t = ymd(today());
@@ -374,12 +377,12 @@ function renderWeeks() {
       var d = addDays(START, w * 7 + i), key = ymd(d), p = PLAN[w][i], r = rows[key];
       var b = document.createElement("button"); b.type = "button"; b.className = "d";
       if (p.t === "i") b.classList.add("i");
-      if (r && r.gedaan) b.classList.add("ok"); else if (key < t) b.classList.add("miss");
+      if (isDone(r)) b.classList.add("ok"); else if (key < t) b.classList.add("miss");
       if (key === ymd(sel)) b.classList.add("sel");
       var top = document.createElement("b"); top.textContent = wd(d) + " " + d.getDate(); b.appendChild(top);
       b.appendChild(document.createTextNode(p.t === "i" ? "int " + p.r : p.m + "′ h" + p.h));
       if (p.k) { b.appendChild(document.createElement("br")); b.appendChild(document.createTextNode("+K")); }
-      b.setAttribute("aria-label", nice(d) + ", " + planText(p) + (r && r.gedaan ? ", gedaan" : ""));
+      b.setAttribute("aria-label", nice(d) + ", " + planText(p) + (isDone(r) ? ", gedaan" : ""));
       b.addEventListener("click", (function (dd) { return function () { sel = dd; renderDay(); window.scrollTo({ top: 0, behavior: "smooth" }); }; })(d));
       g.appendChild(b);
     }
@@ -389,15 +392,15 @@ function renderWeeks() {
 
 function renderStats() {
   var keys = Object.keys(rows).sort();
-  var done = keys.filter(function (k) { return rows[k].gedaan; });
+  var done = keys.filter(function (k) { return isDone(rows[k]); });
   txt($("sDays"), done.length);
   // streak: up to today (today counts if done; otherwise start from yesterday)
   var s = 0, d = today();
-  if (!(rows[ymd(d)] && rows[ymd(d)].gedaan)) d = addDays(d, -1);
-  while (rows[ymd(d)] && rows[ymd(d)].gedaan) { s++; d = addDays(d, -1); }
+  if (!isDone(rows[ymd(d)])) d = addDays(d, -1);
+  while (isDone(rows[ymd(d)])) { s++; d = addDays(d, -1); }
   txt($("sStreak"), s);
   var mon = addDays(today(), -((today().getDay() + 6) % 7)), wm = 0;
-  for (var i = 0; i < 7; i++) { var r = rows[ymd(addDays(mon, i))]; if (r && r.gedaan && r.minuten) wm += r.minuten; }
+  for (var i = 0; i < 7; i++) { var r = rows[ymd(addDays(mon, i))]; if (isDone(r) && r.minuten) wm += r.minuten; }
   txt($("sWeek"), wm);
   var hv = 0; for (var j = 0; j < 7; j++) { var rr = rows[ymd(addDays(mon, j))]; if (rr) HABITS.forEach(function (k) { if (rr[k]) hv++; }); }
   var sh = $("sHab"); sh.textContent = hv; var sm = document.createElement("small"); sm.textContent = " / 28"; sh.appendChild(sm);
@@ -410,7 +413,7 @@ function renderStats() {
 function renderBars() {
   var box = $("bars"); box.innerHTML = "";
   var weeks = {}, maxW = 0;
-  Object.keys(rows).forEach(function (k) { var r = rows[k], i = dayIdx(parse(k)); if (r.gedaan && r.minuten && i >= 0) { var w = Math.floor(i / 7); weeks[w] = (weeks[w] || 0) + r.minuten; } });
+  Object.keys(rows).forEach(function (k) { var r = rows[k], i = dayIdx(parse(k)); if (isDone(r) && r.minuten && i >= 0) { var w = Math.floor(i / 7); weeks[w] = (weeks[w] || 0) + r.minuten; } });
   var lastW = Math.max(3, Math.floor(Math.max(0, dayIdx(today())) / 7));
   var list = [];
   for (var w = 0; w <= lastW; w++) {
